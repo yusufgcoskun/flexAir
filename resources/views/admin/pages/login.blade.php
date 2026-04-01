@@ -11,8 +11,8 @@
     <div class="grid grid-cols-1 md:grid-cols-2 bg-white shadow-xl rounded-2xl overflow-hidden w-full max-w-4xl">
 
         <!-- SOL TARAF (MARKA) -->
-        <div class="hidden md:flex flex-col justify-center items-center text-black p-10">
-            <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir" class="w-90 h-90">
+        <div class="sm:flex justify-items-center p-0 content-center justify-center md:flex flex-col justify-center items-center text-black xl:w-full h-full">
+            <img class="flex content-center w-70 h-70" src="{{ asset('assets/images/logo.png') }}" alt="FlexAir">
         </div>
 
         <!-- SAĞ TARAF (FORM) -->
@@ -76,8 +76,14 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         localStorage.setItem('token', data.token);
         document.cookie = `token=${data.token}; path=/`;
 
+        if (data.user){
+            window.location.href = '/admin/dashboard';
+        }else{
+            window.location.href = '/admin';
+        }
+
         // Admin paneline yönlendir
-        window.location.href = '/admin/dashboard';
+        
 
     } catch (err) {
         errorBox.textContent = err.message || 'Sunucu hatası';

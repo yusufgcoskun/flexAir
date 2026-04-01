@@ -6,7 +6,7 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 use App\Http\Middleware\JwtMiddleware;
 
-Route::get('/admin/login', function (Request $request) {
+Route::get('/admin', function (Request $request) {
     return view('admin.pages.login');
 })->name('login');
 
