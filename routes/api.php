@@ -12,7 +12,7 @@ Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::
 Route::prefix('users')->group(function () {
     Route::get('/', [UserController::class, 'index'])->middleware(JwtMiddleware::class);
     Route::post('/', [UserController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::put('/{id}', [UserController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}', [UserController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [UserController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
