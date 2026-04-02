@@ -5,14 +5,12 @@ namespace App\Http\Middleware;
 use Closure;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Tymon\JWTAuth\Exceptions\JWTException;
-use Illuminate\Support\Facades\Log;
 
 class JwtMiddleware
 {
     public function handle($request, Closure $next)
     {
 
-    Log::info("Midleware",[$request->headers->all(), $request->cookies->all()]);
         $token = $request->bearerToken() ?: $request->cookie('token');
 
         if (!$token) {
@@ -20,23 +18,18 @@ class JwtMiddleware
         }
 
         if (!$token) {
-            Log::warning('JWT Token bulunamadı');
             return redirect()->route('login');
         }
 
         try {
             $user = JWTAuth::setToken($token)->authenticate();
-            Log::info('JWT Token:', [$token]);
-            Log::info('JWT User:', [$user]);
 
             if (!$user) {
-                Log::warning('JWT User null döndü');
                 return redirect()->route('login');
             }
 
             $request->merge(['user' => $user]);
         } catch (JWTException $e) {
-            Log::error('JWT Exception: '.$e->getMessage());
             return redirect()->route('login');
         }
 
