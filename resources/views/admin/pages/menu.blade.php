@@ -125,12 +125,14 @@ function loadMenus() {
 }
 
 function initSortable() {
-    document.querySelectorAll('#menu-list ul').forEach(el => {
+    // Hem kök kapsayıcı hem de onun altındaki tüm ul'ler sürükle-bırak hedefi olmalı
+    document.querySelectorAll('#menu-list, #menu-list ul').forEach(el => {
         new Sortable(el, {
             group: 'nested',
             animation: 200,
             fallbackOnBody: true,
             swapThreshold: 0.65,
+            emptyInsertThreshold: 20, // Boş alanların içine bırakmayı (nesting) kolaylaştırır
             handle: '.drag-handle',
             onEnd: function() {
                 saveOrder();
@@ -142,43 +144,51 @@ function initSortable() {
 function renderMenus() {
     const container = document.getElementById('menu-list');
     container.innerHTML = '';
-    container.appendChild(buildList(menuData));
+    buildList(menuData, container);
     initSortable();
 }
 
-function buildList(items) {
-    const ul = document.createElement('ul'); ul.classList.add('pl-4');
+function buildList(items, parentUl) {
     items.forEach(item => {
         const li = document.createElement('li');
         li.dataset.id = item.id;
-        li.className = 'bg-gray-100 p-2 m-2 rounded flex items-center gap-2 cursor-move';
+        // 'flex items-center' yapısını kaldırıp 'block' yaptık ki child <ul> aşağıya geçebilsin.
+        li.className = 'bg-white border border-gray-200 mt-2 rounded block';
 
         const pageTitle = item.page?.title || 'Bağlı sayfa yok';
-        li.innerHTML = `
-        <div class="w-full flex justify-between items-center">
-            <div class="flex items-center gap-2">
-                <span class="drag-handle cursor-move text-gray-500">☰</span>
-
+        
+        // Görünüm (Satır) Kapsayıcısı
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'p-3 bg-gray-50 flex justify-between items-center rounded border-b border-transparent hover:border-gray-200';
+        rowDiv.innerHTML = `
+            <div class="flex items-center gap-3">
+                <span class="drag-handle cursor-move text-gray-500 px-2 py-1 bg-gray-200 rounded hover:bg-gray-300">☰</span>
                 <div>
-                    <span class="font-semibold">${item.title}</span><br>
+                    <span class="font-semibold text-gray-800">${item.title}</span><br>
                     <small class="text-gray-500">
                         Sayfa: ${pageTitle} | Aktif: ${item.is_active ? 'Evet' : 'Hayır'}
                     </small>
                 </div>
             </div>
-
             <div class="flex gap-2">
-                <button onclick="editMenu(${item.id})" class="text-blue-500">Düzenle</button>
-                <button onclick="deleteMenu(${item.id})" class="text-red-500">Sil</button>
+                <button onclick="editMenu(${item.id})" class="text-blue-600 hover:underline text-sm font-medium">Düzenle</button>
+                <button onclick="deleteMenu(${item.id})" class="text-red-600 hover:underline text-sm font-medium">Sil</button>
             </div>
-
-        </div>
         `;
+        li.appendChild(rowDiv);
 
-        if (item.children_recursive?.length) li.appendChild(buildList(item.children_recursive));
-        ul.appendChild(li);
+        // KRİTİK: Alt menülerin bırakılabileceği alan (ul) HER ZAMAN oluşturulmalı.
+        // min-h-[30px] değeri sayesinde boş olduğunda bile fareyle üzerine eleman bırakabilirsin.
+        const childUl = document.createElement('ul');
+        childUl.className = 'pl-8 min-h-[30px] py-1 border-l-2 border-transparent transition-colors';
+        
+        if (item.children_recursive && item.children_recursive.length > 0) {
+            buildList(item.children_recursive, childUl);
+        }
+
+        li.appendChild(childUl);
+        parentUl.appendChild(li);
     });
-    return ul;
 }
 
 function openMenuModal(mode, item = null) {
@@ -234,7 +244,7 @@ function getOrder() {
             };
 
             const childUl = li.querySelector(':scope > ul');
-            if (childUl) {
+            if (childUl && childUl.children.length > 0) {
                 item.children = parseList(childUl, item.id);
             }
 
@@ -242,7 +252,8 @@ function getOrder() {
         });
     }
 
-    return parseList(document.querySelector('#menu-list > ul'));
+    // Doğrudan #menu-list içerisindeki çocukları ayrıştır
+    return parseList(document.getElementById('menu-list'));
 }
 
 function saveOrder() {
@@ -264,9 +275,22 @@ function saveOrder() {
     })
     .catch(() => showAlert('error', 'Sıralama kaydedilemedi'));
 }
+function findMenuById(data, id) {
+    for (let item of data) {
+        if (item.id === id) return item;
+        if (item.children_recursive?.length) {
+            const found = findMenuById(item.children_recursive, id);
+            if (found) return found;
+        }
+    }
+    return null;
+}
 
-function editMenu(id) { const item = menuData.find(m => m.id === id); if (item) openMenuModal('edit', item); }
-
+// Rekürsif Düzenleme (İç içe menüler için)
+function editMenu(id) { 
+    const item = findMenuById(menuData, id); 
+    if (item) openMenuModal('edit', item); 
+}
 async function deleteMenu(id) {
     const confirmed = await showConfirm({
         title: 'Silme Onayı',
