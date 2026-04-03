@@ -3,7 +3,7 @@
 <div id="sidebarMobile" class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full overflow-y-auto bg-gray-900 text-white flex flex-col transition-transform duration-300 md:hidden">
     <div class="p-6 flex items-center justify-between border-b border-gray-700">
         <span class="text-2xl font-bold">FlexAir</span>
-        <button onclick="toggleSidebar(false)" class="rounded-md bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20">Kapat</button>
+        <button onclick="toggleSidebar(false)" class="rounded-md bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20">X</button>
     </div>
     <div class="p-4 border-b border-gray-700">
         <p class="text-sm text-gray-400">Giriş yapan</p>
@@ -35,7 +35,7 @@
     </div>
 </div>
 
-<div id="sidebarDesktop" class="hidden md:flex w-64 bg-gray-900 text-white flex flex-col min-h-screen">
+<div id="sidebarDesktop" class="hidden md:flex w-64 bg-gray-900 text-white flex flex-col h-screen">
     <div class="p-6 text-2xl font-bold border-b border-gray-700">
         FlexAir
     </div>
@@ -45,7 +45,7 @@
     </div>
     <nav class="flex-1 mt-4">
         <a href="/admin/dashboard" class="block px-6 py-3 hover:bg-gray-800">Dashboard</a>
-        <a href="/admin/users" class="block px-6 py-3 hover:bg-gray-800">Users</a>
+        <a href="/admin/users" class="block px-6 py-3 hover:bg-gray-800">Kullanıcılar</a>
     </nav>
     <div class="p-4 border-t border-gray-700">
         <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Çıkış Yap</button>
