@@ -20,10 +20,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer('*', function ($view) {
-        if (request()->user) {
-            $view->with('user', request()->user);
+        // Support Laravel versions where Illuminate\Support\Facades\Str is missing
+        if (!class_exists(\Illuminate\Support\Facades\Str::class) && class_exists(\Illuminate\Support\Str::class)) {
+            class_alias(\Illuminate\Support\Str::class, \Illuminate\Support\Facades\Str::class);
         }
-    });
+
+        View::composer('*', function ($view) {
+            if (request()->user) {
+                $view->with('user', request()->user);
+            }
+        });
     }
 }

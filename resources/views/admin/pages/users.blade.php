@@ -5,20 +5,20 @@
     <div class="flex-1 p-6">
         <div class="p-6">
 
-            <div class="flex justify-between items-center mb-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center justify-between mb-4">
                 <h2 class="text-xl font-bold">Kullanıcılar</h2>
 
                 <button onclick="openModal()" 
-                    class="bg-blue-500 text-white px-4 py-2 rounded">
+                    class="bg-blue-500 text-white px-4 py-2 rounded text-center">
                     + Kullanıcı Ekle
                 </button>
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-                <table class="min-w-full divide-y divide-gray-200" id="userTable">
+            <div class="rounded-xl border border-gray-200 bg-white shadow-sm">
+                <table class="min-w-full table-fixed divide-y divide-gray-200" id="userTable">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Name</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">İsim</th>
                             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Email</th>
                             <th scope="col" class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">İşlem</th>
                         </tr>
@@ -32,8 +32,8 @@
 </div>
 
 {{-- MODAL --}}
-<div id="userModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
-    <div class="bg-white p-6 rounded w-96">
+<div id="userModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center px-4">
+    <div class="bg-white p-6 rounded w-full max-w-md">
 
         <h2 id="modalTitle" class="text-lg font-bold mb-4">Kullanıcı Ekle</h2>
 
@@ -131,8 +131,8 @@ async function getUsers() {
     data.forEach(user => {
         tbody.innerHTML += `
             <tr class="hover:bg-gray-50 transition-colors">
-                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${user.name ?? ''}</td>
-                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${user.email}</td>
+                <td class="px-4 py-3 break-words whitespace-normal text-sm text-gray-700">${user.name ?? ''}</td>
+                <td class="px-4 py-3 break-words whitespace-normal text-sm text-gray-700">${user.email}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-center">
                     <button class="inline-flex items-center justify-center rounded-md bg-yellow-500 px-3 py-1 text-sm font-medium text-white hover:bg-yellow-600 transition"
                         onclick='editUser(${JSON.stringify(user)})'>
