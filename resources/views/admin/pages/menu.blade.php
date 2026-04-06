@@ -284,7 +284,7 @@ function findMenuById(data, id) {
         }
     }
     return null;
-}
+} 
 
 // Rekürsif Düzenleme (İç içe menüler için)
 function editMenu(id) { 
