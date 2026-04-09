@@ -22,7 +22,21 @@
 
         <a href="/admin/users"
            class="block px-6 py-3 hover:bg-gray-800">
-            Users
+            Kullanıcılar
+        </a>
+
+        <a href="/admin/pages"
+           class="block px-6 py-3 hover:bg-gray-800">
+            Sayfalar
+        </a>
+
+        <a href="/admin/menus"
+           class="block px-6 py-3 hover:bg-gray-800">
+            Menüler
+        </a>
+        <a href="/admin/files"
+           class="block px-6 py-3 hover:bg-gray-800">
+            Dosyalar
         </a>
 
     </nav>
@@ -46,6 +60,9 @@
     <nav class="flex-1 mt-4">
         <a href="/admin/dashboard" class="block px-6 py-3 hover:bg-gray-800">Dashboard</a>
         <a href="/admin/users" class="block px-6 py-3 hover:bg-gray-800">Kullanıcılar</a>
+        <a href="/admin/pages" class="block px-6 py-3 hover:bg-gray-800">Sayfalar</a>
+        <a href="/admin/menus" class="block px-6 py-3 hover:bg-gray-800">Menüler</a>
+        <a href="/admin/files" class="block px-6 py-3 hover:bg-gray-800">Dosyalar</a>
     </nav>
     <div class="p-4 border-t border-gray-700">
         <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Çıkış Yap</button>

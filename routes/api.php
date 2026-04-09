@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Middleware\JwtMiddleware;
+use App\Http\Controllers\Api\MenuController;
+use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\FileController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
@@ -16,3 +19,25 @@ Route::prefix('users')->group(function () {
     Route::delete('/{id}', [UserController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
+Route::prefix('menus')->group(function () {
+    Route::get('/', [MenuController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/', [MenuController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}', [MenuController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}', [MenuController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    Route::post('/order', [MenuController::class, 'updateOrder'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('pages')->group(function () {
+    Route::get('/', [PageController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/', [PageController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}', [PageController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}', [PageController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('files')->group(function () {
+    Route::get('/', [FileController::class, 'index']);
+    Route::post('/', [FileController::class, 'store']);
+    Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
+    Route::put('/{id}', [FileController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}', [FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});

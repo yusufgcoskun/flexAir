@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Log;
+use App\Models\Page;
 
 use App\Http\Middleware\JwtMiddleware;
 
@@ -42,6 +43,23 @@ Route::get('admin/dashboard', function (Request $request) {
 })->middleware(JwtMiddleware::class);
 
 Route::get('/admin/users', function (Request $request) {
-    Log::info("users tetiklendi");
     return view('admin.pages.users');
+})->middleware(JwtMiddleware::class);
+
+//FRONTEND (DYNAMIC PAGES)
+Route::get('/{slug}', function ($slug) {
+    $page = Page::where('slug', $slug)->firstOrFail();
+    return view('front.page', compact('page'));
+});
+
+Route::get('/admin/pages', function () {
+    return view('admin.pages.pages');
+})->middleware(JwtMiddleware::class);
+
+Route::get('/admin/menus', function () {
+    return view('admin.pages.menu');
+})->middleware(JwtMiddleware::class);
+
+Route::get('/admin/files', function () {
+    return view('admin.pages.files');
 })->middleware(JwtMiddleware::class);

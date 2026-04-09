@@ -9,6 +9,7 @@
 </head>
 
 <body class="bg-gray-100">
+    @stack('scripts')
 
 <button id="sidebarToggle" onclick="toggleSidebar(true)" class="md:hidden fixed top-4 left-4 z-50 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white text-gray-800 shadow-lg transition hover:bg-gray-100">
     <span class="text-xl">☰</span>
