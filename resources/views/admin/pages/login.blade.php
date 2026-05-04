@@ -28,7 +28,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm text-gray-600">Şifre</label>
+                    <label class="block text-sm text-gray-600">Password</label>
                     <input type="password" id="password"
                         class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                         placeholder="********" required>

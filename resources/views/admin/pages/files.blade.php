@@ -3,7 +3,7 @@
 @section('content')
 
 <div class="p-6">
-    <h2 class="text-xl font-bold mb-4 text-gray-800">Dosya Yönetimi</h2>
+    <h2 class="text-xl font-bold mb-4 text-gray-800">Media Management</h2>
 
     {{-- ALERT --}}
     @include('components.alert')
@@ -17,7 +17,7 @@
         
         <div class="pointer-events-none">
             <div class="text-5xl text-gray-400 group-hover:text-blue-500 mb-4">☁️</div>
-            <p class="text-lg text-gray-600">Dosyaları buraya sürükleyin veya <span class="text-blue-600 font-bold">tıklayın</span></p>
+            <p class="text-lg text-gray-600">Drag and drop files here or <span class="text-blue-600 font-bold">click</span></p>
             <p class="text-sm text-gray-400 mt-2">PNG, JPG, WEBP, GIF (Max: 512MB)</p>
         </div>
     </div>
@@ -25,7 +25,7 @@
     {{-- SEARCH --}}
     <div class="relative mt-6">
         <input type="text" id="search" 
-               placeholder="Dosya adı ile ara..." 
+               placeholder="Search by file name..." 
                class="w-full border-2 border-gray-200 p-3 pl-10 rounded-lg focus:border-blue-500 outline-none transition-all">
         <span class="absolute left-3 top-3.5 text-gray-400">🔍</span>
     </div>
@@ -39,27 +39,27 @@
 {{-- DÜZENLEME MODAL (İsim ve Resim Güncelleme) --}}
 <div id="modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[100]">
     <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-md mx-4">
-        <h3 class="text-lg font-bold mb-4 flex items-center">📝 Dosya Düzenle</h3>
+        <h3 class="text-lg font-bold mb-4 flex items-center">📝 Edit File</h3>
         
         <div class="space-y-4">
             {{-- İsim Alanı --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Dosya Adı</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">File Name</label>
                 <input type="text" id="edit-name" class="w-full border-2 border-gray-100 p-3 rounded-lg focus:border-blue-500 outline-none">
             </div>
 
             {{-- Resim Değiştirme Alanı (Direkt Buton Etkileşimi) --}}
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Resmi Değiştir (Opsiyonel)</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Change Image (Optional)</label>
                 <input type="file" id="edit-file" accept="image/*" 
                        class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
-                <p class="text-[10px] text-gray-400 mt-1">* Yeni resim seçerseniz eskisi kalıcı olarak silinir.</p>
+                <p class="text-[10px] text-gray-400 mt-1">* If you select a new image, the old one will be permanently deleted.</p>
             </div>
         </div>
 
         <div class="flex justify-end gap-3 mt-6">
-            <button onclick="closeModal()" class="px-5 py-2 text-gray-500 hover:bg-gray-100 rounded-lg font-medium transition">İptal</button>
-            <button onclick="updateFile()" class="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 shadow-lg shadow-blue-200 transition">Güncelle</button>
+            <button onclick="closeModal()" class="px-5 py-2 text-gray-500 hover:bg-gray-100 rounded-lg font-medium transition">Cancel</button>
+            <button onclick="updateFile()" class="px-5 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 shadow-lg shadow-blue-200 transition">Update</button>
         </div>
     </div>
 </div>
@@ -68,11 +68,11 @@
 <div id="confirmContainer" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity">
     <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center">
         <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">⚠️</div>
-        <h3 id="confirmTitle" class="mb-2 text-lg font-bold text-gray-900">Onayla</h3>
-        <p id="confirmMessage" class="mb-6 text-sm text-gray-500">Emin misiniz?</p>
+        <h3 id="confirmTitle" class="mb-2 text-lg font-bold text-gray-900">Confirm</h3>
+        <p id="confirmMessage" class="mb-6 text-sm text-gray-500">Are you sure?</p>
         <div class="flex justify-center gap-3">
-            <button id="confirmCancel" onclick="hideConfirm(false)" class="flex-1 rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200">Vazgeç</button>
-            <button id="confirmOk" onclick="hideConfirm(true)" class="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 shadow-sm">Evet</button>
+            <button id="confirmCancel" onclick="hideConfirm(false)" class="flex-1 rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200">Cancel</button>
+            <button id="confirmOk" onclick="hideConfirm(true)" class="flex-1 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 shadow-sm">Yes</button>
         </div>
     </div>
 </div>

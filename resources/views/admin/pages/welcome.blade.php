@@ -6,7 +6,7 @@
     <h1 class="text-xl font-bold">Dashboard</h1>
 
     <p class="mt-2 text-gray-600">
-        Hoşgeldin {{ $user->email }}
+        Welcome, {{ $user->email }}
     </p>
 </div>
 

@@ -6,11 +6,11 @@
         <div class="p-6">
 
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center justify-between mb-4">
-                <h2 class="text-xl font-bold">Kullanıcılar</h2>
+                <h2 class="text-xl font-bold">Users</h2>
 
                 <button onclick="openModal()" 
                     class="bg-blue-500 text-white px-4 py-2 rounded text-center">
-                    + Kullanıcı Ekle
+                    + Add New User
                 </button>
             </div>
 
@@ -18,9 +18,9 @@
                 <table class="min-w-full table-fixed divide-y divide-gray-200" id="userTable">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">İsim</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Name</th>
                             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Email</th>
-                            <th scope="col" class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">İşlem</th>
+                            <th scope="col" class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 bg-white"></tbody>
@@ -35,12 +35,12 @@
 <div id="userModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center px-4">
     <div class="bg-white p-6 rounded w-full max-w-md">
 
-        <h2 id="modalTitle" class="text-lg font-bold mb-4">Kullanıcı Ekle</h2>
+        <h2 id="modalTitle" class="text-lg font-bold mb-4">Add User</h2>
 
         <input type="hidden" id="userId">
 
         <div class="mb-3">
-            <input id="name" placeholder="İsim" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+            <input id="name" placeholder="Name" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="mb-3">
@@ -48,15 +48,15 @@
         </div>
 
         <div class="mb-3">
-            <input id="password" type="password" placeholder="Şifre" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+            <input id="password" type="password" placeholder="Password" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="flex justify-end gap-2">
             <button onclick="closeModal()" class="rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200">
-                İptal
+                Cancel
             </button>
             <button onclick="saveUser()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
-                Kaydet
+                Save
             </button>
         </div>
 
@@ -136,11 +136,11 @@ async function getUsers() {
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-center">
                     <button class="inline-flex items-center justify-center rounded-md bg-yellow-500 px-3 py-1 text-sm font-medium text-white hover:bg-yellow-600 transition"
                         onclick='editUser(${JSON.stringify(user)})'>
-                        Düzenle
+                        Edit
                     </button>
                     <button class="inline-flex items-center justify-center rounded-md bg-red-500 px-3 py-1 text-sm font-medium text-white hover:bg-red-600 transition"
                         onclick="deleteUser(${user.id})">
-                        Sil
+                        Delete
                     </button>
                 </td>
             </tr>
@@ -150,7 +150,7 @@ async function getUsers() {
 
 function openModal() {
     editMode = false;
-    document.getElementById('modalTitle').innerText = "Kullanıcı Ekle";
+    document.getElementById('modalTitle').innerText = "Add User";
 
     document.getElementById('userId').value = '';
     document.getElementById('name').value = '';
@@ -168,7 +168,7 @@ function closeModal() {
 function editUser(user) {
     editMode = true;
 
-    document.getElementById('modalTitle').innerText = "Kullanıcı Güncelle";
+    document.getElementById('modalTitle').innerText = "Edit User";
 
     document.getElementById('userId').value = user.id;
     document.getElementById('name').value = user.name ?? '';
@@ -215,12 +215,12 @@ async function saveUser() {
         return;
     }
 
-    showAlert('success', editMode ? 'Kullanıcı başarıyla güncellendi.' : 'Kullanıcı başarıyla eklendi.');
+    showAlert('success', editMode ? 'User updated successfully.' : 'User added successfully.');
     closeModal();
     getUsers();
 }
 
-async function showConfirm({ title = 'Onayla', message = 'Bu işlemi gerçekleştirmek istediğinize emin misiniz?', confirmText = 'Evet', cancelText = 'Vazgeç' } = {}) {
+async function showConfirm({ title = 'Confirm', message = 'Are you sure you want to perform this action?', confirmText = 'Yes', cancelText = 'Cancel' } = {}) {
     const overlay = document.getElementById('confirmContainer');
     document.getElementById('confirmTitle').textContent = title;
     document.getElementById('confirmMessage').textContent = message;
@@ -266,7 +266,7 @@ async function deleteUser(id) {
         return;
     }
 
-    showAlert('success', result.message || 'Kullanıcı silindi.');
+    showAlert('success', result.message || 'User deleted.');
     getUsers();
 }
 

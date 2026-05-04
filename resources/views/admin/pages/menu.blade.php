@@ -2,10 +2,10 @@
 
 @section('content')
 <div class="p-6">
-    <h1 class="text-2xl font-bold mb-6">Menü Yönetimi</h1>
+    <h1 class="text-2xl font-bold mb-6">Manage Menu</h1>
 
     <div class="flex justify-between items-center mb-4">
-        <button onclick="openMenuModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded">+ Menü Ekle</button>
+        <button onclick="openMenuModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded">+ Add New Menu</button>
     </div>
 
     <div class="bg-white p-4 rounded shadow">
@@ -15,20 +15,20 @@
 
 <div id="menuModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-xl p-6">
-        <h2 id="modalTitle" class="text-xl font-bold mb-4">Menü Ekle</h2>
+        <h2 id="modalTitle" class="text-xl font-bold mb-4">Add New Menu</h2>
 
         <input type="hidden" id="menuId">
 
         <div class="mb-3">
-            <input id="menuTitle" placeholder="Menü Başlığı" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
+            <input id="menuTitle" placeholder="Menu Title" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
         </div>
 
         <div class="mb-3">
-            <input id="menuSlug" placeholder="Slug (opsiyonel)" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
+            <input id="menuSlug" placeholder="Slug (optional)" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
         </div>
 
         <div class="mb-3">
-            <span id="modalNoPagesMessage" class="text-red-500 hidden">Listelenecek sayfa yoktur.</span>
+            <span id="modalNoPagesMessage" class="text-red-500 hidden">No pages to display.</span>
             <select id="modalPageSelect" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm hidden"></select>
         </div>
 
@@ -39,13 +39,13 @@
         <div class="mb-3">
             <label class="flex items-center">
                 <input type="checkbox" id="modalIsActive" class="mr-2" checked />
-                <span class="text-sm">Aktif</span>
+                <span class="text-sm">Active</span>
             </label>
         </div>
 
         <div class="flex justify-end gap-2">
-            <button onclick="closeMenuModal()" class="rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm">İptal</button>
-            <button onclick="saveMenu()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Kaydet</button>
+            <button onclick="closeMenuModal()" class="rounded-lg border border-gray-200 bg-gray-100 px-4 py-2 text-sm">Cancel</button>
+            <button onclick="saveMenu()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white">Save</button>
         </div>
     </div>
 </div>
@@ -104,7 +104,7 @@ function showAlert(type, message) {
     alertBox.addEventListener('mouseenter', () => clearTimeout(timer));
 }
 
-async function showConfirm({ title = 'Onayla', message = 'Bu işlemi gerçekleştirmek istediğinize emin misiniz?', confirmText = 'Evet', cancelText = 'Vazgeç' } = {}) {
+async function showConfirm({ title = 'Confirm', message = 'Are you sure you want to perform this action?', confirmText = 'Yes', cancelText = 'Cancel' } = {}) {
     const overlay = document.getElementById('confirmContainer');
     document.getElementById('confirmTitle').textContent = title;
     document.getElementById('confirmMessage').textContent = message;
@@ -155,7 +155,7 @@ function buildList(items, parentUl) {
         // 'flex items-center' yapısını kaldırıp 'block' yaptık ki child <ul> aşağıya geçebilsin.
         li.className = 'bg-white border border-gray-200 mt-2 rounded block';
 
-        const pageTitle = item.page?.title || 'Bağlı sayfa yok';
+        const pageTitle = item.page?.title || 'No linked page';
         
         // Görünüm (Satır) Kapsayıcısı
         const rowDiv = document.createElement('div');
@@ -166,13 +166,13 @@ function buildList(items, parentUl) {
                 <div>
                     <span class="font-semibold text-gray-800">${item.title}</span><br>
                     <small class="text-gray-500">
-                        Sayfa: ${pageTitle} | Aktif: ${item.is_active ? 'Evet' : 'Hayır'}
+                        Page: ${pageTitle} | Active: ${item.is_active ? 'Yes' : 'No'}
                     </small>
                 </div>
             </div>
             <div class="flex gap-2">
-                <button onclick="editMenu(${item.id})" class="text-blue-600 hover:underline text-sm font-medium">Düzenle</button>
-                <button onclick="deleteMenu(${item.id})" class="text-red-600 hover:underline text-sm font-medium">Sil</button>
+                <button onclick="editMenu(${item.id})" class="text-blue-600 hover:underline text-sm font-medium">Edit</button>
+                <button onclick="deleteMenu(${item.id})" class="text-red-600 hover:underline text-sm font-medium">Delete</button>
             </div>
         `;
         li.appendChild(rowDiv);
@@ -198,7 +198,7 @@ function openMenuModal(mode, item = null) {
     document.getElementById('modalPageSelect').value = item?.page_id || '';
     document.getElementById('modalCustomUrl').value = item?.url || '';
     document.getElementById('modalIsActive').checked = item?.is_active ?? true;
-    document.getElementById('modalTitle').textContent = mode === 'edit' ? 'Menü Güncelle' : 'Menü Ekle';
+    document.getElementById('modalTitle').textContent = mode === 'edit' ? 'Edit Menu' : 'Add Menu';
     document.getElementById('menuModal').classList.remove('hidden');
 }
 
@@ -212,7 +212,7 @@ function saveMenu() {
     const url = document.getElementById('modalCustomUrl').value.trim();
     const isActive = document.getElementById('modalIsActive').checked;
 
-    if (!title) return showAlert('error', 'Menü başlığı gereklidir.');
+    if (!title) return showAlert('error', 'Menu title is required.');
 
     const payload = { title, slug: slug || null, page_id: pageId ? Number(pageId) : null, url: url || null, is_active: isActive };
     const method = menuId ? 'PATCH' : 'POST';
@@ -226,12 +226,12 @@ function saveMenu() {
     })
     .then(async res => {
         const data = await res.json();
-        if (!res.ok) return showAlert('error', data.error || 'Bilinmeyen bir hata oluştu.');
-        showAlert('success', menuId ? 'Menü güncellendi.' : 'Menü eklendi.');
+        if (!res.ok) return showAlert('error', data.error || 'An unknown error occurred.');
+        showAlert('success', menuId ? 'Menu updated.' : 'Menu added.');
         closeMenuModal();
         loadMenus();
     })
-    .catch(() => showAlert('error', 'Menü kaydederken hata oluştu.'));
+    .catch(() => showAlert('error', 'An error occurred while saving the menu.'));
 }
 
 function getOrder() {
@@ -270,10 +270,10 @@ function saveOrder() {
     })
     .then(res => res.json())
     .then(res => {
-        showAlert('success', 'Sıralama kaydedildi');
+        showAlert('success', 'Order saved successfully.');
         loadMenus();
     })
-    .catch(() => showAlert('error', 'Sıralama kaydedilemedi'));
+    .catch(() => showAlert('error', 'Failed to save the order.'));
 }
 function findMenuById(data, id) {
     for (let item of data) {
@@ -293,10 +293,10 @@ function editMenu(id) {
 }
 async function deleteMenu(id) {
     const confirmed = await showConfirm({
-        title: 'Silme Onayı',
-        message: 'Bu menüyü silmek istediğine emin misin?',
-        confirmText: 'Sil',
-        cancelText: 'Vazgeç'
+        title: 'Delete Confirmation',
+        message: 'Are you sure you want to delete this menu?',
+        confirmText: 'Delete',
+        cancelText: 'Cancel'
     });
 
     if (!confirmed) return;
@@ -317,7 +317,7 @@ async function deleteMenu(id) {
         return;
     }
 
-    showAlert('success', result.message || 'Menü silindi.');
+    showAlert('success', result.message || 'Menu deleted.');
     loadMenus();
 }
 
