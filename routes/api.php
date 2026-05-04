@@ -28,15 +28,18 @@ Route::prefix('menus')->group(function () {
 });
 
 Route::prefix('pages')->group(function () {
-    Route::get('/', [PageController::class, 'index'])->middleware(JwtMiddleware::class);
-    Route::post('/', [PageController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::patch('/{id}', [PageController::class, 'update'])->middleware(JwtMiddleware::class);
-    Route::delete('/{id}', [PageController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    Route::get('/',            [PageController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/',           [PageController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::put('/{id}',        [PageController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',     [PageController::class, 'destroy'])->middleware(JwtMiddleware::class);
+ 
+    // YENİ: toggle-active
+    Route::patch('/{id}/toggle-active', [PageController::class, 'toggleActive'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('files')->group(function () {
     Route::get('/', [FileController::class, 'index']);
-    Route::post('/', [FileController::class, 'store']);
+    Route::post('/', [FileController::class, 'store'])->middleware(JwtMiddleware::class);;
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::put('/{id}', [FileController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
