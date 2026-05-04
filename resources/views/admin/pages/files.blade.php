@@ -18,7 +18,7 @@
         <div class="pointer-events-none">
             <div class="text-5xl text-gray-400 group-hover:text-blue-500 mb-4">☁️</div>
             <p class="text-lg text-gray-600">Dosyaları buraya sürükleyin veya <span class="text-blue-600 font-bold">tıklayın</span></p>
-            <p class="text-sm text-gray-400 mt-2">PNG, JPG, WEBP (Max: 75MB)</p>
+            <p class="text-sm text-gray-400 mt-2">PNG, JPG, WEBP, GIF (Max: 512MB)</p>
         </div>
     </div>
 
