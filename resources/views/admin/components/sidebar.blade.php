@@ -6,7 +6,7 @@
         <button onclick="toggleSidebar(false)" class="rounded-md bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20">X</button>
     </div>
     <div class="p-4 border-b border-gray-700">
-        <p class="text-sm text-gray-400">Giriş yapan</p>
+        <p class="text-sm text-gray-400">User</p>
         <p class="font-semibold">
             {{ $user->email ?? 'Admin' }}
         </p>
@@ -22,21 +22,21 @@
 
         <a href="/admin/users"
            class="block px-6 py-3 hover:bg-gray-800">
-            Kullanıcılar
+            Users
         </a>
 
         <a href="/admin/pages"
            class="block px-6 py-3 hover:bg-gray-800">
-            Sayfalar
+            Pages
         </a>
 
         <a href="/admin/menus"
            class="block px-6 py-3 hover:bg-gray-800">
-            Menüler
+            Menus
         </a>
         <a href="/admin/files"
            class="block px-6 py-3 hover:bg-gray-800">
-            Dosyalar
+            Files
         </a>
 
     </nav>
@@ -44,7 +44,7 @@
     {{-- LOGOUT --}}
     <div class="p-4 border-t border-gray-700">
         <button id="logout" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">
-            Çıkış Yap
+            Logout
         </button>
     </div>
 </div>
@@ -54,18 +54,18 @@
         FlexAir
     </div>
     <div class="p-4 border-b border-gray-700">
-        <p class="text-sm text-gray-400">Giriş yapan</p>
+        <p class="text-sm text-gray-400">User</p>
         <p class="font-semibold">{{ $user->email ?? 'Admin' }}</p>
     </div>
     <nav class="flex-1 mt-4">
         <a href="/admin/dashboard" class="block px-6 py-3 hover:bg-gray-800">Dashboard</a>
-        <a href="/admin/users" class="block px-6 py-3 hover:bg-gray-800">Kullanıcılar</a>
-        <a href="/admin/pages" class="block px-6 py-3 hover:bg-gray-800">Sayfalar</a>
-        <a href="/admin/menus" class="block px-6 py-3 hover:bg-gray-800">Menüler</a>
-        <a href="/admin/files" class="block px-6 py-3 hover:bg-gray-800">Dosyalar</a>
+        <a href="/admin/users" class="block px-6 py-3 hover:bg-gray-800">Users</a>
+        <a href="/admin/pages" class="block px-6 py-3 hover:bg-gray-800">Pages</a>
+        <a href="/admin/menus" class="block px-6 py-3 hover:bg-gray-800">Menus</a>
+        <a href="/admin/files" class="block px-6 py-3 hover:bg-gray-800">Files</a>
     </nav>
     <div class="p-4 border-t border-gray-700">
-        <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Çıkış Yap</button>
+        <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Logout</button>
     </div>
 </div>
 
