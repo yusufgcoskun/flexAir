@@ -172,8 +172,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                     <p class="text-xs font-semibold text-gray-700 truncate mb-3" title="${f.file_name}">${f.file_name}</p>
                     <div class="flex justify-between gap-2">
-                        <button onclick="openModal(${f.id}, '${safeName}')" class="flex-1 text-[10px] bg-blue-50 text-blue-600 py-1 rounded hover:bg-blue-600 hover:text-white transition font-bold">DÜZENLE</button>
-                        <button onclick="deleteFile(${f.id})" class="flex-1 text-[10px] bg-red-50 text-red-600 py-1 rounded hover:bg-red-600 hover:text-white transition font-bold">SİL</button>
+                        <button onclick="navigator.clipboard.writeText('${f.url}').then(() => showAlert('success', 'URL kopyalandı!')).catch(() => showAlert('error', 'Kopyalama başarısız.'))" class="flex-1 text-[10px] bg-gray-50 text-gray-600 py-1 rounded hover:bg-gray-200 transition font-bold">COPY URL</button>
+                        <button onclick="openModal(${f.id}, '${safeName}')" class="flex-1 text-[10px] bg-blue-50 text-blue-600 py-1 rounded hover:bg-blue-600 hover:text-white transition font-bold">EDIT</button>
+                        <button onclick="deleteFile(${f.id})" class="flex-1 text-[10px] bg-red-50 text-red-600 py-1 rounded hover:bg-red-600 hover:text-white transition font-bold">DELETE</button>
                     </div>
                 </div>`;
         });
