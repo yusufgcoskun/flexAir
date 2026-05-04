@@ -27,14 +27,14 @@ class FileController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg,webp|max:77824',
+            'file' => 'required|image|mimes:jpeg,png,jpg,webp,gif|max:77824',
         ]);
 
         $allowFile = $request->file('file');
-        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/gif'];
         
         if (!in_array($allowFile->getMimeType(), $allowedMimeTypes)) {
-            return response()->json(['error' => 'Geçersiz dosya türü. Sadece JPEG, PNG, JPG ve WEBP desteklenir.'], 400);
+            return response()->json(['error' => 'Geçersiz dosya türü. Sadece JPEG, PNG, JPG, WEBP ve GIF desteklenir.'], 400);
         }
 
         $data = $this->uploadService->upload($request->file('file'));
@@ -57,7 +57,7 @@ public function update(Request $request, $id)
     // Validasyon
     $request->validate([
         'file_name' => 'required|string|max:255',
-        'file'      => 'nullable|image|mimes:jpeg,png,jpg,webp|max:77824', // Dosya zorunlu değil
+        'file'      => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:77824', // Dosya zorunlu değil
     ]);
 
     // 1. İsim Güncelleme
