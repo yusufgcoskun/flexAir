@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function() {
     // ── AOS ──────────────────────────────────────────────
     AOS.init({
         duration: 1000,
-        once: true,
+        once: false,
         offset: 100,
     });
 
