@@ -4,13 +4,7 @@
 @section('title', $page->title . ' - FlexAir Technology')
 
 @push('styles')
-<style>
-.seamless-gif {
-    position: absolute; width: 100%; height: 100%;
-    background: url('/src/media/landpage.gif') center/cover no-repeat;
-    opacity: 0.2;
-}
-</style>
+
 @endpush
 
 @section('content')
@@ -20,11 +14,19 @@
     $about    = $page->getData('about_section', []);
 @endphp
 
+<style>
+.seamless-gif {
+    position: absolute; width: 100%; height: 100%;
+    
+    opacity: 0.2;
+}
+</style>
+
 {{-- HERO --}}
 <section id="hero" class="relative min-h-screen flex flex-col lg:flex-row items-center justify-center gap-12 bg-gradient-to-b from-blue-50 to-white overflow-hidden pt-24 pb-12 px-4 sm:px-10 mx-auto">
     <div class="max-w-7xl">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="seamless-gif"></div>
+            <div class="seamless-gif" style="background: url('{{ $hero['image'] }}') center/cover no-repeat;"></div>
         </div>
         <div class="flex-1 text-center lg:text-left z-10" data-aos="fade-right">
             @if(!empty($hero['subtitle']))

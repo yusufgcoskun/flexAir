@@ -66,6 +66,10 @@
                         <label class="field-label">Maın Tıtle (Large)</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input">
                     </div>
+                    </div>
+                        <label class="field-label">Background Image URL</label>
+                        <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
+                    </div>
                     <div>
                         <label class="field-label">Descrıptıon Text</label>
                         <textarea id="hero_description" rows="3" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea>
@@ -664,6 +668,7 @@ function collectData() {
             hero: {
                 subtitle:    v('hero_subtitle'),
                 title:       v('hero_title'),
+                image:       v('hero_image'),
                 description: v('hero_description'),
                 btn1_text:   v('hero_btn1_text'),
                 btn1_url:    v('hero_btn1_url'),
