@@ -66,7 +66,7 @@
                         <label class="field-label">Maın Tıtle (Large)</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input">
                     </div>
-                    </div>
+                    <div>
                         <label class="field-label">Background Image URL</label>
                         <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                     </div>
