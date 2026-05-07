@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('slug')->unique();
+            // Buraya ekledik:
+            $table->enum('type', ['static', 'dynamic'])->default('dynamic'); 
             $table->foreignId('page_id')->nullable()->constrained('pages')->onDelete('set null');
             $table->string('url')->nullable();
             $table->foreignId('parent_id')->nullable()->constrained('menus')->onDelete('cascade');
@@ -23,7 +25,6 @@ return new class extends Migration
             $table->timestamps();
         });
     }
-
     /**
      * Reverse the migrations.
      */

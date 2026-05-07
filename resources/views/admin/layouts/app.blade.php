@@ -23,7 +23,7 @@
     @include('admin.components.sidebar')
 
     {{-- CONTENT --}}
-    <div class="flex-1 p-6">
+    <div class="flex-1 p-6 md:ml-64">
 
         @yield('content')
 

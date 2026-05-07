@@ -1,65 +1,60 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Tymon\JWTAuth\Facades\JWTAuth;
-use Illuminate\Support\Facades\Log;
-use App\Models\Page;
-
+use App\Http\Controllers\Api\PageController;
 use App\Http\Middleware\JwtMiddleware;
+use Illuminate\Http\Request;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
-Route::get('/admin', function (Request $request) {
-    $token = $request->bearerToken() ?: $request->cookie('token');
+/*
+|--------------------------------------------------------------------------
+| Public Routes (Ön Yüz)
+|--------------------------------------------------------------------------
+*/
 
-    if (!$token) {
-        $cookieHeader = $request->header('cookie');
-        if ($cookieHeader) {
-            foreach (explode(';', $cookieHeader) as $cookie) {
-                [$name, $value] = array_map('trim', explode('=', $cookie, 2) + [1 => '']);
-                if ($name === 'token') {
-                    $token = urldecode($value);
-                    break;
-                }
-            }
-        }
-    }
-
-    if ($token) {
-        try {
-            $user = JWTAuth::setToken($token)->authenticate();
-            if ($user) {
-                return redirect('/admin/dashboard');
-            }
-        } catch (\Exception $e) {
-            // Token geçersizse login sayfasını göster
-        }
-    }
-
-    return view('admin.pages.login');
-})->name('login');
-
-Route::get('admin/dashboard', function (Request $request) {
-    return view('admin.pages.welcome');
-})->middleware(JwtMiddleware::class);
-
-Route::get('/admin/users', function (Request $request) {
-    return view('admin.pages.users');
-})->middleware(JwtMiddleware::class);
-
-//FRONTEND (DYNAMIC PAGES)
-Route::get('/{slug}', function ($slug) {
-    $page = Page::where('slug', $slug)->firstOrFail();
-    return view('front.page', compact('page'));
+// Ana Sayfa (Slug boşsa veya / ise)
+Route::get('/', function() {
+    return (new PageController)->show('home');
 });
 
-Route::get('/admin/pages', function () {
-    return view('admin.pages.pages');
-})->middleware(JwtMiddleware::class);
+/*
+|--------------------------------------------------------------------------
+| Admin Routes (Panel Görünümleri)
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/admin/menus', function () {
-    return view('admin.pages.menu');
-})->middleware(JwtMiddleware::class);
+Route::prefix('admin')->group(function () {
 
-Route::get('/admin/files', function () {
-    return view('admin.pages.files');
-})->middleware(JwtMiddleware::class);
+    // Giriş Kontrolü / Login Sayfası
+    Route::get('/', function (Request $request) {
+        $token = $request->bearerToken() ? : $request->cookie('token');
+        if ($token) {
+            try {
+                if ($token) {
+                    return redirect('/admin/dashboard');
+                }
+            } catch (\Exception $e) {}
+        }
+        
+        return view('admin.pages.login');
+    })->name('login');
+
+    // Yetki Gerektiren Sayfalar
+    Route::middleware([JwtMiddleware::class])->group(function () {
+        
+        Route::get('/dashboard', function () { return view('admin.pages.welcome'); });
+        Route::get('/users', function () { return view('admin.pages.users'); });
+        Route::get('/menus', function () { return view('admin.pages.menu'); });
+        Route::get('/files', function () { return view('admin.pages.files'); });
+
+        // SAYFA YÖNETİMİ GÖRÜNÜMLERİ
+        Route::get('/pages', function () { return view('admin.pages.pages'); }); // Liste
+        
+        // BURASI ÇOK ÖNEMLİ: Edit metodu view döndürdüğü için web.php'de olmalı
+        Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('admin.pages.edit');
+    });
+});
+
+
+// Dinamik Sayfalar (Hakkımızda, İletişim vb.)
+Route::get('/{slug}', [PageController::class, 'show']);

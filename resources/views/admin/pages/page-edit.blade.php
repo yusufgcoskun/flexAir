@@ -1,0 +1,817 @@
+{{-- resources/views/admin/pages/page-edit.blade.php --}}
+@extends('admin.layouts.app')
+
+@section('title', 'Sayfa Düzenle: ' . $page->title)
+
+@section('content')
+<div class="p-6 max-w-5xl mx-auto">
+
+    {{-- Üst Bar --}}
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+            <a href="/admin/pages" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">{{ $page->title }}</h1>
+                <p class="text-sm text-gray-400">
+                    <code class="bg-gray-100 px-1.5 py-0.5 rounded text-blue-700">{{ $page->slug }}</code>
+                    &nbsp;·&nbsp;
+                    <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-medium">{{ $page->template }}</span>
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="/{{ $page->slug }}" target="_blank"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Önizle
+            </a>
+            <button onclick="savePage()"
+                class="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Kaydet
+            </button>
+        </div>
+    </div>
+
+    {{-- Bildirim --}}
+    <div id="alertBox" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-semibold"></div>
+
+    {{-- Ana Grid --}}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        {{-- SOL --}}
+        <div class="lg:col-span-2 space-y-6">
+
+            @if($page->template === 'home')
+
+            {{-- Hero --}}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero Bölümü
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="field-label">Maın Tıtle (Small)</label>
+                        <input id="hero_subtitle" type="text" value="{{ $page->data['hero']['subtitle'] ?? '' }}" class="field-input">
+                    </div>
+                    <div>
+                        <label class="field-label">Maın Tıtle (Large)</label>
+                        <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input">
+                    </div>
+                    <div>
+                        <label class="field-label">Descrıptıon Text</label>
+                        <textarea id="hero_description" rows="3" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="field-label">1. Button Text</label>
+                            <input id="hero_btn1_text" type="text" value="{{ $page->data['hero']['btn1_text'] ?? '' }}" class="field-input">
+                        </div>
+                        <div>
+                            <label class="field-label">1. Button URL</label>
+                            <input id="hero_btn1_url" type="text" value="{{ $page->data['hero']['btn1_url'] ?? '' }}" class="field-input">
+                        </div>
+                        <div>
+                            <label class="field-label">2. Button Text</label>
+                            <input id="hero_btn2_text" type="text" value="{{ $page->data['hero']['btn2_text'] ?? '' }}" class="field-input">
+                        </div>
+                        <div>
+                            <label class="field-label">2. Button URL</label>
+                            <input id="hero_btn2_url" type="text" value="{{ $page->data['hero']['btn2_url'] ?? '' }}" class="field-input">
+                        </div>
+                    </div>
+
+                    {{-- Hero Bullets — dynamic add --}}
+                    <div>
+                        <label class="field-label">Hero Item Lıst</label>
+                        <div id="hero_bullets_list" class="space-y-2 mb-2">
+                            @foreach($page->data['hero']['bullets'] ?? [] as $bullet)
+                            <div class="bullet-row flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <input type="text" class="field-input bullet-input" value="{{ $bullet }}" placeholder="Item text">
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            @endforeach
+                        </div>
+                        <button type="button" onclick="addBullet('hero_bullets_list')"
+                            class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                            + Add Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Features --}}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Features Sectıon
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="field-label">Sectıon Tıtle</label>
+                        <input id="features_heading" type="text" value="{{ $page->data['features_section']['heading'] ?? '' }}" class="field-input">
+                    </div>
+                    <div>
+                        <label class="field-label">Sectıon Subtext</label>
+                        <textarea id="features_subtext" rows="2" class="field-input">{{ $page->data['features_section']['subtext'] ?? '' }}</textarea>
+                    </div>
+
+                    {{-- Features Bullets --}}
+                    <div>
+                        <label class="field-label">Feature Items <span class="text-gray-400 font-normal">(Tıtle + Descrıptıon)</span></label>
+                        <div id="features_bullets_list" class="space-y-2 mb-2">
+                            @foreach($page->data['features_section']['bullets'] ?? [] as $b)
+                            <div class="bullet-row flex items-start gap-2">
+                                <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <div class="flex-1 grid grid-cols-2 gap-2">
+                                    <input type="text" class="field-input bullet-title" value="{{ $b['title'] ?? '' }}" placeholder="Tıtle">
+                                    <input type="text" class="field-input bullet-text" value="{{ $b['text'] ?? '' }}" placeholder="Descrıptıon">
+                                </div>
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            @endforeach
+                        </div>
+                        <button type="button" onclick="addFeatureBullet()"
+                            class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                            + Add Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Feature Cards --}}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-400 rounded-full"></span> Feature Cards
+                </h2>
+                <div id="feature_cards_list" class="space-y-4 mb-3">
+                    @foreach($page->data['features_section']['cards'] ?? [] as $ci => $card)
+                    <div class="card-row border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Card {{ $ci + 1 }}</span>
+                            <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        <div>
+                            <label class="field-label">Tıtle</label>
+                            <input type="text" class="field-input card-title" value="{{ $card['title'] ?? '' }}" placeholder="Professional-Grade Purification">
+                        </div>
+                        <div>
+                            <label class="field-label">Descrıptıon</label>
+                            <textarea class="field-input card-text" rows="2" placeholder="Card description...">{{ $card['text'] ?? '' }}</textarea>
+                        </div>
+                        <div>
+                            <label class="field-label">Icons</label>
+                            <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'shield' }}">
+                            </div>
+                            <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'shield' }}">
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+                <button type="button" onclick="addCard()"
+                    class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                    + Add Card
+                </button>
+            </div>
+
+            {{-- Who We Are --}}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Who We Are Sectıon
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="field-label">Tıtle</label>
+                        <input id="about_heading" type="text" value="{{ $page->data['about_section']['heading'] ?? '' }}" class="field-input">
+                    </div>
+                    <div>
+                        <label class="field-label">Descrıptıon</label>
+                        <textarea id="about_text" rows="4" class="field-input">{{ $page->data['about_section']['text'] ?? '' }}</textarea>
+                    </div>
+                    <div>
+                        <label class="field-label">Image URL</label>
+                        <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
+                    </div>
+                </div>
+            </div>
+
+            @elseif($page->template === 'about')
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span> What is FlexAir
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Tıtle</label>
+                        <input id="hero_heading" type="text" value="{{ $page->data['hero']['heading'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Descrıptıon</label>
+                        <textarea id="hero_text" rows="4" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
+                    <div><label class="field-label">Image URL</label>
+                        <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-800 rounded-full"></span> Mission
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Tıtle</label>
+                        <input id="mission_heading" type="text" value="{{ $page->data['mission']['heading'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Quote</label>
+                        <textarea id="mission_quote" rows="3" class="field-input">{{ $page->data['mission']['quote'] ?? '' }}</textarea></div>
+                    <div><label class="field-label">Descrıptıon</label>
+                        <textarea id="mission_text" rows="3" class="field-input">{{ $page->data['mission']['text'] ?? '' }}</textarea></div>
+                    <div>
+                        <label class="field-label">Targets Lıst</label>
+                        <div id="mission_targets_list" class="space-y-2 mb-2">
+                            @foreach($page->data['mission']['targets'] ?? [] as $target)
+                            <div class="bullet-row flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <input type="text" class="field-input bullet-input" value="{{ $target }}" placeholder="homes, workplaces...">
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            @endforeach
+                        </div>
+                        <button type="button" onclick="addBullet('mission_targets_list')"
+                            class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                            + Add Target
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Team
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Sectıon Tıtle</label>
+                        <input id="team_heading" type="text" value="{{ $page->data['team']['heading'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Sectıon Subtext</label>
+                        <textarea id="team_subtext" rows="2" class="field-input">{{ $page->data['team']['subtext'] ?? '' }}</textarea></div>
+                    <div class="border-t pt-4 space-y-3">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Team Member</p>
+                        <div><label class="field-label">Name Surname</label>
+                            <input id="member_name" type="text" value="{{ $page->data['team']['member']['name'] ?? '' }}" class="field-input"></div>
+                        <div><label class="field-label">Tıtle</label>
+                            <input id="member_title" type="text" value="{{ $page->data['team']['member']['title'] ?? '' }}" class="field-input"></div>
+                        <div><label class="field-label">Biography</label>
+                            <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
+                        <div><label class="field-label">Photo URL</label>
+                            <input id="member_photo" type="text" value="{{ $page->data['team']['member']['photo'] ?? '' }}" class="field-input"></div>
+                    </div>
+                </div>
+            </div>
+
+            @elseif($page->template === 'features')
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Maın Tıtle</label>
+                        <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Subheading</label>
+                        <input id="hero_subtitle" type="text" value="{{ $page->data['hero']['subtitle'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Descrıptıon</label>
+                        <textarea id="hero_description" rows="4" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea></div>
+                    <div>
+                        <label class="field-label">Bullet Lıst</label>
+                        <div id="features_hero_bullets_list" class="space-y-2 mb-2">
+                            @foreach($page->data['hero']['bullets'] ?? [] as $bullet)
+                            <div class="bullet-row flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <input type="text" class="field-input bullet-input" value="{{ $bullet }}" placeholder="Bullet text">
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            @endforeach
+                        </div>
+                        <button type="button" onclick="addBullet('features_hero_bullets_list')"
+                            class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                            + Add Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> 6 Stage Process
+                </h2>
+                <div id="process_steps_list" class="space-y-2 mb-3">
+                    @foreach($page->data['process_steps'] ?? [] as $si => $step)
+                    <div class="bullet-row flex items-start gap-2">
+                        <span class="text-xs font-black text-blue-300 w-6 mt-2 flex-shrink-0">{{ str_pad($si+1,2,'0',STR_PAD_LEFT) }}</span>
+                        <div class="flex-1 grid grid-cols-2 gap-2">
+                            <input type="text" class="field-input step-title" value="{{ $step['title'] ?? '' }}" placeholder="Başlık">
+                            <input type="text" class="field-input step-text" value="{{ $step['text'] ?? '' }}" placeholder="Açıklama">
+                        </div>
+                        <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    @endforeach
+                </div>
+                <button type="button" onclick="addProcessStep()"
+                    class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                    + Add Step
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Advantages
+                </h2>
+                <div id="advantages_list" class="space-y-2 mb-2">
+                    @foreach($page->data['advantages'] ?? [] as $adv)
+                    <div class="bullet-row flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <input type="text" class="field-input bullet-input" value="{{ $adv }}" placeholder="Advantage item">
+                        <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    @endforeach
+                </div>
+                <button type="button" onclick="addBullet('advantages_list')"
+                    class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                    + Add Advantage
+                </button>
+            </div>
+
+            @elseif($page->template === 'applications')
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Başlık</label>
+                        <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Açıklama</label>
+                        <textarea id="hero_text" rows="3" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Application Areas
+                </h2>
+                <div id="app_cards_list" class="space-y-4 mb-3">
+                    @foreach($page->data['applications'] ?? [] as $app)
+                    <div class="card-row border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Area</span>
+                            <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                        <div><label class="field-label">Tıtle</label>
+                            <input type="text" class="field-input app-title" value="{{ $app['title'] ?? '' }}" placeholder="Hospitals"></div>
+                        <div><label class="field-label">Descrıptıon</label>
+                            <textarea class="field-input app-text" rows="2" placeholder="Descrıptıon...">{{ $app['text'] ?? '' }}</textarea></div>
+                        <div><label class="field-label">Image URL</label>
+                            <input type="text" class="field-input app-image" value="{{ $app['image'] ?? '' }}" placeholder="src/media/hospital.png"></div>
+                    </div>
+                    @endforeach
+                </div>
+                <button type="button" onclick="addAppCard()"
+                    class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                    + Add Area
+                </button>
+            </div>
+
+            @elseif($page->template === 'contact')
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Tıtle</label>
+                        <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Descrıptıon</label>
+                        <textarea id="hero_text" rows="2" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Contact Information
+                </h2>
+                <div class="space-y-4">
+                    <div><label class="field-label">Address</label>
+                        <textarea id="contact_address" rows="2" class="field-input">{{ $page->data['contact']['address'] ?? '' }}</textarea></div>
+                    <div><label class="field-label">Phone</label>
+                        <input id="contact_phone" type="text" value="{{ $page->data['contact']['phone'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Email</label>
+                        <input id="contact_email" type="email" value="{{ $page->data['contact']['email'] ?? '' }}" class="field-input"></div>
+                    <div><label class="field-label">Google Maps Embed URL</label>
+                        <textarea id="contact_map" rows="3" class="field-input font-mono text-xs">{{ $page->data['contact']['map_embed'] ?? '' }}</textarea></div>
+                </div>
+            </div>
+
+            @else
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div><label class="field-label">Tıtle</label>
+                    <input id="default_title" type="text" value="{{ $page->data['title'] ?? '' }}" class="field-input"></div>
+            </div>
+            @endif
+
+        </div>{{-- /sol --}}
+
+        {{-- SAĞ: Ayarlar --}}
+        <div class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                <h3 class="text-sm font-bold text-gray-700 mb-4">Page Settings</h3>
+                <div class="space-y-4">
+                    <div><label class="field-label">Tıtle</label>
+                        <input id="pageTitle" type="text" value="{{ $page->title }}" class="field-input"></div>
+                    <div><label class="field-label">Slug</label>
+                        <input id="pageSlug" type="text" value="{{ $page->slug }}" class="field-input font-mono text-sm"></div>
+                    <div><label class="field-label">Template</label>
+                        <input type="text" value="{{ $page->template }}" class="field-input bg-gray-50 text-gray-400 cursor-not-allowed" readonly>
+                        <p class="text-xs text-gray-400 mt-1">Değiştirmek için sayfayı silin.</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+                        <label class="text-sm font-semibold text-gray-700">Active</label>
+                        <button id="activeToggle" onclick="toggleIsActive()" type="button"
+                            class="relative inline-flex items-center w-11 h-6 rounded-full transition-colors {{ $page->is_active ? 'bg-green-500' : 'bg-gray-300' }}">
+                            <span class="absolute w-5 h-5 bg-white rounded-full shadow transition-transform {{ $page->is_active ? 'translate-x-5' : 'translate-x-1' }}"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="savePage()" type="button"
+                class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow transition text-sm">
+                💾 Save Changes
+            </button>
+
+            <div class="bg-amber-50 rounded-2xl border border-amber-100 p-4">
+                <p class="text-xs text-amber-700 leading-relaxed">
+                    <strong>Tip:</strong> For images, copy the URL from the File Manager.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+/* ══════════════════════════════════════════════
+   İKON TANIMI — key: SVG path
+   ══════════════════════════════════════════════ */
+const ICONS = {
+    shield:    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+    lightning: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+    flask:     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>',
+    heart:     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>',
+    globe:     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+    star:      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>',
+    cog:       '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+    wind:      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/>',
+    eye:       '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>',
+    chip:      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3H7a2 2 0 00-2 2v2M9 3h6M9 3V1m6 2h2a2 2 0 012 2v2m0 6v2a2 2 0 01-2 2h-2m0 0H9m0 0H7a2 2 0 01-2-2v-2m0 0V9m0 0V7"/>',
+    check:     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>',
+    chart:     '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>',
+    home:      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>',
+    office:    '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>',
+    plus:      '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>',
+    recycle:   '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>',
+};
+
+/* ══════════════════════════════════════════════
+   İKON PICKER — render & seç
+   ══════════════════════════════════════════════ */
+function renderIconPicker(container, selectedKey) {
+    container.innerHTML = '';
+    Object.keys(ICONS).forEach(key => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = key;
+        btn.dataset.icon = key;
+        const isSelected = key === selectedKey;
+        btn.className = `p-2 rounded-lg border-2 transition-all hover:border-blue-400 hover:bg-blue-50 ${isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white'}`;
+        btn.innerHTML = `<svg class="w-5 h-5 ${isSelected ? 'text-blue-600' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${ICONS[key]}</svg>`;
+        btn.onclick = () => {
+            const cardRow = container.closest('.card-row');
+            const hiddenInput = cardRow.querySelector('.card-icon');
+            hiddenInput.value = key;
+            renderIconPicker(container, key);
+        };
+        container.appendChild(btn);
+    });
+    container.className = 'icon-picker-grid grid grid-cols-8 gap-1.5 mt-1';
+}
+
+/* Sayfa yüklenince mevcut picker'ları başlat */
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.icon-picker-grid').forEach(grid => {
+        const selected = grid.dataset.selected || 'shield';
+        renderIconPicker(grid, selected);
+    });
+    renderCardNumbers();
+});
+
+/* ══════════════════════════════════════════════
+   DYNAMIC ADD HELPERS
+   ══════════════════════════════════════════════ */
+function removeRow(btn) {
+    btn.closest('.bullet-row, .card-row').remove();
+    renderCardNumbers();
+}
+
+function renderCardNumbers() {
+    document.querySelectorAll('#feature_cards_list .card-row').forEach((row, i) => {
+        const label = row.querySelector('span.text-xs');
+        if (label) label.textContent = `Card ${i + 1}`;
+    });
+}
+
+/* Basit bullet (tek input) */
+function addBullet(listId) {
+    const list = document.getElementById(listId);
+    const div = document.createElement('div');
+    div.className = 'bullet-row flex items-center gap-2';
+    div.innerHTML = `
+        <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <input type="text" class="field-input bullet-input" placeholder="Madde metni">
+        <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>`;
+    list.appendChild(div);
+}
+
+/* Feature bullet (başlık + açıklama) */
+function addFeatureBullet() {
+    const list = document.getElementById('features_bullets_list');
+    const div = document.createElement('div');
+    div.className = 'bullet-row flex items-start gap-2';
+    div.innerHTML = `
+        <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <div class="flex-1 grid grid-cols-2 gap-2">
+            <input type="text" class="field-input bullet-title" placeholder="Tıtle">
+            <input type="text" class="field-input bullet-text" placeholder="Descrıptıon">
+        </div>
+        <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>`;
+    list.appendChild(div);
+}
+
+/* Feature card (başlık + açıklama + ikon seçici) */
+function addCard() {
+    const list = document.getElementById('feature_cards_list');
+    const div = document.createElement('div');
+    div.className = 'card-row border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50';
+    div.innerHTML = `
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Card</span>
+            <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div><label class="field-label">Tıtle</label>
+            <input type="text" class="field-input card-title" placeholder="Card title"></div>
+        <div><label class="field-label">Descrıptıon</label>
+            <textarea class="field-input card-text" rows="2" placeholder="Card description..."></textarea></div>
+        <div><label class="field-label">Icon</label>
+            <div class="icon-picker-grid"></div>
+            <input type="hidden" class="card-icon" value="shield">
+        </div>`;
+    list.appendChild(div);
+    const grid = div.querySelector('.icon-picker-grid');
+    renderIconPicker(grid, 'shield');
+    renderCardNumbers();
+}
+
+/* Process step */
+function addProcessStep() {
+    const list = document.getElementById('process_steps_list');
+    const num = list.children.length + 1;
+    const div = document.createElement('div');
+    div.className = 'bullet-row flex items-start gap-2';
+    div.innerHTML = `
+        <span class="text-xs font-black text-blue-300 w-6 mt-2 flex-shrink-0">${String(num).padStart(2,'0')}</span>
+        <div class="flex-1 grid grid-cols-2 gap-2">
+            <input type="text" class="field-input step-title" placeholder="Tıtle">
+            <input type="text" class="field-input step-text" placeholder="Descrıptıon">
+        </div>
+        <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>`;
+    list.appendChild(div);
+}
+
+/* App card */
+function addAppCard() {
+    const list = document.getElementById('app_cards_list');
+    const div = document.createElement('div');
+    div.className = 'card-row border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50';
+    div.innerHTML = `
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Field</span>
+            <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div><label class="field-label"></label>
+            <input type="text" class="field-input app-" placeholder="Hospitals"></div>
+        <div><label class="field-label">Descrıptıon</label>
+            <textarea class="field-input app-text" rows="2" placeholder="Descrıptıon..."></textarea></div>
+        <div><label class="field-label">Image URL</label>
+            <input type="text" class="field-input app-image" placeholder="src/media/hospital.png"></div>`;
+    list.appendChild(div);
+}
+
+/* ══════════════════════════════════════════════
+   collectData — template'e göre DOM'dan veri topla
+   ══════════════════════════════════════════════ */
+const v   = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+const all = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+function collectBullets(listId) {
+    return all(`#${listId} .bullet-input`).map(i => i.value.trim()).filter(Boolean);
+}
+
+function collectData() {
+    const tpl = '{{ $page->template }}';
+
+    if (tpl === 'home') {
+        return {
+            hero: {
+                subtitle:    v('hero_subtitle'),
+                title:       v('hero_title'),
+                description: v('hero_description'),
+                btn1_text:   v('hero_btn1_text'),
+                btn1_url:    v('hero_btn1_url'),
+                btn2_text:   v('hero_btn2_text'),
+                btn2_url:    v('hero_btn2_url'),
+                bullets:     collectBullets('hero_bullets_list'),
+            },
+            features_section: {
+                heading: v('features_heading'),
+                subtext: v('features_subtext'),
+                bullets: all('#features_bullets_list .bullet-row').map(row => ({
+                    title: row.querySelector('.bullet-title')?.value.trim() || '',
+                    text:  row.querySelector('.bullet-text')?.value.trim()  || '',
+                })).filter(b => b.title || b.text),
+                cards: all('#feature_cards_list .card-row').map(row => ({
+                    title: row.querySelector('.card-title')?.value.trim() || '',
+                    text:  row.querySelector('.card-text')?.value.trim()  || '',
+                    icon:  row.querySelector('.card-icon')?.value         || 'shield',
+                })).filter(c => c.title || c.text),
+            },
+            about_section: {
+                heading: v('about_heading'),
+                text:    v('about_text'),
+                image:   v('about_image'),
+            },
+        };
+    }
+
+    if (tpl === 'about') {
+        return {
+            hero: { heading: v('hero_heading'), text: v('hero_text'), image: v('hero_image') },
+            mission: {
+                heading: v('mission_heading'),
+                quote:   v('mission_quote'),
+                text:    v('mission_text'),
+                targets: collectBullets('mission_targets_list'),
+            },
+            team: {
+                heading: v('team_heading'),
+                subtext: v('team_subtext'),
+                member:  { name: v('member_name'), title: v('member_title'), bio: v('member_bio'), photo: v('member_photo') },
+            },
+        };
+    }
+
+    if (tpl === 'features') {
+        return {
+            hero: {
+                title:       v('hero_title'),
+                subtitle:    v('hero_subtitle'),
+                description: v('hero_description'),
+                bullets:     collectBullets('features_hero_bullets_list'),
+            },
+            process_steps: all('#process_steps_list .bullet-row').map((row, i) => ({
+                step:  i + 1,
+                title: row.querySelector('.step-title')?.value.trim() || '',
+                text:  row.querySelector('.step-text')?.value.trim()  || '',
+            })).filter(s => s.title || s.text),
+            advantages: collectBullets('advantages_list'),
+        };
+    }
+
+    if (tpl === 'applications') {
+        return {
+            hero: { title: v('hero_title'), text: v('hero_text') },
+            applications: all('#app_cards_list .card-row').map(row => ({
+                title: row.querySelector('.app-title')?.value.trim() || '',
+                text:  row.querySelector('.app-text')?.value.trim()  || '',
+                image: row.querySelector('.app-image')?.value.trim() || '',
+            })).filter(a => a.title || a.text),
+        };
+    }
+
+    if (tpl === 'contact') {
+        return {
+            hero:    { title: v('hero_title'), text: v('hero_text') },
+            contact: { address: v('contact_address'), phone: v('contact_phone'), email: v('contact_email'), map_embed: v('contact_map') },
+        };
+    }
+
+    return { title: v('default_title') };
+}
+
+/* ══════════════════════════════════════════════
+   isActive toggle
+   ══════════════════════════════════════════════ */
+let isActive = {{ $page->is_active ? 'true' : 'false' }};
+function toggleIsActive() {
+    isActive = !isActive;
+    const btn = document.getElementById('activeToggle');
+    const dot = btn.querySelector('span');
+    if (isActive) { btn.classList.replace('bg-gray-300','bg-green-500'); dot.classList.replace('translate-x-1','translate-x-5'); }
+    else          { btn.classList.replace('bg-green-500','bg-gray-300'); dot.classList.replace('translate-x-5','translate-x-1'); }
+}
+
+/* ══════════════════════════════════════════════
+   Token
+   ══════════════════════════════════════════════ */
+function getToken() {
+    return document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith('token='))?.split('=')[1] || '';
+}
+
+/* ══════════════════════════════════════════════
+   Kaydet
+   ══════════════════════════════════════════════ */
+async function savePage() {
+    const alertBox = document.getElementById('alertBox');
+    alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700';
+    alertBox.textContent = 'Kaydediliyor...';
+    alertBox.classList.remove('hidden');
+
+    const payload = {
+        title:     v('pageTitle'),
+        slug:      v('pageSlug'),
+        is_active: isActive,
+        data:      collectData(),
+    };
+
+    try {
+        const res = await fetch(`/api/pages/{{ $page->id }}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${getToken()}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+            const msg = data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || 'Hata oluştu.');
+            alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
+            alertBox.textContent = '❌ ' + msg;
+            return;
+        }
+        alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-green-50 text-green-700';
+        alertBox.textContent = '✅ Sayfa başarıyla kaydedildi.';
+        setTimeout(() => alertBox.classList.add('hidden'), 3000);
+    } catch (e) {
+        alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
+        alertBox.textContent = '❌ Sunucu hatası oluştu.';
+    }
+}
+</script>
+@endpush
+
+@push('styles')
+<style>
+.field-label { display:block; font-size:.72rem; font-weight:700; color:#6b7280; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.04em; }
+.field-input { width:100%; padding:.5rem .75rem; border-radius:.65rem; border:1px solid #e5e7eb; font-size:.875rem; color:#111827; outline:none; transition:all .15s; background:#fff; }
+.field-input:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
+textarea.field-input { resize:vertical; }
+</style>
+@endpush
