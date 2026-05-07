@@ -27,15 +27,21 @@ class FileUploadService
 
         $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $extension = strtolower($file->getClientOriginalExtension());
+        $mimeType = $file->getMimeType();
+        $size = $file->getSize();
 
-        $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+        $isGif = $extension === 'gif';
+        $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp']);
         if ($isImage) { $extension = 'webp'; }
 
         $filename = $this->generateFileName($originalName, $extension, $basePath);
         $fullPath = "{$basePath}/{$filename}";
 
         try {
-            if ($isImage) {
+            if ($isGif) {
+                // Animasyonlu GIF'i olduğu gibi sakla, böylece hareket bozulmaz.
+                $file->move($basePath, $filename);
+            } elseif ($isImage) {
                 // GD kütüphanesi ile doğrudan işle (daha az bellek tüketir)
                 $this->processImageWithGD($file->getPathname(), $fullPath);
             } else {
@@ -47,8 +53,8 @@ class FileUploadService
                 'original_name' => $file->getClientOriginalName(),
                 'path' => "uploads/{$folder}/{$filename}",
                 'url'  => asset("storage/uploads/{$folder}/{$filename}"),
-                'mime_type' => $file->getMimeType(),
-                'size' => $file->getSize()
+                'mime_type' => $mimeType,
+                'size' => $size
             ];
         } finally {
             // Bellek limitini geri yükle
