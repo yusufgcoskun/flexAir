@@ -96,7 +96,7 @@
                         <label class="block text-sm font-semibold text-gray-700 mb-2">Message</label>
                         <textarea id="fmessage" rows="5" placeholder="How can we help you?" class="w-full px-5 py-3 rounded-xl border border-blue-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-white"></textarea>
                     </div>
-                    <button id="submitBtn" onclick="sendContact()"
+                    <button id="submitBtn" type="button" onclick="sendContact()"
                         class="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all">
                         Send Message
                     </button>

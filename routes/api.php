@@ -8,6 +8,7 @@ use App\Http\Middleware\JwtMiddleware;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\FileController;
+use App\Http\Controllers\Api\ContactController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
@@ -43,4 +44,8 @@ Route::prefix('files')->group(function () {
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::put('/{id}', [FileController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('contact')->group(function () {
+    Route::post('/', [ContactController::class, 'send']);
 });
