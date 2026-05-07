@@ -49,7 +49,7 @@
     </div>
 </div>
 
-<div id="sidebarDesktop" class="hidden md:flex w-64 bg-gray-900 text-white flex flex-col h-screen">
+<div id="sidebarDesktop" class="hidden md:flex w-64 bg-gray-900 text-white flex flex-col h-screen fixed top-0 left-0 z-10">
     <div class="p-6 text-2xl font-bold border-b border-gray-700">
         FlexAir
     </div>
