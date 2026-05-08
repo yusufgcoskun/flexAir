@@ -4,7 +4,13 @@
 @section('title', $page->title . ' - FlexAir Technology')
 
 @push('styles')
-
+<style>
+.seamless-gif {
+    position: absolute; width: 100%; height: 100%;
+    background: url('/src/media/landpage.gif') center/cover no-repeat;
+    opacity: 0.2;
+}
+</style>
 @endpush
 
 @section('content')
@@ -14,19 +20,11 @@
     $about    = $page->getData('about_section', []);
 @endphp
 
-<style>
-.seamless-gif {
-    position: absolute; width: 100%; height: 100%;
-    
-    opacity: 0.2;
-}
-</style>
-
 {{-- HERO --}}
 <section id="hero" class="relative min-h-screen flex flex-col lg:flex-row items-center justify-center gap-12 bg-gradient-to-b from-blue-50 to-white overflow-hidden pt-24 pb-12 px-4 sm:px-10 mx-auto">
     <div class="max-w-7xl">
         <div class="absolute inset-0 overflow-hidden">
-            <div class="seamless-gif" style="background: url('{{ $hero['image'] }}') center/cover no-repeat;"></div>
+            <div class="seamless-gif"></div>
         </div>
         <div class="flex-1 text-center lg:text-left z-10" data-aos="fade-right">
             @if(!empty($hero['subtitle']))
@@ -138,6 +136,32 @@
 </section>
 @endif
 
+{{-- TARGET AUDIENCE --}}
+@php $target = $page->getData('target_section', []); @endphp
+@if(!empty($target))
+<section id="applications" class="py-24 bg-blue-900 text-white overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-10">
+        <div class="text-center mb-16" data-aos="fade-up">
+            <p class="text-3xl md:text-4xl font-bold mb-4">{{ $target['heading'] ?? 'Our target audience are:' }}</p>
+            @if(!empty($target['subtext']))
+                <p class="text-lg text-blue-300">{{ $target['subtext'] ?? '' }}</p>
+            @endif
+        </div>
+        @if(!empty($target['targets']))
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 lg:gap-10 text-center justify-items-center">
+            @foreach($target['targets'] as $i => $item)
+            <div class="p-6 bg-blue-800/50 rounded-2xl border border-blue-700 hover:bg-blue-700 transition max-w-xs w-full"
+                 data-aos="zoom-in" data-aos-delay="{{ ($i+1)*100 }}">
+                <div class="text-4xl mb-3">{{ $item['emoji'] ?? '🏢' }}</div>
+                <h4 class="font-semibold">{{ $item['title'] ?? '' }}</h4>
+            </div>
+            @endforeach
+        </div>
+        @endif
+    </div>
+</section>
+@endif
+
 {{-- ABOUT / WHO WE ARE --}}
 @if(!empty($about))
 <section id="about" class="py-24 px-4 sm:px-10 max-w-7xl mx-auto overflow-hidden">
@@ -156,13 +180,6 @@
             @endif
         </div>
     </div>
-</section>
-@endif
-
-{{-- Quill Content --}}
-@if($page->content && strip_tags($page->content) !== '')
-<section class="py-16 px-4 sm:px-10 max-w-4xl mx-auto">
-    <div class="prose prose-blue max-w-none">{!! $page->content !!}</div>
 </section>
 @endif
 @endsection
