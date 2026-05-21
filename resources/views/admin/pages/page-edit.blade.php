@@ -76,6 +76,9 @@
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                            <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0" title="Resmi Sil">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
                         </div>
                         <img id="hero_image_preview" src="{{ $page->data['hero']['image'] ?? '' }}"
                             class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['hero']['image']) ? 'hidden' : '' }}">
@@ -261,6 +264,9 @@
                             <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('about_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                            <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0" title="Resmi Sil">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
                         </div>
                         <img id="about_image_preview" src="{{ $page->data['about_section']['image'] ?? '' }}"
                             class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['about_section']['image']) ? 'hidden' : '' }}">
@@ -816,6 +822,27 @@
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 @push('scripts')
 <script>
+    //image delete
+    function clearImage(btn) {
+        // 1. Butonun içinde bulunduğu flex kapsayıcıyı bulur
+        const container = btn.closest('.flex');
+        if (!container) return;
+
+        // 2. Kapsayıcı içindeki yazı (URL) input'unu bulur ve içini temizler
+        const input = container.querySelector('input[type="text"]');
+        if (input) {
+            input.value = '';
+
+            // 3. Eğer bu input'a bağlı bir önizleme resmi varsa (Örn: about_image_preview) onu da temizler ve gizler
+            if (input.id) {
+                const previewElement = document.getElementById(input.id + '_preview');
+                if (previewElement) {
+                    previewElement.src = '';
+                    previewElement.classList.add('hidden');
+                }
+            }
+        }
+    }
 /* ══════════════════════════════════════════════
    EMOJİ PICKER
    ══════════════════════════════════════════════ */
