@@ -70,6 +70,16 @@
                         <label class="field-label">Açıklama Metni</label>
                         <textarea id="hero_description" rows="3" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea>
                     </div>
+                    <div>
+                        <label class="field-label">Görsel URL</label>
+                        <div class="flex gap-2">
+                            <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
+                            <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
+                                class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                        </div>
+                        <img id="hero_image_preview" src="{{ $page->data['hero']['image'] ?? '' }}"
+                            class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['hero']['image']) ? 'hidden' : '' }}">
+                    </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="field-label">1. Buton Metni</label>
@@ -1493,6 +1503,7 @@ function collectData() {
             hero: {
                 subtitle:    v('hero_subtitle'),
                 title:       v('hero_title'),
+                image:       v('hero_image'),
                 description: v('hero_description'),
                 btn1_text:   v('hero_btn1_text'),
                 btn1_url:    v('hero_btn1_url'),
