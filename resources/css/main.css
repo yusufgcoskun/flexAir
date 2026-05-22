@@ -5,26 +5,35 @@ html, body {
     padding: 0;
     box-sizing: border-box;
 }
-*, *::before, *::after {
-    box-sizing: inherit;
-}
+*, *::before, *::after { box-sizing: inherit; }
+
+/* ── Mobile Menu ─────────────────────────────────── */
 #mobile-menu {
     max-height: 0;
     overflow: hidden;
-    transition: all 0.4s ease-in-out;
     opacity: 0;
+    transition: max-height 0.4s ease-in-out, opacity 0.35s ease-in-out;
 }
 #mobile-menu.open {
-    max-height: 400px;
+    max-height: 1000px;
     opacity: 1;
 }
 
-/* Masaüstü Aktif Link Efekti */
-.nav-link {
-    position: relative;
-    transition: color 0.3s ease;
+/* Alt menü geçişleri JS ile inline style ile yapılıyor */
+.mobile-sub {
+    transition: max-height 0.35s ease, opacity 0.3s ease;
+    overflow: hidden;
 }
 
+/* ── Desktop Nav Link ────────────────────────────── */
+.nav-link {
+    position: relative;
+    transition: color 0.25s ease;
+    color: #4b5563;
+    font-weight: 500;
+    text-decoration: none;
+    padding-bottom: 2px;
+}
 .nav-link::after {
     content: '';
     position: absolute;
@@ -32,22 +41,39 @@ html, body {
     height: 2px;
     bottom: -4px;
     left: 0;
-    background-color: #2563eb; /* blue-600 */
-    transition: width 0.3s ease;
+    background-color: #2563eb;
+    transition: width 0.25s ease;
 }
+.nav-link:hover { color: #2563eb; }
+.nav-link:hover::after { width: 100%; }
+.nav-link.active { color: #2563eb !important; font-weight: 600; }
+.nav-link.active::after { width: 100%; }
 
-.nav-link.active {
+/* Dropdown içi aktif item */
+.desktop-dropdown a.text-blue-600,
+.desktop-dropdown button.text-blue-600 { 
+   background-color: #eff6ff !important;
     color: #2563eb !important;
+    border-left: 3px solid #2563eb !important;
+    font-weight: 600 !important; 
 }
 
-.nav-link.active::after {
-    width: 100%;
+/* ── Mobile Nav Link ─────────────────────────────── */
+.mobile-nav-link {
+    display: block;
+    color: #4b5563;
+    font-weight: 500;
+    transition: color 0.2s, background 0.2s, border-color 0.2s;
+    border-left: 3px solid transparent;
 }
+.mobile-nav-link:hover { color: #2563eb; }
 
-/* Mobil Aktif Link Efekti */
 .mobile-active {
-    background-color: #eff6ff; /* blue-50 */
+    background-color: #eff6ff !important;
     color: #2563eb !important;
-    border-left: 4px solid #2563eb !important;
-    padding-left: 1rem !important;
+    border-left: 3px solid #2563eb !important;
+    font-weight: 600 !important;
 }
+
+/* Sub menü toggle butonu aktif durumu */
+.mobile-submenu-btn.text-blue-600 { font-weight: 600; }

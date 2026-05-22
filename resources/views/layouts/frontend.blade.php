@@ -18,20 +18,67 @@
                 <div class="flex justify-between h-20 items-center">
                     <div class="flex-shrink-0">
                         <a href="/" class="flex items-center space-x-2">
-                            <img src="http://127.0.0.1:8000/storage/uploads/05.2026/logo.webp" alt="FlexAir Logo" class="w-auto h-28 md:h-32">
+                            <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-28 md:h-32">
                         </a>
                     </div>
+
+                    {{-- DESKTOP MENU --}}
                     <div class="hidden md:flex space-x-8 items-center">
-                        @php $menus = \App\Models\Menu::whereNull('parent_id')->where('is_active', true)->with('page')->orderBy('order')->get(); @endphp
+                        @php
+                            $menus = \App\Models\Menu::whereNull('parent_id')
+                                ->where('is_active', true)
+                                ->with(['page', 'children.children.children'])
+                                ->orderBy('order')
+                                ->get();
+
+                            $currentPath = request()->path() === '/' ? '/' : '/' . request()->path();
+
+                            function menuLink($menu) {
+                                if (!empty($menu->url)) return $menu->url;
+                                if ($menu->page) return '/' . ltrim($menu->page->slug, '/');
+                                return '#';
+                            }
+
+                            function isMenuActive($menu, $currentPath) {
+                                $link = menuLink($menu);
+                                if (rtrim($link, '/') === rtrim($currentPath, '/')) return true;
+                                foreach ($menu->children ?? [] as $child) {
+                                    if (isMenuActive($child, $currentPath)) return true;
+                                }
+                                return false;
+                            }
+                        @endphp
+
                         @foreach($menus as $menu)
-                            <a href="{{ $menu->link }}"
-                               class="nav-link {{ request()->is(ltrim($menu->link,'/')) ? 'text-blue-600 font-bold' : 'text-gray-600 hover:text-blue-600 font-medium' }}">
-                               {{ $menu->title }}
-                            </a>
+                            @php $active = isMenuActive($menu, $currentPath); @endphp
+                            @if($menu->children->count() > 0)
+                                <div class="relative group py-6">
+                                    <button class="nav-link flex items-center gap-1 {{ $active ? 'active' : '' }}">
+                                        <span>{{ $menu->title }}</span>
+                                        <svg class="w-3.5 h-3.5 mt-0.5 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    </button>
+                                    {{-- Dropdown --}}
+                                    <div class="desktop-dropdown absolute left-0 top-full -mt-2 min-w-[200px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
+                                        <div class="bg-white border border-gray-100 rounded-xl shadow-xl py-2">
+                                            @foreach($menu->children->where('is_active', true)->sortBy('order') as $child)
+                                                @include('layouts.desktop-menu-item', ['item' => $child, 'currentPath' => $currentPath, 'depth' => 1])
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <a href="{{ menuLink($menu) }}" class="nav-link {{ $active ? 'active' : '' }}">
+                                    {{ $menu->title }}
+                                </a>
+                            @endif
                         @endforeach
                     </div>
+
+                    {{-- HAMBURGER --}}
                     <div class="md:hidden flex items-center">
-                        <button id="mobile-menu-button" class="p-2 text-gray-600 focus:outline-none">
+                        <button id="mobile-menu-button" class="p-2 text-gray-600 focus:outline-none" aria-label="Menü">
                             <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
                             </svg>
@@ -39,13 +86,13 @@
                     </div>
                 </div>
             </div>
-            <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100 hidden">
-                <div class="px-4 py-4 space-y-3">
+
+            {{-- MOBILE MENU --}}
+            <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100">
+                <div class="px-4 py-4 space-y-1">
                     @foreach($menus as $menu)
-                        <a href="{{ $menu->link }}"
-                           class="mobile-nav-link block py-2 border-b border-gray-50 {{ request()->is(ltrim($menu->link,'/')) ? 'text-blue-600 font-bold' : 'text-gray-600 hover:text-blue-600' }}">
-                           {{ $menu->title }}
-                        </a>
+                        @php $active = isMenuActive($menu, $currentPath); @endphp
+                        @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0])
                     @endforeach
                 </div>
             </div>
@@ -93,7 +140,7 @@
                 <h4 class="text-white font-bold text-lg mb-4">Quick Links</h4>
                 <ul class="space-y-2">
                     @foreach($menus as $menu)
-                        <li><a href="{{ $menu->link }}" class="hover:text-blue-400 transition">{{ $menu->title }}</a></li>
+                        <li><a href="{{ menuLink($menu) }}" class="hover:text-blue-400 transition">{{ $menu->title }}</a></li>
                     @endforeach
                 </ul>
             </div>
