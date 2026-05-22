@@ -72,7 +72,8 @@
                     </div>
                     <div>
                         <label class="field-label">Görsel URL</label>
-                        <div class="flex gap-2">
+                        <div class="bullet-row flex items-center gap-2">
+                            @if(!empty($page->data['hero']['image']))<img src="{{ $page->data['hero']['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
@@ -80,8 +81,6 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         </div>
-                        <img id="hero_image_preview" src="{{ $page->data['hero']['image'] ?? '' }}"
-                            class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['hero']['image']) ? 'hidden' : '' }}">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
@@ -260,7 +259,8 @@
                     </div>
                     <div>
                         <label class="field-label">Görsel URL</label>
-                        <div class="flex gap-2">
+                        <div class="bullet-row flex items-center gap-2">
+                            @if(!empty($page->data['about_section']['image']))<img src="{{ $page->data['about_section']['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                             <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('about_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
@@ -268,8 +268,6 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         </div>
-                        <img id="about_image_preview" src="{{ $page->data['about_section']['image'] ?? '' }}"
-                            class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['about_section']['image']) ? 'hidden' : '' }}">
                     </div>
                 </div>
             </div>
@@ -287,13 +285,12 @@
                         <textarea id="hero_text" rows="4" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                     <div>
                         <label class="field-label">Görsel URL</label>
-                        <div class="flex gap-2">
+                        <div class="bullet-row flex items-center gap-2">
+                            @if(!empty($page->data['hero']['image']))<img src="{{ $page->data['hero']['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
                         </div>
-                        <img src="{{ $page->data['hero']['image'] ?? '' }}"
-                            class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['hero']['image']) ? 'hidden' : '' }}" id="hero_image_preview">
                     </div>
                 </div>
             </div>
@@ -349,13 +346,12 @@
                         <div><label class="field-label">Biyografi</label>
                             <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
                         <div><label class="field-label">Fotoğraf URL</label>
-                            <div class="flex gap-2">
+                           <div class="bullet-row flex items-center gap-2">
+                             @if(!empty($page->data['team']['member']['photo']))<img src="{{ $page->data['team']['member']['photo'] }}" class="w-10 h-10 rounded-full object-cover border border-gray-200 flex-shrink-0 preview-thumb" id="member_photo_preview">@endif
                                 <input id="member_photo" type="text" value="{{ $page->data['team']['member']['photo'] ?? '' }}" class="field-input">
                                 <button type="button" onclick="openMediaPicker(document.getElementById('member_photo'))"
                                     class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
                             </div>
-                            <img src="{{ $page->data['team']['member']['photo'] ?? '' }}"
-                                class="mt-2 h-16 w-16 rounded-full object-cover border border-gray-200 {{ empty($page->data['team']['member']['photo']) ? 'hidden' : '' }}" id="member_photo_preview">
                         </div>
                     </div>
                 </div>
@@ -611,11 +607,14 @@
                             <div><label class="field-label">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Alt başlık"></div>
                             <div><label class="field-label">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Açıklama...">{{ $d['description'] ?? '' }}</textarea></div>
                             <div><label class="field-label">Görsel <span class="text-gray-400 font-normal normal-case">(opsiyonel)</span></label>
-                                <div class="flex gap-2">
+                                <div class="bullet-row flex items-center gap-2">
+                                    @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                     <input type="text" class="field-input sec-hero-image image-url-input" value="{{ $d['image'] ?? '' }}" placeholder="storage/uploads/...">
                                     <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button>
+                                    <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0" title="Resmi Sil">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                    </button>
                                 </div>
-                                @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="mt-2 h-14 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
                             </div>
                             <div><label class="field-label">Madde Listesi</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
@@ -713,9 +712,13 @@
                                         <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Ad Soyad">
                                         <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Unvan">
                                         <textarea class="field-input sec-member-bio" rows="2" placeholder="Biyografi...">{{ $member['bio'] ?? '' }}</textarea>
-                                        <div class="flex gap-2">
+                                        <div class="bullet-row flex items-center gap-2">
+                                            @if(!empty($member['photo']))<img src="{{ $member['photo'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                             <input type="text" class="field-input sec-member-photo image-url-input" value="{{ $member['photo'] ?? '' }}" placeholder="Fotoğraf URL">
                                             <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                                            <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0" title="Resmi Sil">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                            </button>
                                         </div>
                                     </div>
                                     @endforeach
@@ -1095,7 +1098,22 @@ function addSection(type) {
         images:  () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-images-heading" placeholder="Galeri başlığı"></div><div><label class="field-label">Görseller</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Görsel Ekle</button></div>`,
         text:    () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-text-heading" placeholder="Başlık (opsiyonel)"></div><div><label class="field-label">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin..."></textarea></div>`,
         cta:     () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label">1. Buton</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="İletişime Geç"></div><div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label">2. Buton</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="Daha Fazla"></div><div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
-        team:    () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz"></div><div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label">Üyeler</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Üye Ekle</button></div>`,
+        team:    () => `<div>
+                <label class="field-label">Başlık</label>
+                <input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz">
+                </div>
+                <div>
+                    <label class="field-label">Alt Metin</label>
+                    <input type="text" class="field-input sec-team-subtext" placeholder="">
+                </div>
+                <div>
+                    <label class="field-label">Üyeler</label>
+                    <div class="sec-items-list space-y-3 mb-2">
+                </div>
+                <button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                    + Üye Ekle
+                    </button>
+                </div>`,
     };
     const labels = { hero:'Hero', bullets:'Madde Listesi', cards:'Kartlar', images:'Galeri', text:'Metin Bloğu', cta:'Call to Action', team:'Ekip' };
     const colors = { hero:'bg-blue-500', bullets:'bg-cyan-500', cards:'bg-indigo-500', images:'bg-green-500', text:'bg-gray-500', cta:'bg-blue-900', team:'bg-purple-500' };
