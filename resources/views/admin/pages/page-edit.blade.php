@@ -1265,7 +1265,7 @@ function collectDefaultSections() {
                     name:  row.querySelector('.sec-member-name')?.value.trim()  || '',
                     title: row.querySelector('.sec-member-title')?.value.trim() || '',
                     bio:   row.querySelector('.sec-member-bio')?.value.trim()   || '',
-                    photo: row.querySelector('.sec-member-photo')?.value.trim() || '',
+                    photo: row.querySelector('.sec-member-photo')?.value.trim() || '{{ asset('assets/images/logo.png') }}',
                 })).filter(m => m.name),
             };
         }
@@ -1683,8 +1683,11 @@ async function savePage() {
             return;
         }
         alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-green-50 text-green-700';
-        alertBox.textContent = '✅ Sayfa başarıyla kaydedildi.';
-        setTimeout(() => alertBox.classList.add('hidden'), 3000);
+        alertBox.textContent = '✅ Page saved successfully.';
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 1500);
     } catch (e) {
         alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
         alertBox.textContent = '❌ Error Occurred.';
