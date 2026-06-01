@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\SitemapController;
 use App\Http\Middleware\JwtMiddleware;
 use Illuminate\Http\Request;
 use Tymon\JWTAuth\Facades\JWTAuth;
@@ -54,6 +55,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('admin.pages.edit');
     });
 });
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 
 // Dinamik Sayfalar (Hakkımızda, İletişim vb.)
