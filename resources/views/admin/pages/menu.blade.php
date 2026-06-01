@@ -81,6 +81,16 @@ function loadPages() {
         });
 }
 
+function hideConfirm(result) {
+    const overlay = document.getElementById('confirmContainer');
+    overlay.classList.add('hidden');
+
+    if (window.confirmResolve) {
+        window.confirmResolve(result);
+        window.confirmResolve = null;
+    }
+}
+
 function showAlert(type, message) {
     if (Array.isArray(message)) return message.forEach(msg => showAlert(type, msg));
     const container = document.getElementById('alertContainer');

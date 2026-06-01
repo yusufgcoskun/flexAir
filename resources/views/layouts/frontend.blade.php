@@ -60,7 +60,7 @@
                                         </svg>
                                     </button>
                                     {{-- Dropdown --}}
-                                    <div class="desktop-dropdown absolute left-0 top-full -mt-2 min-w-[200px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
+                                    <div class="desktop-dropdown absolute right-0 top-full -mt-2 min-w-[200px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
                                         <div class="bg-white border border-gray-100 rounded-xl shadow-xl py-2">
                                             @foreach($menu->children->where('is_active', true)->sortBy('order') as $child)
                                                 @include('layouts.desktop-menu-item', ['item' => $child, 'currentPath' => $currentPath, 'depth' => 1])
