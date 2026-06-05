@@ -61,7 +61,7 @@ class FileController extends Controller
         ]);
 
         $allowFile = $request->file('file');
-        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/jfif'];
+        $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/jfif', 'image/gif'];
 
         if (!in_array($allowFile->getMimeType(), $allowedMimeTypes)) {
             return response()->json(['error' => 'Geçersiz dosya türü. GIF desteklenmez.'], 400);
