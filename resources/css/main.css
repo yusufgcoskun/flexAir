@@ -77,3 +77,37 @@ html, body {
 
 /* Sub menü toggle butonu aktif durumu */
 .mobile-submenu-btn.text-blue-600 { font-weight: 600; }
+
+/* ── Slider ───────────────────────────────────────── */
+#hero-slider {
+    position: relative;
+    overflow: hidden;
+    margin-top: 80px;
+}
+ 
+.slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+.slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    position: relative;
+}
+ 
+/* Slide giriş/çıkış animasyonları */
+.slide-out-left  { animation: slideOutLeft  0.6s ease forwards; position: absolute; inset:0; }
+.slide-out-right { animation: slideOutRight 0.6s ease forwards; position: absolute; inset:0; }
+.slide-in-right  { transform: translateX(100%); opacity:0; }
+.slide-in-left   { transform: translateX(-100%); opacity:0; }
+.slide-in-right.entering,
+.slide-in-left.entering  { transform: translateX(0); opacity:1; transition: transform 0.6s ease, opacity 0.6s ease; }
+ 
+@keyframes slideOutLeft  { from { transform:translateX(0);     opacity:1; } to { transform:translateX(-100%); opacity:0; } }
+@keyframes slideOutRight { from { transform:translateX(0);     opacity:1; } to { transform:translateX(100%);  opacity:0; } }
+ 
+/* Dot genişlik geçişi */
+.slider-dot { transition: width 0.3s ease, background-color 0.3s ease; }

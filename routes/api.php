@@ -40,10 +40,12 @@ Route::prefix('pages')->group(function () {
 
 Route::prefix('files')->group(function () {
     Route::get('/', [FileController::class, 'index']);
-    Route::post('/', [FileController::class, 'store'])->middleware(JwtMiddleware::class);;
+    Route::post('/', [FileController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::post('/slide',[FileController::class, 'storeSlide'])->middleware(JwtMiddleware::class);
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::put('/{id}', [FileController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    
 });
 
 Route::prefix('contact')->group(function () {

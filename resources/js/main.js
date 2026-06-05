@@ -1,8 +1,12 @@
 import AOS from 'aos';
+import { initSlider } from './slider.js';
 
 document.addEventListener("DOMContentLoaded", function () {
 
     AOS.init({ duration: 1000, once: false, offset: 100 });
+
+    // Slider
+    initSlider('#hero-slider');
 
     // ── Navbar Scroll ─────────────────────────────────────
     const nav = document.getElementById('navbar');
