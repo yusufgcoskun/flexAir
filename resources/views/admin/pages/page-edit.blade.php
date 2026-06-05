@@ -1,12 +1,12 @@
 {{-- resources/views/admin/pages/page-edit.blade.php --}}
 @extends('admin.layouts.app')
 
-@section('title', 'Sayfa Düzenle: ' . $page->title)
+@section('title', 'Edit Page: ' . $page->title)
 
 @section('content')
 <div class="p-6 max-w-5xl mx-auto">
 
-    {{-- Üst Bar --}}
+    {{-- Top Bar --}}
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-3">
             <a href="/admin/pages" class="p-2 rounded-xl hover:bg-gray-100 text-gray-500 transition">
@@ -29,25 +29,25 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>
-                Önizle
+                Preview
             </a>
             <button onclick="savePage()"
                 class="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                 </svg>
-                Kaydet
+                Save
             </button>
         </div>
     </div>
 
-    {{-- Bildirim --}}
+    {{-- Notification --}}
     <div id="alertBox" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-semibold"></div>
 
-    {{-- Ana Grid --}}
+    {{-- Main Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {{-- SOL --}}
+        {{-- LEFT --}}
         <div class="lg:col-span-2 space-y-6">
 
             @if($page->template === 'home')
@@ -57,7 +57,7 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero Slides
-                    <span class="text-xs font-normal text-gray-400 ml-1">— Her slide bağımsız</span>
+                    <span class="text-xs font-normal text-gray-400 ml-1">— Each slide is independent</span>
                 </h2>
                 <div id="slides_list" class="space-y-4 mb-3">
                     @foreach($page->data['slides'] ?? [] as $si => $slide)
@@ -80,63 +80,63 @@
                                     <input type="text" class="field-input slide-title" value="{{ $slide['title'] ?? '' }}" placeholder="FlexAir Technology"></div>
                             </div>
                             <div><label class="field-label">Description</label>
-                                <textarea class="field-input slide-description" rows="2" placeholder="Açıklama...">{{ $slide['description'] ?? '' }}</textarea></div>
+                                <textarea class="field-input slide-description" rows="2" placeholder="Description...">{{ $slide['description'] ?? '' }}</textarea></div>
                             <div>
-                                <label class="field-label">Background Image <span class="text-gray-400 font-normal normal-case">(boş = mavi gradient)</span></label>
+                                <label class="field-label">Background Image <span class="text-gray-400 font-normal normal-case">(empty = blue gradient)</span></label>
                                 <div class="bullet-row flex items-center gap-2">
                                     @if(!empty($slide['image']))<img src="{{ $slide['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                     <input type="text" class="field-input slide-image image-url-input" value="{{ $slide['image'] ?? '' }}" placeholder="storage/uploads/...">
-                                    <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Slide</button>
+                                    <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Upload</button>
                                     <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </div>
                             <div>
-                                <label class="field-label">Butonlar <span class="text-gray-400 font-normal normal-case">(boş bırakılabilir)</span></label>
+                                <label class="field-label">Buttons <span class="text-gray-400 font-normal normal-case">(can be left empty)</span></label>
                                 <div class="slide-buttons-list space-y-2 mb-2">
                                     @foreach($slide['buttons'] ?? [] as $btn)
                                     <div class="bullet-row flex items-center gap-2">
                                         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
-                                        <input type="text" class="field-input slide-btn-text" value="{{ $btn['text'] ?? '' }}" placeholder="Buton Yazısı">
+                                        <input type="text" class="field-input slide-btn-text" value="{{ $btn['text'] ?? '' }}" placeholder="Button Text">
                                         <input type="text" class="field-input slide-btn-url w-36" value="{{ $btn['url'] ?? '' }}" placeholder="/features">
                                         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addSlideButton(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Buton Ekle</button>
+                                <button type="button" onclick="addSlideButton(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Button</button>
                             </div>
                         </div>
                     </div>
                     @endforeach
                 </div>
-                <button type="button" onclick="addSlide()" class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Slide Ekle</button>
+                <button type="button" onclick="addSlide()" class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Slide</button>
             </div>
 
             {{-- Features --}}
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Features Bölümü
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Features Section
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="field-label">Bölüm Başlığı</label>
+                        <label class="field-label">Section Title</label>
                         <input id="features_heading" type="text" value="{{ $page->data['features_section']['heading'] ?? '' }}" class="field-input">
                     </div>
                     <div>
-                        <label class="field-label">Bölüm Alt Metni</label>
+                        <label class="field-label">Section Subtitle</label>
                         <textarea id="features_subtext" rows="2" class="field-input">{{ $page->data['features_section']['subtext'] ?? '' }}</textarea>
                     </div>
 
                     {{-- Features Bullets --}}
                     <div>
-                        <label class="field-label">Özellik Maddeleri <span class="text-gray-400 font-normal">(Başlık + Açıklama)</span></label>
+                        <label class="field-label">Feature Items <span class="text-gray-400 font-normal">(Title + Description)</span></label>
                         <div id="features_bullets_list" class="space-y-2 mb-2">
                             @foreach($page->data['features_section']['bullets'] ?? [] as $b)
                             <div class="bullet-row flex items-start gap-2">
                                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0 mt-2">⠿</span>
                                 <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                                 <div class="flex-1 grid grid-cols-2 gap-2">
-                                    <input type="text" class="field-input bullet-title" value="{{ $b['title'] ?? '' }}" placeholder="Başlık">
-                                    <input type="text" class="field-input bullet-text" value="{{ $b['text'] ?? '' }}" placeholder="Açıklama">
+                                    <input type="text" class="field-input bullet-title" value="{{ $b['title'] ?? '' }}" placeholder="Title">
+                                    <input type="text" class="field-input bullet-text" value="{{ $b['text'] ?? '' }}" placeholder="Description">
                                 </div>
                                 <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -146,7 +146,7 @@
                         </div>
                         <button type="button" onclick="addFeatureBullet()"
                             class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                            + Madde Ekle
+                            + Add Item
                         </button>
                     </div>
                 </div>
@@ -155,7 +155,7 @@
             {{-- Feature Cards --}}
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-blue-400 rounded-full"></span> Özellik Kartları
+                    <span class="w-2 h-2 bg-blue-400 rounded-full"></span> Feature Cards
                 </h2>
                 <div id="feature_cards_list" class="space-y-4 mb-3">
                     @foreach($page->data['features_section']['cards'] ?? [] as $ci => $card)
@@ -163,22 +163,22 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
-                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Kart {{ $ci + 1 }}</span>
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Card {{ $ci + 1 }}</span>
                             </div>
                             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
                         <div>
-                            <label class="field-label">Başlık</label>
+                            <label class="field-label">Title</label>
                             <input type="text" class="field-input card-title" value="{{ $card['title'] ?? '' }}" placeholder="Professional-Grade Purification">
                         </div>
                         <div>
-                            <label class="field-label">Açıklama</label>
-                            <textarea class="field-input card-text" rows="2" placeholder="Kart açıklaması...">{{ $card['text'] ?? '' }}</textarea>
+                            <label class="field-label">Description</label>
+                            <textarea class="field-input card-text" rows="2" placeholder="Card description...">{{ $card['text'] ?? '' }}</textarea>
                         </div>
                         <div>
-                            <label class="field-label">İkon</label>
+                            <label class="field-label">Icon</label>
                             <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'shield' }}">
                             </div>
                             <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'shield' }}">
@@ -188,7 +188,7 @@
                 </div>
                 <button type="button" onclick="addCard()"
                     class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                    + Kart Ekle
+                    + Add Card
                 </button>
             </div>
 
@@ -233,23 +233,23 @@
             {{-- Who We Are --}}
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Who We Are Bölümü
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Who We Are Section
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="field-label">Başlık</label>
+                        <label class="field-label">Title</label>
                         <input id="about_heading" type="text" value="{{ $page->data['about_section']['heading'] ?? '' }}" class="field-input">
                     </div>
                     <div>
-                        <label class="field-label">Metin</label>
+                        <label class="field-label">Text</label>
                         <textarea id="about_text" rows="4" class="field-input">{{ $page->data['about_section']['text'] ?? '' }}</textarea>
                     </div>
                     <div>
-                        <label class="field-label">Görsel URL</label>
+                        <label class="field-label">Image URL</label>
                         <div class="flex gap-2">
                             <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('about_image'))"
-                                class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                                class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
                         </div>
                         <img id="about_image_preview" src="{{ $page->data['about_section']['image'] ?? '' }}"
                             class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['about_section']['image']) ? 'hidden' : '' }}">
@@ -286,14 +286,14 @@
                     <span class="w-2 h-2 bg-blue-800 rounded-full"></span> Mission
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Başlık</label>
+                    <div><label class="field-label">Title</label>
                         <input id="mission_heading" type="text" value="{{ $page->data['mission']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Alıntı Metin</label>
+                    <div><label class="field-label">Quote Text</label>
                         <textarea id="mission_quote" rows="3" class="field-input">{{ $page->data['mission']['quote'] ?? '' }}</textarea></div>
-                    <div><label class="field-label">Alt Metin</label>
+                    <div><label class="field-label">Subtitle</label>
                         <textarea id="mission_text" rows="3" class="field-input">{{ $page->data['mission']['text'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label">Hedef Listesi</label>
+                        <label class="field-label">Target List</label>
                         <div id="mission_targets_list" class="space-y-2 mb-2">
                             @foreach($page->data['mission']['targets'] ?? [] as $target)
                             <div class="bullet-row flex items-center gap-2">
@@ -308,7 +308,7 @@
                         </div>
                         <button type="button" onclick="addBullet('mission_targets_list')"
                             class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                            + Hedef Ekle
+                            + Add Target
                         </button>
                     </div>
                 </div>
@@ -316,26 +316,26 @@
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Ekip
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Team
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Bölüm Başlığı</label>
+                    <div><label class="field-label">Section Title</label>
                         <input id="team_heading" type="text" value="{{ $page->data['team']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Bölüm Alt Metni</label>
+                    <div><label class="field-label">Section Subtitle</label>
                         <textarea id="team_subtext" rows="2" class="field-input">{{ $page->data['team']['subtext'] ?? '' }}</textarea></div>
                     <div class="border-t pt-4 space-y-3">
-                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Ekip Üyesi</p>
-                        <div><label class="field-label">Ad Soyad</label>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Team Member</p>
+                        <div><label class="field-label">Full Name</label>
                             <input id="member_name" type="text" value="{{ $page->data['team']['member']['name'] ?? '' }}" class="field-input"></div>
-                        <div><label class="field-label">Unvan</label>
+                        <div><label class="field-label">Title</label>
                             <input id="member_title" type="text" value="{{ $page->data['team']['member']['title'] ?? '' }}" class="field-input"></div>
-                        <div><label class="field-label">Biyografi</label>
+                        <div><label class="field-label">Biography</label>
                             <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
-                        <div><label class="field-label">Fotoğraf URL</label>
+                        <div><label class="field-label">Photo URL</label>
                             <div class="flex gap-2">
                                 <input id="member_photo" type="text" value="{{ $page->data['team']['member']['photo'] ?? '' }}" class="field-input">
                                 <button type="button" onclick="openMediaPicker(document.getElementById('member_photo'))"
-                                    class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                                    class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
                             </div>
                             <img src="{{ $page->data['team']['member']['photo'] ?? '' }}"
                                 class="mt-2 h-16 w-16 rounded-full object-cover border border-gray-200 {{ empty($page->data['team']['member']['photo']) ? 'hidden' : '' }}" id="member_photo_preview">
@@ -351,20 +351,20 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Ana Başlık</label>
+                    <div><label class="field-label">Main Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Alt Başlık</label>
+                    <div><label class="field-label">Subtitle</label>
                         <input id="hero_subtitle" type="text" value="{{ $page->data['hero']['subtitle'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Açıklama</label>
+                    <div><label class="field-label">Description</label>
                         <textarea id="hero_description" rows="4" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label">Madde Listesi</label>
+                        <label class="field-label">Bullet List</label>
                         <div id="features_hero_bullets_list" class="space-y-2 mb-2">
                             @foreach($page->data['hero']['bullets'] ?? [] as $bullet)
                             <div class="bullet-row flex items-center gap-2">
                                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
                                 <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                <input type="text" class="field-input bullet-input" value="{{ $bullet }}" placeholder="Madde metni">
+                                <input type="text" class="field-input bullet-input" value="{{ $bullet }}" placeholder="Item text">
                                 <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
@@ -373,13 +373,13 @@
                         </div>
                         <button type="button" onclick="addBullet('features_hero_bullets_list')"
                             class="add-btn w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                            + Madde Ekle
+                            + Add Item
                         </button>
                     </div>
 
-                    {{-- Hero Görseller --}}
+                    {{-- Hero Images --}}
                     <div>
-                        <label class="field-label">Hero Görseller <span class="text-gray-400 font-normal normal-case ml-1">— Sağ 2×2 grid</span></label>
+                        <label class="field-label">Hero Images <span class="text-gray-400 font-normal normal-case ml-1">— Right 2×2 grid</span></label>
                         <div id="features_images_list" class="space-y-2 mb-2">
                             @foreach($page->data['hero']['images'] ?? [] as $img)
                             <div class="bullet-row flex items-center gap-2">
@@ -387,7 +387,7 @@
                                 <img src="{{ $img }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">
                                 <input type="text" class="field-input image-url-input" value="{{ $img }}" placeholder="storage/uploads/...">
                                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
-                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
                                 <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
@@ -396,7 +396,7 @@
                         </div>
                         <button type="button" onclick="addImageRow('features_images_list')"
                             class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                            + Görsel Ekle
+                            + Add Image
                         </button>
                     </div>
                 </div>
@@ -404,7 +404,7 @@
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> 6 Aşamalı Süreç
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> 6-Step Process
                 </h2>
                 <div id="process_steps_list" class="space-y-2 mb-3">
                     @foreach($page->data['process_steps'] ?? [] as $si => $step)
@@ -412,8 +412,8 @@
                         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0 mt-2">⠿</span>
                         <span class="text-xs font-black text-blue-300 w-6 mt-2 flex-shrink-0">{{ str_pad($si+1,2,'0',STR_PAD_LEFT) }}</span>
                         <div class="flex-1 grid grid-cols-2 gap-2">
-                            <input type="text" class="field-input step-title" value="{{ $step['title'] ?? '' }}" placeholder="Başlık">
-                            <input type="text" class="field-input step-text" value="{{ $step['text'] ?? '' }}" placeholder="Açıklama">
+                            <input type="text" class="field-input step-title" value="{{ $step['title'] ?? '' }}" placeholder="Title">
+                            <input type="text" class="field-input step-text" value="{{ $step['text'] ?? '' }}" placeholder="Description">
                         </div>
                         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -423,20 +423,20 @@
                 </div>
                 <button type="button" onclick="addProcessStep()"
                     class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                    + Adım Ekle
+                    + Add Step
                 </button>
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Avantajlar
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Advantages
                 </h2>
                 <div id="advantages_list" class="space-y-2 mb-2">
                     @foreach($page->data['advantages'] ?? [] as $adv)
                     <div class="bullet-row flex items-center gap-2">
                         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
                         <svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        <input type="text" class="field-input bullet-input" value="{{ $adv }}" placeholder="Avantaj maddesi">
+                        <input type="text" class="field-input bullet-input" value="{{ $adv }}" placeholder="Advantage item">
                         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
@@ -445,7 +445,7 @@
                 </div>
                 <button type="button" onclick="addBullet('advantages_list')"
                     class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                    + Avantaj Ekle
+                    + Add Advantage
                 </button>
             </div>
 
@@ -465,7 +465,7 @@
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Uygulama Alanları
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Application Areas
                 </h2>
                 <div id="app_cards_list" class="space-y-4 mb-3">
                     @foreach($page->data['applications'] ?? [] as $app)
@@ -473,28 +473,28 @@
                         <div class="flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
-                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Alan</span>
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Area</span>
                             </div>
                             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
-                        <div><label class="field-label">Başlık</label>
+                        <div><label class="field-label">Title</label>
                             <input type="text" class="field-input app-title" value="{{ $app['title'] ?? '' }}" placeholder="Hospitals"></div>
-                        <div><label class="field-label">Açıklama</label>
-                            <textarea class="field-input app-text" rows="2" placeholder="Açıklama...">{{ $app['text'] ?? '' }}</textarea></div>
-                        <div><label class="field-label">Görsel URL</label>
+                        <div><label class="field-label">Description</label>
+                            <textarea class="field-input app-text" rows="2" placeholder="Description...">{{ $app['text'] ?? '' }}</textarea></div>
+                        <div><label class="field-label">Image URL</label>
                             <div class="flex gap-2">
                                 <input type="text" class="field-input app-image" value="{{ $app['image'] ?? '' }}" placeholder="src/media/hospital.png">
                                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
-                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
                             </div>
                     </div>
                     @endforeach
                 </div>
                 <button type="button" onclick="addAppCard()"
                     class="w-full py-2 rounded-xl border-2 border-dashed border-gray-200 text-sm text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
-                    + Alan Ekle
+                    + Add Area
                 </button>
             </div>
 
@@ -505,23 +505,23 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Başlık</label>
+                    <div><label class="field-label">Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Alt Metin</label>
+                    <div><label class="field-label">Subtitle</label>
                         <textarea id="hero_text" rows="2" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
-                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> İletişim Bilgileri
+                    <span class="w-2 h-2 bg-green-500 rounded-full"></span> Contact Information
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Adres</label>
+                    <div><label class="field-label">Address</label>
                         <textarea id="contact_address" rows="2" class="field-input">{{ $page->data['contact']['address'] ?? '' }}</textarea></div>
-                    <div><label class="field-label">Telefon</label>
+                    <div><label class="field-label">Phone</label>
                         <input id="contact_phone" type="text" value="{{ $page->data['contact']['phone'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">E-posta</label>
+                    <div><label class="field-label">Email</label>
                         <input id="contact_email" type="email" value="{{ $page->data['contact']['email'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label">Google Maps Embed URL</label>
                         <textarea id="contact_map" rows="3" class="field-input font-mono text-xs">{{ $page->data['contact']['map_embed'] ?? '' }}</textarea></div>
@@ -535,19 +535,19 @@
             @php
                 $sections = $page->data['sections'] ?? [];
                 $sectionTypes = [
-                    'hero'    => ['label' => 'Hero',          'color' => 'bg-blue-500',   'desc' => 'Başlık, açıklama, görsel, buton'],
-                    'bullets' => ['label' => 'Madde Listesi', 'color' => 'bg-cyan-500',   'desc' => 'Onay işaretli liste'],
-                    'cards'   => ['label' => 'Kartlar',       'color' => 'bg-indigo-500', 'desc' => '2-3 kolonlu ikon kartlar'],
-                    'images'  => ['label' => 'Galeri',        'color' => 'bg-green-500',  'desc' => 'Resim grid'],
-                    'text'    => ['label' => 'Metin Bloğu',   'color' => 'bg-gray-500',   'desc' => 'Serbest metin'],
-                    'cta'     => ['label' => 'Call to Action','color' => 'bg-blue-900',   'desc' => 'Mavi banner + butonlar'],
-                    'team'    => ['label' => 'Ekip',          'color' => 'bg-purple-500', 'desc' => 'Ekip üyeleri'],
+                    'hero'    => ['label' => 'Hero',          'color' => 'bg-blue-500',   'desc' => 'Title, description, image, button'],
+                    'bullets' => ['label' => 'Bullet List',   'color' => 'bg-cyan-500',   'desc' => 'Checkmark list'],
+                    'cards'   => ['label' => 'Cards',         'color' => 'bg-indigo-500', 'desc' => '2-3 column icon cards'],
+                    'images'  => ['label' => 'Gallery',       'color' => 'bg-green-500',  'desc' => 'Image grid'],
+                    'text'    => ['label' => 'Text Block',    'color' => 'bg-gray-500',   'desc' => 'Free text'],
+                    'cta'     => ['label' => 'Call to Action','color' => 'bg-blue-900',   'desc' => 'Blue banner + buttons'],
+                    'team'    => ['label' => 'Team',          'color' => 'bg-purple-500', 'desc' => 'Team members'],
                 ];
             @endphp
 
-            {{-- Section Ekle --}}
+            {{-- Add Section --}}
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <h2 class="text-sm font-bold text-gray-700 mb-3">Section Ekle</h2>
+                <h2 class="text-sm font-bold text-gray-700 mb-3">Add Section</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     @foreach($sectionTypes as $typeKey => $typeMeta)
                     <button type="button" onclick="addSection('{{ $typeKey }}')"
@@ -562,7 +562,7 @@
                 </div>
             </div>
 
-            {{-- Mevcut Section'lar --}}
+            {{-- Current Sections --}}
             <div id="default_sections_list" class="space-y-4">
                 @foreach($sections as $si => $section)
                 @php $d = $section['data'] ?? []; $type = $section['type']; $enabled = $section['enabled'] ?? true; @endphp
@@ -588,22 +588,22 @@
                     {{-- Body --}}
                     <div class="section-body p-5 space-y-4">
                         @if($type === 'hero')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-hero-title" value="{{ $d['title'] ?? '' }}" placeholder="Başlık"></div>
-                            <div><label class="field-label">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Alt başlık"></div>
-                            <div><label class="field-label">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Açıklama...">{{ $d['description'] ?? '' }}</textarea></div>
-                            <div><label class="field-label">Görsel <span class="text-gray-400 font-normal normal-case">(opsiyonel)</span></label>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-hero-title" value="{{ $d['title'] ?? '' }}" placeholder="Title"></div>
+                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Subtitle"></div>
+                            <div><label class="field-label">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
+                            <div><label class="field-label">Image <span class="text-gray-400 font-normal normal-case">(optional)</span></label>
                                 <div class="flex gap-2">
                                     <input type="text" class="field-input sec-hero-image image-url-input" value="{{ $d['image'] ?? '' }}" placeholder="storage/uploads/...">
-                                    <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Slide</button>
+                                    <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Upload</button>
                                 </div>
                                 @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="mt-2 h-14 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
                             </div>
-                            <div><label class="field-label">Madde Listesi</label>
+                            <div><label class="field-label">Bullet List</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
                                     @foreach($d['bullets'] ?? [] as $b)
                                     <div class="bullet-row flex items-center gap-2">
                                         <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        <input type="text" class="field-input" value="{{ $b }}" placeholder="Madde">
+                                        <input type="text" class="field-input" value="{{ $b }}" placeholder="Item">
                                         <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                     </div>
                                     @endforeach
@@ -617,44 +617,44 @@
                         @elseif($type === 'bullets')
                             <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-bullets-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Başlık"></div>
                             <div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Alt metin"></div>
-                            <div><label class="field-label">Maddeler</label>
+                            <div><label class="field-label">Items</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
                                     @foreach($d['items'] ?? [] as $item)
                                     <div class="bullet-row flex items-center gap-2">
                                         <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                        <input type="text" class="field-input" value="{{ $item }}" placeholder="Madde">
+                                        <input type="text" class="field-input" value="{{ $item }}" placeholder="Item">
                                         <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Madde Ekle</button>
+                                <button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Item</button>
                             </div>
                         @elseif($type === 'cards')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-cards-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Başlık"></div>
-                            <div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Alt metin"></div>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-cards-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title"></div>
+                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-cards-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Subtitle"></div>
                             <div class="flex items-center gap-2">
                                 <input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600" {{ ($d['dark'] ?? false) ? 'checked' : '' }}>
-                                <label class="text-xs font-semibold text-gray-600">Koyu arka plan (mavi)</label>
+                                <label class="text-xs font-semibold text-gray-600">Dark background (blue)</label>
                             </div>
-                            <div><label class="field-label">Kartlar</label>
+                            <div><label class="field-label">Cards</label>
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['items'] ?? [] as $card)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
                                         <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
-                                        <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Kart Başlığı">
-                                        <textarea class="field-input sec-card-text" rows="2" placeholder="Açıklama...">{{ $card['text'] ?? '' }}</textarea>
-                                        <div><label class="field-label">İkon</label>
+                                        <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Card Title">
+                                        <textarea class="field-input sec-card-text" rows="2" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
+                                        <div><label class="field-label">Icon</label>
                                             <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'check' }}"></div>
                                             <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'check' }}">
                                         </div>
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Kart Ekle</button>
+                                <button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button>
                             </div>
                         @elseif($type === 'images')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-images-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Galeri başlığı"></div>
-                            <div><label class="field-label">Görseller</label>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-images-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Gallery title"></div>
+                            <div><label class="field-label">Images</label>
                                 <div class="sec-items-list space-y-2 mb-2">
                                     @foreach($d['items'] ?? [] as $img)
                                     <div class="bullet-row flex items-center gap-2">
@@ -665,39 +665,39 @@
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Görsel Ekle</button>
+                                <button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button>
                             </div>
                         @elseif($type === 'text')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-text-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Başlık (opsiyonel)"></div>
-                            <div><label class="field-label">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin...">{{ $d['body'] ?? '' }}</textarea></div>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-text-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title (optional)"></div>
+                            <div><label class="field-label">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Free text...">{{ $d['body'] ?? '' }}</textarea></div>
                         @elseif($type === 'cta')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-cta-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Harekete geçin!"></div>
-                            <div><label class="field-label">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Kısa açıklama...">{{ $d['text'] ?? '' }}</textarea></div>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-cta-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Take action!"></div>
+                            <div><label class="field-label">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Short description...">{{ $d['text'] ?? '' }}</textarea></div>
                             <div class="grid grid-cols-2 gap-3">
-                                <div><label class="field-label">1. Buton</label><input type="text" class="field-input sec-cta-btn1-text" value="{{ $d['btn1_text'] ?? '' }}" placeholder="İletişime Geç"></div>
+                                <div><label class="field-label">1st Button</label><input type="text" class="field-input sec-cta-btn1-text" value="{{ $d['btn1_text'] ?? '' }}" placeholder="Contact Us"></div>
                                 <div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn1-url" value="{{ $d['btn1_url'] ?? '' }}" placeholder="/contact"></div>
-                                <div><label class="field-label">2. Buton</label><input type="text" class="field-input sec-cta-btn2-text" value="{{ $d['btn2_text'] ?? '' }}" placeholder="Daha Fazla"></div>
+                                <div><label class="field-label">2nd Button</label><input type="text" class="field-input sec-cta-btn2-text" value="{{ $d['btn2_text'] ?? '' }}" placeholder="More"></div>
                                 <div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn2-url" value="{{ $d['btn2_url'] ?? '' }}" placeholder="/features"></div>
                             </div>
                         @elseif($type === 'team')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-team-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Ekibimiz"></div>
-                            <div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-team-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder=""></div>
-                            <div><label class="field-label">Üyeler</label>
+                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-team-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Our Team"></div>
+                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-team-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder=""></div>
+                            <div><label class="field-label">Members</label>
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['members'] ?? [] as $member)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
                                         <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
-                                        <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Ad Soyad">
-                                        <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Unvan">
-                                        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biyografi...">{{ $member['bio'] ?? '' }}</textarea>
+                                        <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Full Name">
+                                        <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Title">
+                                        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography...">{{ $member['bio'] ?? '' }}</textarea>
                                         <div class="flex gap-2">
-                                            <input type="text" class="field-input sec-member-photo image-url-input" value="{{ $member['photo'] ?? '' }}" placeholder="Fotoğraf URL">
+                                            <input type="text" class="field-input sec-member-photo image-url-input" value="{{ $member['photo'] ?? '' }}" placeholder="Photo URL">
                                             <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
                                         </div>
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Üye Ekle</button>
+                                <button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button>
                             </div>
                         @endif
                     </div>{{-- /section-body --}}
@@ -708,21 +708,21 @@
 
         </div>{{-- /sol --}}
 
-        {{-- SAĞ: Ayarlar --}}
+        {{-- RIGHT: Settings --}}
         <div class="space-y-6">
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-                <h3 class="text-sm font-bold text-gray-700 mb-4">Sayfa Ayarları</h3>
+                <h3 class="text-sm font-bold text-gray-700 mb-4">Page Settings</h3>
                 <div class="space-y-4">
-                    <div><label class="field-label">Başlık</label>
+                    <div><label class="field-label">Title</label>
                         <input id="pageTitle" type="text" value="{{ $page->title }}" class="field-input"></div>
                     <div><label class="field-label">Slug</label>
                         <input id="pageSlug" type="text" value="{{ $page->slug }}" class="field-input font-mono text-sm"></div>
-                    <div><label class="field-label">Şablon</label>
+                    <div><label class="field-label">Template</label>
                         <input type="text" value="{{ $page->template }}" class="field-input bg-gray-50 text-gray-400 cursor-not-allowed" readonly>
-                        <p class="text-xs text-gray-400 mt-1">Değiştirmek için sayfayı silin.</p>
+                        <p class="text-xs text-gray-400 mt-1">Delete page to change template.</p>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-                        <label class="text-sm font-semibold text-gray-700">Aktif</label>
+                        <label class="text-sm font-semibold text-gray-700">Active</label>
                         <button id="activeToggle" onclick="toggleIsActive()" type="button"
                             class="relative inline-flex items-center w-11 h-6 rounded-full transition-colors {{ $page->is_active ? 'bg-green-500' : 'bg-gray-300' }}">
                             <span class="absolute w-5 h-5 bg-white rounded-full shadow transition-transform {{ $page->is_active ? 'translate-x-5' : 'translate-x-1' }}"></span>
@@ -733,12 +733,12 @@
 
             <button onclick="savePage()" type="button"
                 class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow transition text-sm">
-                💾 Değişiklikleri Kaydet
+                💾 Save Changes
             </button>
 
             <div class="bg-amber-50 rounded-2xl border border-amber-100 p-4">
                 <p class="text-xs text-amber-700 leading-relaxed">
-                    <strong>İpucu:</strong> Görsel için Dosya Yöneticisi'nden URL'i kopyalayın.
+                    <strong>Tip:</strong> Copy image URL from File Manager.
                 </p>
             </div>
         </div>
