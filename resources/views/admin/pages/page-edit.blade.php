@@ -640,7 +640,10 @@
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['items'] ?? [] as $card)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
-                                        <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
+                                            <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                                        </div>
                                         <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Card Title">
                                         <textarea class="field-input sec-card-text" rows="2" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
                                         <div><label class="field-label">Icon</label>
@@ -658,6 +661,7 @@
                                 <div class="sec-items-list space-y-2 mb-2">
                                     @foreach($d['items'] ?? [] as $img)
                                     <div class="bullet-row flex items-center gap-2">
+                                        <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
                                         <img src="{{ $img }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">
                                         <input type="text" class="field-input image-url-input" value="{{ $img }}" placeholder="storage/uploads/...">
                                         <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
@@ -686,7 +690,10 @@
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['members'] ?? [] as $member)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
-                                        <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
+                                            <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                                        </div>
                                         <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Full Name">
                                         <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Title">
                                         <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography...">{{ $member['bio'] ?? '' }}</textarea>
@@ -1447,15 +1454,19 @@ function addSectionCard(btn) {
     const div = document.createElement('div');
     div.className = 'card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50';
     div.innerHTML = `
-        <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
-        <input type="text" class="field-input sec-card-title" placeholder="Kart Başlığı">
-        <textarea class="field-input sec-card-text" rows="2" placeholder="Açıklama..."></textarea>
-        <div><label class="field-label">İkon</label>
+        <div class="flex items-center justify-between">
+            <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
+            <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <input type="text" class="field-input sec-card-title" placeholder="Card Title">
+        <textarea class="field-input sec-card-text" rows="2" placeholder="Description..."></textarea>
+        <div><label class="field-label">Icon</label>
             <div class="icon-picker-grid"></div>
             <input type="hidden" class="card-icon" value="check">
         </div>`;
     list.appendChild(div);
     renderIconPicker(div.querySelector('.icon-picker-grid'), 'check');
+    reinitSortable(list);
 }
 
 function addSectionImageRow(btn) {
@@ -1463,6 +1474,7 @@ function addSectionImageRow(btn) {
     const div = document.createElement('div');
     div.className = 'bullet-row flex items-center gap-2';
     div.innerHTML = `
+        <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
         <div class="w-10 h-10 rounded-lg bg-gray-100 border border-gray-200 flex-shrink-0 flex items-center justify-center text-gray-300">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         </div>
@@ -1470,6 +1482,7 @@ function addSectionImageRow(btn) {
         <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
         <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>`;
     list.appendChild(div);
+    reinitSortable(list);
 }
 
 function addTeamMember(btn) {
@@ -1477,15 +1490,19 @@ function addTeamMember(btn) {
     const div = document.createElement('div');
     div.className = 'card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50';
     div.innerHTML = `
-        <div class="flex justify-end"><button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
-        <input type="text" class="field-input sec-member-name" placeholder="Ad Soyad">
-        <input type="text" class="field-input sec-member-title" placeholder="Unvan">
-        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biyografi..."></textarea>
+        <div class="flex items-center justify-between">
+            <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
+            <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <input type="text" class="field-input sec-member-name" placeholder="Full Name">
+        <input type="text" class="field-input sec-member-title" placeholder="Title">
+        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography..."></textarea>
         <div class="flex gap-2">
-            <input type="text" class="field-input sec-member-photo image-url-input" placeholder="Fotoğraf URL">
+            <input type="text" class="field-input sec-member-photo image-url-input" placeholder="Photo URL">
             <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
         </div>`;
     list.appendChild(div);
+    reinitSortable(list);
 }
 
 /* collectData default template */
@@ -1654,6 +1671,9 @@ function initAllSortable() {
             ghostClass: 'opacity-40',
         });
     }
+
+    // Section içindeki itemler (cards, images, team members vb.)
+    document.querySelectorAll('.sec-items-list').forEach(list => makeSortable(list));
 }
 
 function makeSortable(el) {
