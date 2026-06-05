@@ -592,11 +592,14 @@
                             <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Subtitle"></div>
                             <div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
                             <div><label class="field-label capitalize">Image <span class="text-gray-400 font-normal normal-case">(optional)</span></label>
-                                <div class="flex gap-2">
+                                <div class="bullet-row flex items-center gap-2">
+                                    @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                     <input type="text" class="field-input sec-hero-image image-url-input" value="{{ $d['image'] ?? '' }}" placeholder="storage/uploads/...">
                                     <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Upload</button>
+                                    <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
                                 </div>
-                                @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="mt-2 h-14 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
                             </div>
                             <div><label class="field-label capitalize">Bullet List</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
@@ -697,9 +700,11 @@
                                         <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Full Name">
                                         <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Title">
                                         <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography...">{{ $member['bio'] ?? '' }}</textarea>
-                                        <div class="flex gap-2">
+                                        <div class="bullet-row flex items-center gap-2">
+                                            @if(!empty($member['photo']))<img src="{{ $member['photo'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                             <input type="text" class="field-input sec-member-photo image-url-input" value="{{ $member['photo'] ?? '' }}" placeholder="Photo URL">
                                             <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                                            <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                         </div>
                                     </div>
                                     @endforeach
