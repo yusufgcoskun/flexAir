@@ -649,9 +649,24 @@
                                         </div>
                                         <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Card Title">
                                         <textarea class="field-input sec-card-text" rows="2" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
-                                        <div><label class="field-label capitalize">Icon</label>
-                                            <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'check' }}"></div>
-                                            <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'check' }}">
+                                        <div><label class="field-label capitalize">Icon or Image</label>
+                                            <div class="space-y-2">
+                                                <div class="flex gap-2 mb-2">
+                                                    <button type="button" class="card-icon-tab flex-1 px-3 py-2 rounded-lg text-xs font-bold border-2 bg-blue-50 border-blue-400 text-blue-600 transition" onclick="switchCardTab(this, 'icon')">🎯 Icon</button>
+                                                    <button type="button" class="card-image-tab flex-1 px-3 py-2 rounded-lg text-xs font-bold border-2 border-gray-200 text-gray-600 hover:border-blue-400 transition" onclick="switchCardTab(this, 'image')">🖼️ Image</button>
+                                                </div>
+                                                <div class="card-icon-view">
+                                                    <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? '' }}"></div>
+                                                    <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? '' }}">
+                                                </div>
+                                                <div class="card-image-view hidden">
+                                                    <div class="flex gap-2">
+                                                        <input type="text" class="field-input card-image" placeholder="Image URL" value="{{ $card['image'] ?? '' }}" oninput="if(this.value.trim()) switchCardTab(this.closest('.card-row').querySelector('.card-image-tab'), 'image')">
+                                                        <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                                                    </div>
+                                                    @if(!empty($card['image']))<img src="{{ $card['image'] }}" class="mt-2 h-12 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                     @endforeach
@@ -1298,23 +1313,44 @@ function filterMedia(query) {
 }
 
 function selectMedia(url, name) {
-    if (!_mediaTarget) return;
+    if (!_mediaTarget) {
+        console.log('❌ _mediaTarget NULL - Media picker targetını ayarla!');
+        return;
+    }
 
+    console.log('✅ selectMedia çağrıldı:', { url, target: _mediaTarget.className });
+    
     // Input'a URL yaz
     _mediaTarget.value = url;
+    console.log('📝 Input value set:', _mediaTarget.value);
+
+    // Card image input ise image tab'ını aç
+    if (_mediaTarget.classList.contains('card-image')) {
+        const cardRow = _mediaTarget.closest('.card-row');
+        console.log('🖼️ Card image detected, switching tab...');
+        if (cardRow) switchCardTab(cardRow.querySelector('.card-image-tab'), 'image');
+    }
 
     // Önizleme güncelle — satır içi preview_thumb varsa
-    const row = _mediaTarget.closest('.bullet-row');
+    const row = _mediaTarget.closest('.bullet-row, .card-image-view');
     if (row) {
         const thumb = row.querySelector('.preview-thumb');
-        if (thumb) { thumb.src = url; thumb.classList.remove('hidden'); }
+        if (thumb) { 
+            thumb.src = url; 
+            thumb.classList.remove('hidden');
+            console.log('🖼️ Thumbnail updated');
+        }
     }
 
     // ID'ye göre preview image güncelle (about_image_preview, hero_image_preview gibi)
     const inputId = _mediaTarget.id;
     if (inputId) {
         const preview = document.getElementById(inputId + '_preview');
-        if (preview) { preview.src = url; preview.classList.remove('hidden'); }
+        if (preview) { 
+            preview.src = url; 
+            preview.classList.remove('hidden');
+            console.log('📸 Preview by ID updated');
+        }
     }
 
     closeMediaPicker();
@@ -1355,7 +1391,7 @@ async function uploadNewMedia(input) {
         }
         await loadMediaFiles();
     } catch (e) {
-        alert('Sunucu hatası oluştu.');
+        alert('Error occurred while uploading media.');
     } finally {
         progress.classList.add('hidden');
         input.value = '';
@@ -1465,9 +1501,24 @@ function addSectionCard(btn) {
         </div>
         <input type="text" class="field-input sec-card-title" placeholder="Card Title">
         <textarea class="field-input sec-card-text" rows="2" placeholder="Description..."></textarea>
-        <div><label class="field-label capitalize">Icon</label>
-            <div class="icon-picker-grid"></div>
-            <input type="hidden" class="card-icon" value="check">
+        <div>
+            <label class="field-label capitalize">Icon or Image</label>
+            <div class="space-y-2">
+                <div class="flex gap-2 mb-2">
+                    <button type="button" class="card-icon-tab flex-1 px-3 py-2 rounded-lg text-xs font-bold border-2 bg-blue-50 border-blue-400 text-blue-600 transition" onclick="switchCardTab(this, 'icon')">🎯 Icon</button>
+                    <button type="button" class="card-image-tab flex-1 px-3 py-2 rounded-lg text-xs font-bold border-2 border-gray-200 text-gray-600 hover:border-blue-400 transition" onclick="switchCardTab(this, 'image')">🖼️ Image</button>
+                </div>
+                <div class="card-icon-view">
+                    <div class="icon-picker-grid" data-selected=""></div>
+                    <input type="hidden" class="card-icon" value="">
+                </div>
+                <div class="card-image-view hidden">
+                    <div class="flex gap-2">
+                        <input type="text" class="field-input card-image" placeholder="Image URL" oninput="if(this.value.trim()) switchCardTab(this.closest('.card-row').querySelector('.card-image-tab'), 'image')">
+                        <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                    </div>
+                </div>
+            </div>
         </div>`;
     list.appendChild(div);
     renderIconPicker(div.querySelector('.icon-picker-grid'), 'check');
@@ -1541,11 +1592,16 @@ function collectDefaultSections() {
                 heading: g('.sec-cards-heading'),
                 subtext: g('.sec-cards-subtext'),
                 dark:    block.querySelector('.sec-cards-dark')?.checked || false,
-                items:   Array.from(block.querySelectorAll('.sec-items-list .card-row')).map(row => ({
-                    title: row.querySelector('.sec-card-title')?.value.trim() || '',
-                    text:  row.querySelector('.sec-card-text')?.value.trim()  || '',
-                    icon:  row.querySelector('.card-icon')?.value             || 'check',
-                })).filter(c => c.title || c.text),
+                items:   Array.from(block.querySelectorAll('.sec-items-list .card-row')).map(row => {
+                    const icon = row.querySelector('.card-icon')?.value?.trim() || '';
+                    const image = row.querySelector('.card-image')?.value?.trim() || '';
+                    return {
+                        title: row.querySelector('.sec-card-title')?.value.trim() || '',
+                        text:  row.querySelector('.sec-card-text')?.value.trim()  || '',
+                        // Eğer image seçildiyse image, değilse icon, ikisi de yoksa default check
+                        icon:  image || icon || 'check',
+                    };
+                }).filter(c => c.title || c.text),
             };
         } else if (type === 'images') {
             data = {
@@ -1599,6 +1655,33 @@ const ICONS = {
 };
 
 /* ══════════════════════════════════════════════
+   CARD TAB SWITCHER — Icon vs Image
+   ══════════════════════════════════════════════ */
+function switchCardTab(tabBtn, type) {
+    const cardRow = tabBtn.closest('.card-row');
+    const iconView = cardRow.querySelector('.card-icon-view');
+    const imageView = cardRow.querySelector('.card-image-view');
+    const iconTabBtn = cardRow.querySelector('.card-icon-tab');
+    const imageTabBtn = cardRow.querySelector('.card-image-tab');
+
+    if (type === 'icon') {
+        iconView.classList.remove('hidden');
+        imageView.classList.add('hidden');
+        iconTabBtn.classList.add('bg-blue-50', 'border-blue-400', 'text-blue-600');
+        iconTabBtn.classList.remove('border-gray-200', 'text-gray-600');
+        imageTabBtn.classList.remove('bg-blue-50', 'border-blue-400', 'text-blue-600');
+        imageTabBtn.classList.add('border-gray-200', 'text-gray-600');
+    } else {
+        imageView.classList.remove('hidden');
+        iconView.classList.add('hidden');
+        imageTabBtn.classList.add('bg-blue-50', 'border-blue-400', 'text-blue-600');
+        imageTabBtn.classList.remove('border-gray-200', 'text-gray-600');
+        iconTabBtn.classList.remove('bg-blue-50', 'border-blue-400', 'text-blue-600');
+        iconTabBtn.classList.add('border-gray-200', 'text-gray-600');
+    }
+}
+
+/* ══════════════════════════════════════════════
    İKON PICKER — render & seç
    ══════════════════════════════════════════════ */
 function renderIconPicker(container, selectedKey) {
@@ -1624,9 +1707,18 @@ function renderIconPicker(container, selectedKey) {
 
 /* Sayfa yüklenince tümünü başlat */
 document.addEventListener('DOMContentLoaded', () => {
-    // Icon pickers
+    // Icon pickers & Card tab switcher
     document.querySelectorAll('.icon-picker-grid').forEach(grid => {
-        renderIconPicker(grid, grid.dataset.selected || 'shield');
+        const selected = grid.dataset.selected || '';
+        const cardRow = grid.closest('.card-row');
+        if (cardRow) {
+            const imageInput = cardRow.querySelector('.card-image');
+            // Eğer image varsa image tab'ını aç
+            if (imageInput && imageInput.value.trim()) {
+                switchCardTab(cardRow.querySelector('.card-image-tab'), 'image');
+            }
+        }
+        renderIconPicker(grid, selected || 'check');
     });
     renderCardNumbers();
 
@@ -2073,7 +2165,7 @@ async function savePage() {
         const data = await res.json();
 
         if (!res.ok) {
-            const msg = data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || 'Hata oluştu.');
+            const msg = data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || 'Error occurred.');
             alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
             alertBox.textContent = '❌ ' + msg;
             return;
@@ -2083,7 +2175,7 @@ async function savePage() {
         setTimeout(() => alertBox.classList.add('hidden'), 3000);
     } catch (e) {
         alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
-        alertBox.textContent = '❌ Sunucu hatası oluştu.';
+        alertBox.textContent = '❌ Error occurred.';
     }
 }
 </script>

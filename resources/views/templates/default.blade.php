@@ -124,19 +124,31 @@
         @if(!empty($d['items']))
         <div class="grid grid-cols-1 md:grid-cols-{{ min(count($d['items']), 3) }} gap-8">
             @foreach($d['items'] as $i => $card)
-            @php $c = $cardColors[$i % count($cardColors)]; @endphp
-            <div class="{{ ($d['dark'] ?? false) ? 'bg-blue-800/50 border-blue-700' : $c['bg'].' '.$c['border'] }} p-8 rounded-2xl border hover:shadow-lg transition-all" data-aos="fade-up" data-aos-delay="{{ ($i+1)*100 }}">
-                @if(!empty($card['icon']))
-                @php $iconPath = $iconPaths[$card['icon']] ?? $iconPaths['check']; @endphp
-                <div class="w-14 h-14 {{ $c['icon_bg'] }} text-white rounded-xl flex items-center justify-center mb-6 shadow-md">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconPath }}"/>
-                    </svg>
+                @php $c = $cardColors[$i % count($cardColors)]; @endphp
+                
+                <div class="{{ ($d['dark'] ?? false) ? 'bg-blue-800/50 border-blue-700' : $c['bg'].' '.$c['border'] }} p-8 rounded-2xl border hover:shadow-lg transition-all" data-aos="fade-up" data-aos-delay="{{ ($i+1)*100 }}">
+                    
+                    @if(!empty($card['icon']))
+                        <div class="w-14 h-14 {{ $c['icon_bg'] }} text-white rounded-xl flex items-center justify-center mb-6 shadow-md overflow-hidden">
+                            
+                            {{-- Eğer icon değeri geçerli bir URL ise resim olarak göster --}}
+                            @if(filter_var($card['icon'], FILTER_VALIDATE_URL))
+                                <img src="{{ $card['icon'] }}" alt="{{ $card['title'] ?? 'Icon' }}" class="w-full h-full object-cover">
+                            
+                            {{-- Eğer URL değilse (örn: 'check', 'qw' gibi bir metinse) SVG iconunu göster --}}
+                            @else
+                                @php $iconPath = $iconPaths[$card['icon']] ?? $iconPaths['check']; @endphp
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $iconPath }}"/>
+                                </svg>
+                            @endif
+
+                        </div>
+                    @endif
+                    
+                    <h3 class="text-xl font-bold {{ ($d['dark'] ?? false) ? 'text-white' : 'text-gray-800' }} mb-3">{{ $card['title'] ?? '' }}</h3>
+                    <p class="{{ ($d['dark'] ?? false) ? 'text-blue-200' : 'text-gray-600' }} leading-relaxed">{{ $card['text'] ?? '' }}</p>
                 </div>
-                @endif
-                <h3 class="text-xl font-bold {{ ($d['dark'] ?? false) ? 'text-white' : 'text-gray-800' }} mb-3">{{ $card['title'] ?? '' }}</h3>
-                <p class="{{ ($d['dark'] ?? false) ? 'text-blue-200' : 'text-gray-600' }} leading-relaxed">{{ $card['text'] ?? '' }}</p>
-            </div>
             @endforeach
         </div>
         @endif
