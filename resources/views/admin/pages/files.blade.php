@@ -19,16 +19,34 @@
         </div>
     </div>
 
-    {{-- SEARCH --}}
-    <div class="relative mt-6">
-        <input type="text" id="search"
-               placeholder="Search by file name..."
-               class="w-full border-2 border-gray-200 p-3 pl-10 rounded-lg focus:border-blue-500 outline-none transition-all">
-        <span class="absolute left-3 top-3.5 text-gray-400">🔍</span>
+    {{-- SEARCH & PAGINATION CONTROLS --}}
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mt-6 mb-4">
+        <div class="relative flex-1 max-w-md">
+            <input type="text" id="search"
+                   placeholder="Search by file name..."
+                   class="w-full border-2 border-gray-200 p-3 pl-10 rounded-lg focus:border-blue-500 outline-none transition-all">
+            <span class="absolute left-3 top-3.5 text-gray-400">🔍</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <label class="text-sm font-medium text-gray-600">Show per page:</label>
+            <select id="perPageSelect" class="border-2 border-gray-200 px-3 py-2 rounded-lg focus:border-blue-500 outline-none text-sm font-medium">
+                <option value="24" selected>24</option>
+                <option value="50">50</option>
+                <option value="70">70</option>
+            </select>
+        </div>
     </div>
 
     {{-- FILE LIST --}}
     <div id="file-list" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 mt-8"></div>
+
+    {{-- PAGINATION --}}
+    <div id="pagination-container" class="hidden mt-8 flex flex-col items-center gap-4 border-t border-gray-200 pt-6">
+        <div class="text-sm text-gray-600">
+            <span id="pagination-info">Showing 1-24 of 100</span>
+        </div>
+        <div id="pagination-buttons" class="flex items-center gap-2 flex-wrap justify-center"></div>
+    </div>
 </div>
 
 {{-- EDIT MODAL --}}
@@ -79,11 +97,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const dropArea   = document.getElementById('drop-area');
     const list       = document.getElementById('file-list');
     const search     = document.getElementById('search');
+    const perPageSelect = document.getElementById('perPageSelect');
     const csrfToken  = '{{ csrf_token() }}';
     const API        = "{{ url('api/files') }}";
 
     let allFiles   = [];
     let selectedId = null;
+    let currentPage = 1;
+    let perPage = 24;
+    let filteredFiles = [];
 
     // Token cookie'den al
     function getToken() {
@@ -154,13 +176,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function render() {
         const kw = search.value.toLowerCase();
-        // Mobile varyantları gizle
-        const files = allFiles
+        // Mobile varyantları gizle ve filtrele
+        filteredFiles = allFiles
             .filter(f => !isMobileVariant(f))
             .filter(f => f.file_name.toLowerCase().includes(kw));
 
+        // Sayfa kontrolü
+        const totalPages = Math.ceil(filteredFiles.length / perPage);
+        currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+
+        // Sayfaya göre dosyaları al
+        const start = (currentPage - 1) * perPage;
+        const paged = filteredFiles.slice(start, start + perPage);
+
         list.innerHTML = '';
-        files.forEach(f => {
+        paged.forEach(f => {
             const safeName = (f.file_name || '').replace(/'/g, "\\'");
             const div = document.createElement('div');
             div.className = 'group bg-white border border-gray-200 rounded-lg p-3 shadow-sm hover:shadow-md transition';
@@ -180,9 +210,92 @@ document.addEventListener('DOMContentLoaded', function () {
             list.appendChild(div);
         });
 
-        if (!files.length) {
+        if (!paged.length) {
             list.innerHTML = '<p class="col-span-6 text-center text-gray-400 py-16">Dosya bulunamadı.</p>';
         }
+
+        // Sayfalama butonlarını render et
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        const container = document.getElementById('pagination-container');
+        const info = document.getElementById('pagination-info');
+        const buttons = document.getElementById('pagination-buttons');
+
+        if (totalPages <= 1) {
+            container.classList.add('hidden');
+            return;
+        }
+
+        container.classList.remove('hidden');
+
+        // Info text
+        const start = (currentPage - 1) * perPage + 1;
+        const end = Math.min(start + perPage - 1, filteredFiles.length);
+        info.textContent = `Showing ${start}-${end} of ${filteredFiles.length}`;
+
+        // Sayfa butonları
+        buttons.innerHTML = '';
+
+        // Önceki buton
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.textContent = '← Previous';
+        prevBtn.disabled = currentPage <= 1;
+        prevBtn.className = 'px-3 py-2 rounded-lg text-sm font-medium border-2 border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition';
+        prevBtn.onclick = () => { currentPage--; render(); window.scrollTo(0, 0); };
+        buttons.appendChild(prevBtn);
+
+        // Sayfa numaraları
+        const pageNumbers = buildPageNumbers(currentPage, totalPages);
+        pageNumbers.forEach(p => {
+            if (p === '...') {
+                const span = document.createElement('span');
+                span.textContent = '…';
+                span.className = 'px-2 text-gray-400';
+                buttons.appendChild(span);
+            } else {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = p;
+                btn.className = p === currentPage
+                    ? 'w-10 h-10 rounded-lg font-bold bg-blue-600 text-white border-2 border-blue-600'
+                    : 'w-10 h-10 rounded-lg border-2 border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 transition';
+                btn.onclick = () => { currentPage = p; render(); window.scrollTo(0, 0); };
+                buttons.appendChild(btn);
+            }
+        });
+
+        // Sonraki buton
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.textContent = 'Next →';
+        nextBtn.disabled = currentPage >= totalPages;
+        nextBtn.className = 'px-3 py-2 rounded-lg text-sm font-medium border-2 border-gray-200 text-gray-600 hover:border-blue-400 hover:text-blue-600 disabled:opacity-30 disabled:cursor-not-allowed transition';
+        nextBtn.onclick = () => { currentPage++; render(); window.scrollTo(0, 0); };
+        buttons.appendChild(nextBtn);
+    }
+
+    function buildPageNumbers(current, total) {
+        if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+        const pages = [];
+        if (current <= 4) {
+            for (let i = 1; i <= 5; i++) pages.push(i);
+            pages.push('...');
+            pages.push(total);
+        } else if (current >= total - 3) {
+            pages.push(1);
+            pages.push('...');
+            for (let i = total - 4; i <= total; i++) pages.push(i);
+        } else {
+            pages.push(1);
+            pages.push('...');
+            for (let i = current - 1; i <= current + 1; i++) pages.push(i);
+            pages.push('...');
+            pages.push(total);
+        }
+        return pages;
     }
 
     /* ── UPLOAD ───────────────────────────────── */
@@ -255,7 +368,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ── EVENTS ───────────────────────────────── */
     fileInput.addEventListener('change', function() { uploadFiles(this.files); });
-    search.addEventListener('input', render);
+    search.addEventListener('input', function() { currentPage = 1; render(); });
+    perPageSelect.addEventListener('change', function() { 
+        perPage = parseInt(this.value); 
+        currentPage = 1; 
+        render(); 
+    });
     ['dragenter','dragover'].forEach(n => fileInput.addEventListener(n, e => { e.preventDefault(); dropArea.classList.add('border-blue-500','bg-blue-50'); }));
     ['dragleave','drop'].forEach(n => fileInput.addEventListener(n, e => { e.preventDefault(); dropArea.classList.remove('border-blue-500','bg-blue-50'); }));
     fileInput.addEventListener('drop', e => uploadFiles(e.dataTransfer.files));
