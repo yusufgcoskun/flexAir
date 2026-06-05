@@ -74,15 +74,15 @@
                         </div>
                         <div class="slide-body p-4 space-y-3">
                             <div class="grid grid-cols-2 gap-3">
-                                <div><label class="field-label">Subtitle</label>
+                                <div><label class="field-label capitalize">Subtitle</label>
                                     <input type="text" class="field-input slide-subtitle" value="{{ $slide['subtitle'] ?? '' }}" placeholder="Clean Air Solutions"></div>
-                                <div><label class="field-label">Title</label>
+                                <div><label class="field-label capitalize">Title</label>
                                     <input type="text" class="field-input slide-title" value="{{ $slide['title'] ?? '' }}" placeholder="FlexAir Technology"></div>
                             </div>
-                            <div><label class="field-label">Description</label>
+                            <div><label class="field-label capitalize">Description</label>
                                 <textarea class="field-input slide-description" rows="2" placeholder="Description...">{{ $slide['description'] ?? '' }}</textarea></div>
                             <div>
-                                <label class="field-label">Background Image <span class="text-gray-400 font-normal normal-case">(empty = blue gradient)</span></label>
+                                <label class="field-label capitalize">Background Image <span class="text-gray-400 font-normal normal-case">(empty = blue gradient)</span></label>
                                 <div class="bullet-row flex items-center gap-2">
                                     @if(!empty($slide['image']))<img src="{{ $slide['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                     <input type="text" class="field-input slide-image image-url-input" value="{{ $slide['image'] ?? '' }}" placeholder="storage/uploads/...">
@@ -91,7 +91,7 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="field-label">Buttons <span class="text-gray-400 font-normal normal-case">(can be left empty)</span></label>
+                                <label class="field-label capitalize">Buttons <span class="text-gray-400 font-normal normal-case">(can be left empty)</span></label>
                                 <div class="slide-buttons-list space-y-2 mb-2">
                                     @foreach($slide['buttons'] ?? [] as $btn)
                                     <div class="bullet-row flex items-center gap-2">
@@ -118,17 +118,17 @@
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="field-label">Section Title</label>
+                        <label class="field-label capitalize">Section Title</label>
                         <input id="features_heading" type="text" value="{{ $page->data['features_section']['heading'] ?? '' }}" class="field-input">
                     </div>
                     <div>
-                        <label class="field-label">Section Subtitle</label>
+                        <label class="field-label capitalize">Section Subtitle</label>
                         <textarea id="features_subtext" rows="2" class="field-input">{{ $page->data['features_section']['subtext'] ?? '' }}</textarea>
                     </div>
 
                     {{-- Features Bullets --}}
                     <div>
-                        <label class="field-label">Feature Items <span class="text-gray-400 font-normal">(Title + Description)</span></label>
+                        <label class="field-label capitalize">Feature Items <span class="text-gray-400 font-normal">(Title + Description)</span></label>
                         <div id="features_bullets_list" class="space-y-2 mb-2">
                             @foreach($page->data['features_section']['bullets'] ?? [] as $b)
                             <div class="bullet-row flex items-start gap-2">
@@ -170,15 +170,15 @@
                             </button>
                         </div>
                         <div>
-                            <label class="field-label">Title</label>
+                            <label class="field-label capitalize">Title</label>
                             <input type="text" class="field-input card-title" value="{{ $card['title'] ?? '' }}" placeholder="Professional-Grade Purification">
                         </div>
                         <div>
-                            <label class="field-label">Description</label>
+                            <label class="field-label capitalize">Description</label>
                             <textarea class="field-input card-text" rows="2" placeholder="Card description...">{{ $card['text'] ?? '' }}</textarea>
                         </div>
                         <div>
-                            <label class="field-label">Icon</label>
+                            <label class="field-label capitalize">Icon</label>
                             <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'shield' }}">
                             </div>
                             <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'shield' }}">
@@ -199,12 +199,12 @@
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="field-label">Section Title</label>
+                        <label class="field-label capitalize">Section Title</label>
                         <input id="target_heading" type="text" value="{{ $page->data['target_section']['heading'] ?? '' }}"
                             placeholder="Our target audience are:" class="field-input">
                     </div>
                     <div>
-                        <label class="field-label">Target Cards
+                        <label class="field-label capitalize">Target Cards
                             <span class="text-gray-400 font-normal normal-case ml-1">— Emoji + Title</span>
                         </label>
                         <div id="target_cards_list" class="space-y-2 mb-2">
@@ -237,15 +237,15 @@
                 </h2>
                 <div class="space-y-4">
                     <div>
-                        <label class="field-label">Title</label>
+                        <label class="field-label capitalize">Title</label>
                         <input id="about_heading" type="text" value="{{ $page->data['about_section']['heading'] ?? '' }}" class="field-input">
                     </div>
                     <div>
-                        <label class="field-label">Text</label>
+                        <label class="field-label capitalize">Text</label>
                         <textarea id="about_text" rows="4" class="field-input">{{ $page->data['about_section']['text'] ?? '' }}</textarea>
                     </div>
                     <div>
-                        <label class="field-label">Image URL</label>
+                        <label class="field-label capitalize">Image URL</label>
                         <div class="flex gap-2">
                             <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('about_image'))"
@@ -264,12 +264,12 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> What is FlexAir
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Başlık</label>
+                    <div><label class="field-label capitalize">Başlık</label>
                         <input id="hero_heading" type="text" value="{{ $page->data['hero']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Metin</label>
+                    <div><label class="field-label capitalize">Metin</label>
                         <textarea id="hero_text" rows="4" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label">Görsel URL</label>
+                        <label class="field-label capitalize">Görsel URL</label>
                         <div class="flex gap-2">
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
@@ -286,14 +286,14 @@
                     <span class="w-2 h-2 bg-blue-800 rounded-full"></span> Mission
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Title</label>
+                    <div><label class="field-label capitalize">Title</label>
                         <input id="mission_heading" type="text" value="{{ $page->data['mission']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Quote Text</label>
+                    <div><label class="field-label capitalize">Quote Text</label>
                         <textarea id="mission_quote" rows="3" class="field-input">{{ $page->data['mission']['quote'] ?? '' }}</textarea></div>
-                    <div><label class="field-label">Subtitle</label>
+                    <div><label class="field-label capitalize">Subtitle</label>
                         <textarea id="mission_text" rows="3" class="field-input">{{ $page->data['mission']['text'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label">Target List</label>
+                        <label class="field-label capitalize">Target List</label>
                         <div id="mission_targets_list" class="space-y-2 mb-2">
                             @foreach($page->data['mission']['targets'] ?? [] as $target)
                             <div class="bullet-row flex items-center gap-2">
@@ -319,19 +319,19 @@
                     <span class="w-2 h-2 bg-green-500 rounded-full"></span> Team
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Section Title</label>
+                    <div><label class="field-label capitalize">Section Title</label>
                         <input id="team_heading" type="text" value="{{ $page->data['team']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Section Subtitle</label>
+                    <div><label class="field-label capitalize">Section Subtitle</label>
                         <textarea id="team_subtext" rows="2" class="field-input">{{ $page->data['team']['subtext'] ?? '' }}</textarea></div>
                     <div class="border-t pt-4 space-y-3">
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Team Member</p>
-                        <div><label class="field-label">Full Name</label>
+                        <div><label class="field-label capitalize">Full Name</label>
                             <input id="member_name" type="text" value="{{ $page->data['team']['member']['name'] ?? '' }}" class="field-input"></div>
-                        <div><label class="field-label">Title</label>
+                        <div><label class="field-label capitalize">Title</label>
                             <input id="member_title" type="text" value="{{ $page->data['team']['member']['title'] ?? '' }}" class="field-input"></div>
-                        <div><label class="field-label">Biography</label>
+                        <div><label class="field-label capitalize">Biography</label>
                             <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
-                        <div><label class="field-label">Photo URL</label>
+                        <div><label class="field-label capitalize">Photo URL</label>
                             <div class="flex gap-2">
                                 <input id="member_photo" type="text" value="{{ $page->data['team']['member']['photo'] ?? '' }}" class="field-input">
                                 <button type="button" onclick="openMediaPicker(document.getElementById('member_photo'))"
@@ -351,14 +351,14 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Main Title</label>
+                    <div><label class="field-label capitalize">Main Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Subtitle</label>
+                    <div><label class="field-label capitalize">Subtitle</label>
                         <input id="hero_subtitle" type="text" value="{{ $page->data['hero']['subtitle'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Description</label>
+                    <div><label class="field-label capitalize">Description</label>
                         <textarea id="hero_description" rows="4" class="field-input">{{ $page->data['hero']['description'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label">Bullet List</label>
+                        <label class="field-label capitalize">Bullet List</label>
                         <div id="features_hero_bullets_list" class="space-y-2 mb-2">
                             @foreach($page->data['hero']['bullets'] ?? [] as $bullet)
                             <div class="bullet-row flex items-center gap-2">
@@ -379,7 +379,7 @@
 
                     {{-- Hero Images --}}
                     <div>
-                        <label class="field-label">Hero Images <span class="text-gray-400 font-normal normal-case ml-1">— Right 2×2 grid</span></label>
+                        <label class="field-label capitalize">Hero Images <span class="text-gray-400 font-normal normal-case ml-1">— Right 2×2 grid</span></label>
                         <div id="features_images_list" class="space-y-2 mb-2">
                             @foreach($page->data['hero']['images'] ?? [] as $img)
                             <div class="bullet-row flex items-center gap-2">
@@ -456,9 +456,9 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Başlık</label>
+                    <div><label class="field-label capitalize">Başlık</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Açıklama</label>
+                    <div><label class="field-label capitalize">Açıklama</label>
                         <textarea id="hero_text" rows="3" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
@@ -479,11 +479,11 @@
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
-                        <div><label class="field-label">Title</label>
+                        <div><label class="field-label capitalize">Title</label>
                             <input type="text" class="field-input app-title" value="{{ $app['title'] ?? '' }}" placeholder="Hospitals"></div>
-                        <div><label class="field-label">Description</label>
+                        <div><label class="field-label capitalize">Description</label>
                             <textarea class="field-input app-text" rows="2" placeholder="Description...">{{ $app['text'] ?? '' }}</textarea></div>
-                        <div><label class="field-label">Image URL</label>
+                        <div><label class="field-label capitalize">Image URL</label>
                             <div class="flex gap-2">
                                 <input type="text" class="field-input app-image" value="{{ $app['image'] ?? '' }}" placeholder="src/media/hospital.png">
                                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
@@ -505,9 +505,9 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Title</label>
+                    <div><label class="field-label capitalize">Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Subtitle</label>
+                    <div><label class="field-label capitalize">Subtitle</label>
                         <textarea id="hero_text" rows="2" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
@@ -517,13 +517,13 @@
                     <span class="w-2 h-2 bg-green-500 rounded-full"></span> Contact Information
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label">Address</label>
+                    <div><label class="field-label capitalize">Address</label>
                         <textarea id="contact_address" rows="2" class="field-input">{{ $page->data['contact']['address'] ?? '' }}</textarea></div>
-                    <div><label class="field-label">Phone</label>
+                    <div><label class="field-label capitalize">Phone</label>
                         <input id="contact_phone" type="text" value="{{ $page->data['contact']['phone'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Email</label>
+                    <div><label class="field-label capitalize">Email</label>
                         <input id="contact_email" type="email" value="{{ $page->data['contact']['email'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label">Google Maps Embed URL</label>
+                    <div><label class="field-label capitalize">Google Maps Embed URL</label>
                         <textarea id="contact_map" rows="3" class="field-input font-mono text-xs">{{ $page->data['contact']['map_embed'] ?? '' }}</textarea></div>
                 </div>
             </div>
@@ -588,17 +588,17 @@
                     {{-- Body --}}
                     <div class="section-body p-5 space-y-4">
                         @if($type === 'hero')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-hero-title" value="{{ $d['title'] ?? '' }}" placeholder="Title"></div>
-                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Subtitle"></div>
-                            <div><label class="field-label">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
-                            <div><label class="field-label">Image <span class="text-gray-400 font-normal normal-case">(optional)</span></label>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-hero-title" value="{{ $d['title'] ?? '' }}" placeholder="Title"></div>
+                            <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Subtitle"></div>
+                            <div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
+                            <div><label class="field-label capitalize">Image <span class="text-gray-400 font-normal normal-case">(optional)</span></label>
                                 <div class="flex gap-2">
                                     <input type="text" class="field-input sec-hero-image image-url-input" value="{{ $d['image'] ?? '' }}" placeholder="storage/uploads/...">
                                     <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Upload</button>
                                 </div>
                                 @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="mt-2 h-14 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
                             </div>
-                            <div><label class="field-label">Bullet List</label>
+                            <div><label class="field-label capitalize">Bullet List</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
                                     @foreach($d['bullets'] ?? [] as $b)
                                     <div class="bullet-row flex items-center gap-2">
@@ -608,16 +608,16 @@
                                     </div>
                                     @endforeach
                                 </div>
-                                <button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Madde Ekle</button>
+                                <button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Item</button>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
-                                <div><label class="field-label">Buton Metni</label><input type="text" class="field-input sec-hero-btn-text" value="{{ $d['btn_text'] ?? '' }}" placeholder="Daha Fazla"></div>
-                                <div><label class="field-label">Buton URL</label><input type="text" class="field-input sec-hero-btn-url" value="{{ $d['btn_url'] ?? '' }}" placeholder="#"></div>
+                                <div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" value="{{ $d['btn_text'] ?? '' }}" placeholder="More Info"></div>
+                                <div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" value="{{ $d['btn_url'] ?? '' }}" placeholder="#"></div>
                             </div>
                         @elseif($type === 'bullets')
-                            <div><label class="field-label">Başlık</label><input type="text" class="field-input sec-bullets-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Başlık"></div>
-                            <div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Alt metin"></div>
-                            <div><label class="field-label">Items</label>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-bullets-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title"></div>
+                            <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-bullets-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Subtitle"></div>
+                            <div><label class="field-label capitalize">Items</label>
                                 <div class="sec-bullets-list space-y-2 mb-2">
                                     @foreach($d['items'] ?? [] as $item)
                                     <div class="bullet-row flex items-center gap-2">
@@ -630,13 +630,13 @@
                                 <button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Item</button>
                             </div>
                         @elseif($type === 'cards')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-cards-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title"></div>
-                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-cards-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Subtitle"></div>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cards-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title"></div>
+                            <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-cards-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder="Subtitle"></div>
                             <div class="flex items-center gap-2">
                                 <input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600" {{ ($d['dark'] ?? false) ? 'checked' : '' }}>
-                                <label class="text-xs font-semibold text-gray-600">Dark background (blue)</label>
+                                <label class="text-xs font-semibold text-gray-600">Dark Theme (blue)</label>
                             </div>
-                            <div><label class="field-label">Cards</label>
+                            <div><label class="field-label capitalize">Cards</label>
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['items'] ?? [] as $card)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
@@ -646,7 +646,7 @@
                                         </div>
                                         <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Card Title">
                                         <textarea class="field-input sec-card-text" rows="2" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
-                                        <div><label class="field-label">Icon</label>
+                                        <div><label class="field-label capitalize">Icon</label>
                                             <div class="icon-picker-grid" data-selected="{{ $card['icon'] ?? 'check' }}"></div>
                                             <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? 'check' }}">
                                         </div>
@@ -656,8 +656,8 @@
                                 <button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button>
                             </div>
                         @elseif($type === 'images')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-images-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Gallery title"></div>
-                            <div><label class="field-label">Images</label>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-images-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Gallery title"></div>
+                            <div><label class="field-label capitalize">Images</label>
                                 <div class="sec-items-list space-y-2 mb-2">
                                     @foreach($d['items'] ?? [] as $img)
                                     <div class="bullet-row flex items-center gap-2">
@@ -672,21 +672,21 @@
                                 <button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button>
                             </div>
                         @elseif($type === 'text')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-text-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title (optional)"></div>
-                            <div><label class="field-label">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Free text...">{{ $d['body'] ?? '' }}</textarea></div>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-text-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Title (optional)"></div>
+                            <div><label class="field-label capitalize">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Free text...">{{ $d['body'] ?? '' }}</textarea></div>
                         @elseif($type === 'cta')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-cta-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Take action!"></div>
-                            <div><label class="field-label">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Short description...">{{ $d['text'] ?? '' }}</textarea></div>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cta-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Take action!"></div>
+                            <div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Short description...">{{ $d['text'] ?? '' }}</textarea></div>
                             <div class="grid grid-cols-2 gap-3">
-                                <div><label class="field-label">1st Button</label><input type="text" class="field-input sec-cta-btn1-text" value="{{ $d['btn1_text'] ?? '' }}" placeholder="Contact Us"></div>
-                                <div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn1-url" value="{{ $d['btn1_url'] ?? '' }}" placeholder="/contact"></div>
-                                <div><label class="field-label">2nd Button</label><input type="text" class="field-input sec-cta-btn2-text" value="{{ $d['btn2_text'] ?? '' }}" placeholder="More"></div>
-                                <div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn2-url" value="{{ $d['btn2_url'] ?? '' }}" placeholder="/features"></div>
+                                <div><label class="field-label capitalize">1st Button</label><input type="text" class="field-input sec-cta-btn1-text" value="{{ $d['btn1_text'] ?? '' }}" placeholder="Contact Us"></div>
+                                <div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" value="{{ $d['btn1_url'] ?? '' }}" placeholder="/contact"></div>
+                                <div><label class="field-label capitalize">2nd Button</label><input type="text" class="field-input sec-cta-btn2-text" value="{{ $d['btn2_text'] ?? '' }}" placeholder="More"></div>
+                                <div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" value="{{ $d['btn2_url'] ?? '' }}" placeholder="/features"></div>
                             </div>
                         @elseif($type === 'team')
-                            <div><label class="field-label">Title</label><input type="text" class="field-input sec-team-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Our Team"></div>
-                            <div><label class="field-label">Subtitle</label><input type="text" class="field-input sec-team-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder=""></div>
-                            <div><label class="field-label">Members</label>
+                            <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-team-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Our Team"></div>
+                            <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-team-subtext" value="{{ $d['subtext'] ?? '' }}" placeholder=""></div>
+                            <div><label class="field-label capitalize">Members</label>
                                 <div class="sec-items-list space-y-3 mb-2">
                                     @foreach($d['members'] ?? [] as $member)
                                     <div class="card-row border border-gray-100 rounded-xl p-3 space-y-2 bg-gray-50">
@@ -720,11 +720,11 @@
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
                 <h3 class="text-sm font-bold text-gray-700 mb-4">Page Settings</h3>
                 <div class="space-y-4">
-                    <div><label class="field-label">Title</label>
+                    <div><label class="field-label capitalize">Title</label>
                         <input id="pageTitle" type="text" value="{{ $page->title }}" class="field-input"></div>
-                    <div><label class="field-label">Slug</label>
+                    <div><label class="field-label capitalize">Slug</label>
                         <input id="pageSlug" type="text" value="{{ $page->slug }}" class="field-input font-mono text-sm"></div>
-                    <div><label class="field-label">Template</label>
+                    <div><label class="field-label capitalize">Template</label>
                         <input type="text" value="{{ $page->template }}" class="field-input bg-gray-50 text-gray-400 cursor-not-allowed" readonly>
                         <p class="text-xs text-gray-400 mt-1">Delete page to change template.</p>
                     </div>
@@ -1401,15 +1401,15 @@ function collapseSection(btn) {
 function addSection(type) {
     const list = document.getElementById('default_sections_list');
     const templates = {
-        hero:    () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-hero-title" placeholder="Başlık"></div><div><label class="field-label">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Alt başlık"></div><div><label class="field-label">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Açıklama..."></textarea></div><div><label class="field-label">Görsel</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label">Madde Listesi</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Madde Ekle</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label">Buton Metni</label><input type="text" class="field-input sec-hero-btn-text" placeholder="Daha Fazla"></div><div><label class="field-label">Buton URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
-        bullets: () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-bullets-heading" placeholder="Başlık"></div><div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" placeholder="Alt metin"></div><div><label class="field-label">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Madde Ekle</button></div>`,
-        cards:   () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-cards-heading" placeholder="Başlık"></div><div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" placeholder="Alt metin"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Koyu arka plan</label></div><div><label class="field-label">Kartlar</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Kart Ekle</button></div>`,
-        images:  () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-images-heading" placeholder="Galeri başlığı"></div><div><label class="field-label">Görseller</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Görsel Ekle</button></div>`,
-        text:    () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-text-heading" placeholder="Başlık (opsiyonel)"></div><div><label class="field-label">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin..."></textarea></div>`,
-        cta:     () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label">1. Buton</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="İletişime Geç"></div><div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label">2. Buton</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="Daha Fazla"></div><div><label class="field-label">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
-        team:    () => `<div><label class="field-label">Başlık</label><input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz"></div><div><label class="field-label">Alt Metin</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label">Üyeler</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Üye Ekle</button></div>`,
+        hero:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-hero-title" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Alt başlık"></div><div><label class="field-label capitalize">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
+        bullets: () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-bullets-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" placeholder="Alt metin"></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
+        cards:   () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cards-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" placeholder="Alt metin"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Kart Ekle</button></div>`,
+        images:  () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-images-heading" placeholder="Galeri başlığı"></div><div><label class="field-label capitalize">Görseller</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button></div>`,
+        text:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-text-heading" placeholder="Başlık (opsiyonel)"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin..."></textarea></div>`,
+        cta:     () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="Daha Fazla"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
+        team:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label capitalize">Üyeler</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button></div>`,
     };
-    const labels = { hero:'Hero', bullets:'Madde Listesi', cards:'Kartlar', images:'Galeri', text:'Metin Bloğu', cta:'Call to Action', team:'Ekip' };
+    const labels = { hero:'Hero', bullets:'Bullet List', cards:'Cards', images:'Gallery', text:'Text Block', cta:'Call to Action', team:'Team' };
     const colors = { hero:'bg-blue-500', bullets:'bg-cyan-500', cards:'bg-indigo-500', images:'bg-green-500', text:'bg-gray-500', cta:'bg-blue-900', team:'bg-purple-500' };
 
     const div = document.createElement('div');
@@ -1444,7 +1444,7 @@ function addSectionBullet(btn) {
     div.className = 'bullet-row flex items-center gap-2';
     div.innerHTML = `
         <svg class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-        <input type="text" class="field-input" placeholder="Madde">
+        <input type="text" class="field-input" placeholder="Bullet">
         <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>`;
     list.appendChild(div);
 }
@@ -1460,7 +1460,7 @@ function addSectionCard(btn) {
         </div>
         <input type="text" class="field-input sec-card-title" placeholder="Card Title">
         <textarea class="field-input sec-card-text" rows="2" placeholder="Description..."></textarea>
-        <div><label class="field-label">Icon</label>
+        <div><label class="field-label capitalize">Icon</label>
             <div class="icon-picker-grid"></div>
             <input type="hidden" class="card-icon" value="check">
         </div>`;
@@ -1728,15 +1728,15 @@ function addSlide() {
         </div>
         <div class="slide-body p-4 space-y-3">
             <div class="grid grid-cols-2 gap-3">
-                <div><label class="field-label">Subtitle</label>
+                <div><label class="field-label capitalize">Subtitle</label>
                     <input type="text" class="field-input slide-subtitle" placeholder="Clean Air Solutions"></div>
-                <div><label class="field-label">Title</label>
+                <div><label class="field-label capitalize">Title</label>
                     <input type="text" class="field-input slide-title" placeholder="FlexAir Technology"></div>
             </div>
-            <div><label class="field-label">Description</label>
+            <div><label class="field-label capitalize">Description</label>
                 <textarea class="field-input slide-description" rows="2" placeholder="Açıklama..."></textarea></div>
             <div>
-                <label class="field-label">Background Image <span style="font-weight:400;font-size:.7rem;color:#9ca3af">(boş = mavi gradient)</span></label>
+                <label class="field-label capitalize">Background Image <span style="font-weight:400;font-size:.7rem;color:#9ca3af">(boş = mavi gradient)</span></label>
                 <div class="bullet-row flex items-center gap-2">
                     <div class="w-10 h-10 rounded-lg bg-gray-200 flex-shrink-0 flex items-center justify-center text-gray-300">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -1747,9 +1747,9 @@ function addSlide() {
                 </div>
             </div>
             <div>
-                <label class="field-label">Butonlar</label>
+                <label class="field-label capitalize">Butonlar</label>
                 <div class="slide-buttons-list space-y-2 mb-2"></div>
-                <button type="button" onclick="addSlideButton(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Buton Ekle</button>
+                <button type="button" onclick="addSlideButton(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ ButtonEkle</button>
             </div>
         </div>`;
     list.appendChild(div);
@@ -1762,7 +1762,7 @@ function addSlideButton(btn) {
     div.className = 'bullet-row flex items-center gap-2';
     div.innerHTML = `
         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
-        <input type="text" class="field-input slide-btn-text" placeholder="Buton Yazısı">
+        <input type="text" class="field-input slide-btn-text" placeholder="ButtonYazısı">
         <input type="text" class="field-input slide-btn-url w-36" placeholder="/features">
         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1805,7 +1805,7 @@ function addBullet(listId) {
     div.innerHTML = `
         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
         <svg class="w-5 h-5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-        <input type="text" class="field-input bullet-input" placeholder="Madde metni">
+        <input type="text" class="field-input bullet-input" placeholder="Bullet Text">
         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>`;
@@ -1821,8 +1821,8 @@ function addFeatureBullet() {
         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0 mt-2">⠿</span>
         <svg class="w-5 h-5 text-blue-500 flex-shrink-0 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
         <div class="flex-1 grid grid-cols-2 gap-2">
-            <input type="text" class="field-input bullet-title" placeholder="Başlık">
-            <input type="text" class="field-input bullet-text" placeholder="Açıklama">
+            <input type="text" class="field-input bullet-title" placeholder="Title">
+            <input type="text" class="field-input bullet-text" placeholder="Description">
         </div>
         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1845,11 +1845,11 @@ function addCard() {
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-        <div><label class="field-label">Başlık</label>
-            <input type="text" class="field-input card-title" placeholder="Kart başlığı"></div>
-        <div><label class="field-label">Açıklama</label>
-            <textarea class="field-input card-text" rows="2" placeholder="Kart açıklaması..."></textarea></div>
-        <div><label class="field-label">İkon</label>
+        <div><label class="field-label capitalize">Title</label>
+            <input type="text" class="field-input card-title" placeholder="Card Title"></div>
+        <div><label class="field-label capitalize">Description</label>
+            <textarea class="field-input card-text" rows="2" placeholder="Card Description..."></textarea></div>
+        <div><label class="field-label capitalize">Icon</label>
             <div class="icon-picker-grid"></div>
             <input type="hidden" class="card-icon" value="shield">
         </div>`;
@@ -1911,11 +1911,11 @@ function addAppCard() {
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-        <div><label class="field-label">Başlık</label>
+        <div><label class="field-label capitalize">Başlık</label>
             <input type="text" class="field-input app-title" placeholder="Hospitals"></div>
-        <div><label class="field-label">Açıklama</label>
+        <div><label class="field-label capitalize">Açıklama</label>
             <textarea class="field-input app-text" rows="2" placeholder="Açıklama..."></textarea></div>
-        <div><label class="field-label">Görsel URL</label>
+        <div><label class="field-label capitalize">Görsel URL</label>
             <div class="flex gap-2">
                 <input type="text" class="field-input app-image" placeholder="src/media/hospital.png">
                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
@@ -2086,7 +2086,7 @@ async function savePage() {
 
 @push('styles')
 <style>
-.field-label { display:block; font-size:.72rem; font-weight:700; color:#6b7280; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.04em; }
+.field-label capitalize { display:block; font-size:.72rem; font-weight:700; color:#6b7280; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.04em; }
 .field-input { width:100%; padding:.5rem .75rem; border-radius:.65rem; border:1px solid #e5e7eb; font-size:.875rem; color:#111827; outline:none; transition:all .15s; background:#fff; }
 .field-input:focus { border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.12); }
 textarea.field-input { resize:vertical; }
