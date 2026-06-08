@@ -1461,10 +1461,10 @@ function addSection(type) {
     const templates = {
         hero:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-hero-title" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Alt başlık"></div><div><label class="field-label capitalize">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
         bullets: () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-bullets-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" placeholder="Alt metin"></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
-        cards:   () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cards-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" placeholder="Alt metin"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Kart Ekle</button></div>`,
+        cards:   () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cards-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" placeholder="Alt metin"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button></div>`,
         images:  () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-images-heading" placeholder="Galeri başlığı"></div><div><label class="field-label capitalize">Görseller</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button></div>`,
         text:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-text-heading" placeholder="Başlık (opsiyonel)"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin..."></textarea></div>`,
-        cta:     () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="Daha Fazla"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
+        cta:     () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="More Info"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
         team:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label capitalize">Üyeler</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button></div>`,
     };
     const labels = { hero:'Hero', bullets:'Bullet List', cards:'Cards', images:'Gallery', text:'Text Block', cta:'Call to Action', team:'Team' };
@@ -1816,7 +1816,7 @@ function removeRow(btn) {
 function renderCardNumbers() {
     document.querySelectorAll('#feature_cards_list .card-row').forEach((row, i) => {
         const label = row.querySelector('span.text-xs');
-        if (label) label.textContent = `Kart ${i + 1}`;
+        if (label) label.textContent = `Card ${i + 1}`;
     });
 }
 
@@ -1953,7 +1953,7 @@ function addCard() {
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
-                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Kart</span>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Card</span>
             </div>
             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1983,8 +1983,8 @@ function addProcessStep() {
         <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0 mt-2">⠿</span>
         <span class="text-xs font-black text-blue-300 w-6 mt-2 flex-shrink-0">${String(num).padStart(2,'0')}</span>
         <div class="flex-1 grid grid-cols-2 gap-2">
-            <input type="text" class="field-input step-title" placeholder="Başlık">
-            <input type="text" class="field-input step-text" placeholder="Açıklama">
+            <input type="text" class="field-input step-title" placeholder="Title">
+            <input type="text" class="field-input step-text" placeholder="Description">
         </div>
         <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0 mt-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2019,17 +2019,17 @@ function addAppCard() {
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500">⠿</span>
-                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Alan</span>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">Card</span>
             </div>
             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-        <div><label class="field-label capitalize">Başlık</label>
+        <div><label class="field-label capitalize">Title</label>
             <input type="text" class="field-input app-title" placeholder="Hospitals"></div>
-        <div><label class="field-label capitalize">Açıklama</label>
-            <textarea class="field-input app-text" rows="2" placeholder="Açıklama..."></textarea></div>
-        <div><label class="field-label capitalize">Görsel URL</label>
+        <div><label class="field-label capitalize">Description</label>
+            <textarea class="field-input app-text" rows="2" placeholder="Description..."></textarea></div>
+        <div><label class="field-label capitalize">Image URL</label>
             <div class="flex gap-2">
                 <input type="text" class="field-input app-image" placeholder="src/media/hospital.png">
                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
