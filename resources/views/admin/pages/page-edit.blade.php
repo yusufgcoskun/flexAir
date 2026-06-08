@@ -494,11 +494,18 @@
                         <div><label class="field-label capitalize">Description</label>
                             <textarea class="field-input app-text" rows="2" placeholder="Description...">{{ $app['text'] ?? '' }}</textarea></div>
                         <div><label class="field-label capitalize">Image URL</label>
-                            <div class="flex gap-2">
+                            <div class="bullet-row flex items-center gap-2">
+                                @if(!empty($app['image']))<img src="{{ $app['image'] ?? '' }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                 <input type="text" class="field-input app-image" value="{{ $app['image'] ?? '' }}" placeholder="src/media/hospital.png">
                                 <button type="button" onclick="openMediaPicker(this.previousElementSibling)"
-                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
+                                    class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">
+                                    📁
+                                </button>
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
                             </div>
+                        </div>
                     </div>
                     @endforeach
                 </div>
