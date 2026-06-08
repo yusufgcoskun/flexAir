@@ -267,19 +267,22 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> What is FlexAir
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label capitalize">Başlık</label>
+                    <div><label class="field-label capitalize">Title</label>
                         <input id="hero_heading" type="text" value="{{ $page->data['hero']['heading'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label capitalize">Metin</label>
+                    <div><label class="field-label capitalize">Text</label>
                         <textarea id="hero_text" rows="4" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                     <div>
-                        <label class="field-label capitalize">Görsel URL</label>
-                        <div class="flex gap-2">
+                        <label class="field-label capitalize">Image URL</label>
+                        <div class="bullet-row flex items-center gap-2">
+                            @if(!empty($page->data['hero']['image']) ? 'hidden' : '')<img src="{{ $page->data['hero']['image'] ?? '' }}" id="hero_image_preview" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
-                                class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Medyadan Seç">📁</button>
+                                class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
+                             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
                         </div>
-                        <img src="{{ $page->data['hero']['image'] ?? '' }}"
-                            class="mt-2 h-16 rounded-lg object-cover border border-gray-200 {{ empty($page->data['hero']['image']) ? 'hidden' : '' }}" id="hero_image_preview">
+                        
                     </div>
                 </div>
             </div>
@@ -335,13 +338,17 @@
                         <div><label class="field-label capitalize">Biography</label>
                             <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
                         <div><label class="field-label capitalize">Photo URL</label>
-                            <div class="flex gap-2">
+                            <div class="bullet-row flex items-center gap-2">
+                                @if(!empty($page->data['team']['member']['photo']))<img src="{{ $page->data['team']['member']['photo'] }}" id="member_photo_preview" class="w-10 h-10 rounded-full object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                 <input id="member_photo" type="text" value="{{ $page->data['team']['member']['photo'] ?? '' }}" class="field-input">
                                 <button type="button" onclick="openMediaPicker(document.getElementById('member_photo'))"
-                                    class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
+                                    class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">
+                                    📁
+                                </button>
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
                             </div>
-                            <img src="{{ $page->data['team']['member']['photo'] ?? '' }}"
-                                class="mt-2 h-16 w-16 rounded-full object-cover border border-gray-200 {{ empty($page->data['team']['member']['photo']) ? 'hidden' : '' }}" id="member_photo_preview">
                         </div>
                     </div>
                 </div>
