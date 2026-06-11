@@ -281,7 +281,7 @@
                             <input id="about_image" type="text" value="{{ $page->data['about_section']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('about_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
-                             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                             <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
@@ -308,7 +308,7 @@
                             <input id="hero_image" type="text" value="{{ $page->data['hero']['image'] ?? '' }}" class="field-input">
                             <button type="button" onclick="openMediaPicker(document.getElementById('hero_image'))"
                                 class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition" title="Select from Media">📁</button>
-                             <button type="button" onclick="removeRow(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                             <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             </button>
                         </div>
@@ -496,9 +496,9 @@
                     <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Hero
                 </h2>
                 <div class="space-y-4">
-                    <div><label class="field-label capitalize">Başlık</label>
+                    <div><label class="field-label capitalize">Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
-                    <div><label class="field-label capitalize">Açıklama</label>
+                    <div><label class="field-label capitalize">Description</label>
                         <textarea id="hero_text" rows="3" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
@@ -824,7 +824,7 @@
 <div id="emojiPickerModal" class="hidden fixed inset-0 z-50 bg-black/10 flex items-center justify-center p-4">
     <div id="emojiPickerBox" class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-80 max-h-96 overflow-y-auto p-4">
         <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Emoji Seç</span>
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Select Emoji</span>
             <button type="button" onclick="closeEmojiPicker()" class="text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
         </div>
         <div id="emojiPickerContent"></div>
@@ -838,7 +838,7 @@
         {{-- Başlık --}}
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 flex-shrink-0">
             <div class="flex items-center gap-2 min-w-0">
-                <h3 class="text-lg font-bold text-gray-800 flex-shrink-0">Medya Seç</h3>
+                <h3 class="text-lg font-bold text-gray-800 flex-shrink-0">Select Media</h3>
                 <div id="mediaBreadcrumb" class="flex items-center gap-1 text-sm text-gray-400 min-w-0"></div>
             </div>
             <div class="flex items-center gap-3 flex-shrink-0">
@@ -1489,13 +1489,13 @@ function collapseSection(btn) {
 function addSection(type) {
     const list = document.getElementById('default_sections_list');
     const templates = {
-        hero:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-hero-title" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Başlık</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Alt başlık"></div><div><label class="field-label capitalize">Açıklama</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
-        bullets: () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-bullets-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-bullets-subtext" placeholder="Alt metin"></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
-        cards:   () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cards-heading" placeholder="Başlık"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-cards-subtext" placeholder="Alt metin"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button></div>`,
-        images:  () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-images-heading" placeholder="Galeri başlığı"></div><div><label class="field-label capitalize">Görseller</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button></div>`,
-        text:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-text-heading" placeholder="Başlık (opsiyonel)"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest metin..."></textarea></div>`,
-        cta:     () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-cta-heading" placeholder="Harekete geçin!"></div><div><label class="field-label capitalize">Metin</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Açıklama..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="More Info"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
-        team:    () => `<div><label class="field-label capitalize">Başlık</label><input type="text" class="field-input sec-team-heading" placeholder="Ekibimiz"></div><div><label class="field-label capitalize">Alt Metin</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label capitalize">Üyeler</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button></div>`,
+        hero:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-hero-title" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
+        bullets: () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-bullets-heading" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-bullets-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-bullets-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
+        cards:   () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cards-heading" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-cards-subtitle" placeholder="Sub Text"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button></div>`,
+        images:  () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-images-heading" placeholder="Gallery Title"></div><div><label class="field-label capitalize">Images</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button></div>`,
+        text:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-text-heading" placeholder="Title (Optional)"></div><div><label class="field-label capitalize">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest Text..."></textarea></div>`,
+        cta:     () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cta-heading" placeholder="Lets go!"></div><div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Description..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="More Info"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
+        team:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-team-heading" placeholder="Our Team"></div><div><label class="field-label capitalize">Sub Text</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label capitalize">Members</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button></div>`,
     };
     const labels = { hero:'Hero', bullets:'Bullet List', cards:'Cards', images:'Gallery', text:'Text Block', cta:'Call to Action', team:'Team' };
     const colors = { hero:'bg-blue-500', bullets:'bg-cyan-500', cards:'bg-indigo-500', images:'bg-green-500', text:'bg-gray-500', cta:'bg-blue-900', team:'bg-purple-500' };
@@ -1878,7 +1878,7 @@ function addSlide() {
                     <input type="text" class="field-input slide-title" placeholder="FlexAir Technology"></div>
             </div>
             <div><label class="field-label capitalize">Description</label>
-                <textarea class="field-input slide-description" rows="2" placeholder="Açıklama..."></textarea></div>
+                <textarea class="field-input slide-description" rows="2" placeholder="Description..."></textarea></div>
             <div>
                 <label class="field-label capitalize">Background Image <span style="font-weight:400;font-size:.7rem;color:#9ca3af">(boş = mavi gradient)</span></label>
                 <div class="bullet-row flex items-center gap-2">
@@ -1984,7 +1984,7 @@ function addBullet(listId) {
     list.appendChild(div);
 }
 
-/* Feature bullet (başlık + açıklama) */
+/* Feature bullet (başlık + Description) */
 function addFeatureBullet() {
     const list = document.getElementById('features_bullets_list');
     const div = document.createElement('div');
@@ -2002,7 +2002,7 @@ function addFeatureBullet() {
     list.appendChild(div);
 }
 
-/* Feature card (başlık + açıklama + ikon seçici) */
+/* Feature card (başlık + Description + ikon seçici) */
 function addCard() {
     const list = document.getElementById('feature_cards_list');
     const div = document.createElement('div');
