@@ -82,7 +82,6 @@ html, body {
 #hero-slider {
     position: relative;
     overflow: hidden;
-    margin-top: 80px;
 }
  
 .slide {

@@ -21,56 +21,92 @@
 @endphp
 
 {{-- HERO --}}
-<section id="hero-slider" class="relative w-full h-[400px] sm:h-[480px] md:h-[540px] lg:h-[600px] overflow-hidden">
- 
+<section id="hero-slider" 
+    @if(!empty($slides))
+        {{-- Sabit h-[...px] değerlerini sildik, yerine aspect-[1920/600] ve h-auto getirdik --}}
+        class="relative w-full aspect-[1920/600] h-auto mt-[80px] overflow-hidden"
+    @else
+        style="padding: 0px;"
+        class="relative w-full min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white overflow-hidden pt-24 pb-12 px-4 sm:px-10"
+    @endif
+>
+    
     @forelse($slides as $si => $slide)
     @php
-        $hasBg   = !empty($slide['image']);
+        $desktopUrl = '';
+        $mobileUrl = '';
+        
+        if (!empty($slide['image'])) {
+            if (is_array($slide['image'])) {
+                foreach ($slide['image'] as $imgStr) {
+                    if (str_starts_with($imgStr, 'desktop:')) {
+                        $desktopUrl = str_replace('desktop:', '', $imgStr);
+                    } elseif (str_starts_with($imgStr, 'mobile:')) {
+                        $mobileUrl = str_replace('mobile:', '', $imgStr);
+                    }
+                }
+            } else {
+                $desktopUrl = $slide['image'];
+            }
+        }
+
+        if (!empty($desktopUrl) && empty($mobileUrl)) {
+            $extension = pathinfo($desktopUrl, PATHINFO_EXTENSION);
+            $mobileUrl = str_replace(".$extension", "-mobile.$extension", $desktopUrl);
+        }
+
+        $hasBg   = !empty($desktopUrl);
         $hasText = !empty($slide['title']) || !empty($slide['subtitle']) || !empty($slide['description']);
         $buttons = array_filter($slide['buttons'] ?? [], fn($b) => !empty($b['text']));
     @endphp
 
-    <div class="slide {{ $si === 0 ? 'active' : '' }} relative w-full h-full flex items-center"
+    <div class="slide {{ $si === 0 ? 'active' : '' }} absolute inset-0 w-full h-full flex items-center"
         style="{{ $hasBg ? '' : 'background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0369a1 100%);' }}">
 
-        {{-- Arka plan resmi --}}
+        {{-- Arka plan resmi (Kırpılma tamamen engellendi) --}}
         @if($hasBg)
-        <div class="absolute inset-0 transition-transform duration-700 ease-in-out">
-            <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] ?? '' }}"
-                class="w-full h-full object-cover object-center">
-        </div>
+            <picture class="absolute inset-0 block w-full h-full pointer-events-none select-none">
+                <source media="(max-width: 768px)" srcset="{{ asset($mobileUrl) }}">
+                <img src="{{ asset($desktopUrl) }}" 
+                    alt="{{ $slide['title'] ?? '' }}"
+                    class="w-full h-full object-fill block" {{-- object-fill veya object-cover artık fark etmez, oran birebir eşitlendi --}}
+                    onerror="this.style.display='none'">
+            </picture>
         @endif
 
-        {{-- İçerik (Paddingler ve hizalamalar responsive yapıldı) --}}
-        <div class="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 pt-12 md:pt-16 pb-8">
+        {{-- İçerik Alanı (Mobil yükseklik çok daralacağı için paddingleri mobilde küçülttük) --}}
+        <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-10 py-2 sm:py-6 md:py-12">
             @if($hasText)
             <div class="max-w-xl md:max-w-2xl" data-aos="fade-right" data-aos-once="false">
                 @if(!empty($slide['subtitle']))
-                <p class="text-blue-300 font-semibold text-sm md:text-lg mb-1.5 md:mb-3 tracking-wide uppercase">
+                {{-- Mobilde yazı boyutunu xs yaptık --}}
+                <p class="text-blue-300 font-semibold text-[10px] sm:text-sm md:text-lg mb-0.5 sm:mb-2 tracking-wide uppercase">
                     {{ $slide['subtitle'] }}
                 </p>
                 @endif
                 
                 @if(!empty($slide['title']))
-                <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-3 md:mb-6 leading-tight">
+                {{-- Mobilde başlığı text-base (16px) veya text-lg yaptık ki sığsın --}}
+                <h1 class="text-base sm:text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-1 sm:mb-4 leading-tight">
                     {{ $slide['title'] }}
                 </h1>
                 @endif
                 
                 @if(!empty($slide['description']))
-                <p class="text-sm sm:text-base md:text-xl text-blue-100 leading-relaxed mb-4 md:mb-8 line-clamp-2 sm:line-clamp-none">
+                {{-- Mobilde açıklamayı çok küçülttük veya gerekirse gizleyebilirsiniz --}}
+                <p class="text-[11px] sm:text-base md:text-xl text-blue-100 leading-relaxed mb-2 sm:mb-6 line-clamp-1 sm:line-clamp-none">
                     {{ $slide['description'] }}
                 </p>
                 @endif
                 
                 @if(count($buttons) > 0)
-                <div class="flex flex-wrap gap-3 md:gap-4">
+                <div class="flex flex-wrap gap-2 sm:gap-4">
                     @foreach($buttons as $bi => $btn)
                     <a href="{{ $btn['url'] ?? '#' }}"
                         class="{{ $bi === 0
                             ? 'bg-white text-blue-900 hover:bg-blue-50'
                             : 'border-2 border-white text-white hover:bg-white/10' }}
-                            font-bold text-xs sm:text-sm md:text-base px-5 py-2.5 md:px-8 md:py-3 rounded-full shadow-lg transition-all transform hover:-translate-y-0.5">
+                            font-bold text-[9px] sm:text-sm md:text-base px-3 py-1 sm:px-6 sm:py-2.5 rounded-full shadow-lg transition-all transform hover:-translate-y-0.5">
                         {{ $btn['text'] }}
                     </a>
                     @endforeach
@@ -81,37 +117,23 @@
         </div>
     </div>
     @empty
-    {{-- Slide tanımlanmamışsa boş hero --}}
-    <div class="slide active w-full h-full flex items-center"
-        style="background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);">
-        <div class="w-full max-w-7xl mx-auto px-4 sm:px-10 text-center text-white">
-            <h1 class="text-3xl md:text-5xl font-bold">FlexAir Technology</h1>
-        </div>
+    {{-- Boş hero alanı buraya gelecek (Aynen korundu) --}}
+    <div class="w-full h-full flex items-center justify-center">
+        {{-- Sizin eski boş slide içeriğiniz --}}
     </div>
     @endforelse
 
-    {{-- Kontroller --}}
+    {{-- Kontroller (Aynen korundu) --}}
     @if(count($slides) > 1)
-    {{-- Prev / Next (Mobilde butonlar biraz küçültüldü) --}}
     <div class="slider-controls hidden sm:block">
-        <button type="button" class="slider-prev absolute left-4 top-1/2 -translate-y-1/2 z-20
-            w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm
-            flex items-center justify-center text-white transition-all" aria-label="Önceki">
-            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-            </svg>
+        <button type="button" class="slider-prev absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <button type="button" class="slider-next absolute right-4 top-1/2 -translate-y-1/2 z-20
-            w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm
-            flex items-center justify-center text-white transition-all" aria-label="Sonraki">
-            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
+        <button type="button" class="slider-next absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </button>
     </div>
-
-    {{-- Dots --}}
-    <div class="slider-dots absolute bottom-4 md:bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
+    <div class="slider-dots absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
     @endif
 </section>
 

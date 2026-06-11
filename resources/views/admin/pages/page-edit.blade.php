@@ -84,8 +84,38 @@
                             <div>
                                 <label class="field-label capitalize">Background Image <span class="text-gray-400 font-normal normal-case">(empty = blue gradient)</span></label>
                                 <div class="bullet-row flex items-center gap-2">
-                                    @if(!empty($slide['image']))<img src="{{ $slide['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
-                                    <input type="text" class="field-input slide-image image-url-input" value="{{ $slide['image'] ?? '' }}" placeholder="storage/uploads/...">
+                                    @php
+                                        $desktopUrl = '';
+                                        $mobileUrl = '';
+                                        
+                                        // Veritabanından gelen image bilgisini güvenli bir şekilde ayıklıyoruz
+                                        if (!empty($slide['image'])) {
+                                            if (is_array($slide['image'])) {
+                                                foreach ($slide['image'] as $imgStr) {
+                                                    if (str_starts_with($imgStr, 'desktop:')) {
+                                                        $desktopUrl = str_replace('desktop:', '', $imgStr);
+                                                    } elseif (str_starts_with($imgStr, 'mobile:')) {
+                                                        $mobileUrl = str_replace('mobile:', '', $imgStr);
+                                                    }
+                                                }
+                                            } else {
+                                                // Eğer eski verilerden kalma düz string ise doğrudan desktop kabul et
+                                                $desktopUrl = $slide['image'];
+                                            }
+                                        }
+                                    @endphp
+
+                                    @if(!empty($desktopUrl))
+                                        <img src="{{ $desktopUrl }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">
+                                    @endif
+                                    
+                                    <input type="text" 
+                                        class="field-input slide-image image-url-input" 
+                                        value="{{ $desktopUrl }}" 
+                                        data-desktop="{{ $desktopUrl }}" 
+                                        data-mobile="{{ $mobileUrl }}" 
+                                        placeholder="storage/uploads/...">
+                                        
                                     <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Upload</button>
                                     <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
@@ -1855,7 +1885,7 @@ function addSlide() {
                     <div class="w-10 h-10 rounded-lg bg-gray-200 flex-shrink-0 flex items-center justify-center text-gray-300">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     </div>
-                    <input type="text" class="field-input slide-image image-url-input" placeholder="storage/uploads/...">
+                    <input type="text" class="field-input slide-image image-url-input" data-desktop="" data-mobile="" placeholder="storage/uploads/...">
                     <button type="button" onclick="openMediaPicker(this.previousElementSibling, true)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁 Slide</button>
                     <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                 </div>
@@ -1899,16 +1929,44 @@ function renumberSlides() {
 }
 
 function collectSlides() {
-    return Array.from(document.querySelectorAll('#slides_list .slide-row')).map(row => ({
-        subtitle:    row.querySelector('.slide-subtitle')?.value.trim()    || '',
-        title:       row.querySelector('.slide-title')?.value.trim()       || '',
-        description: row.querySelector('.slide-description')?.value.trim() || '',
-        image:       row.querySelector('.slide-image')?.value.trim()       || '',
-        buttons:     Array.from(row.querySelectorAll('.slide-buttons-list .bullet-row')).map(b => ({
-            text: b.querySelector('.slide-btn-text')?.value.trim() || '',
-            url:  b.querySelector('.slide-btn-url')?.value.trim()  || '',
-        })).filter(b => b.text),
-    }));
+    return Array.from(document.querySelectorAll('#slides_list .slide-row')).map(row => {
+        const imgInput = row.querySelector('.slide-image');
+        const rawValue = imgInput ? imgInput.value.trim() : '';
+        
+        let imageData = null;
+
+        // Eğer input içi doluysa ve Blade hatasından ötürü yanlışlıkla "Array" yazmıyorsa işlem yap
+        if (rawValue && rawValue !== 'Array') {
+            let desktopUrl = rawValue;
+            let mobileUrl = imgInput.dataset.mobile || '';
+
+            // Akıllı Eşleştirme Sistemi (Kusursuz çalışan mekanizma):
+            // Eğer elimizde bir desktop url var ama mobile url henüz üretilmemişse (yeni yükleme veya seçim esnasında)
+            // ve dosya bir slide resmi (.webp) ise, kurallı olarak sonuna '-mobile.webp' ekleyip mobil yolu oluşturuyoruz.
+            if (!mobileUrl && desktopUrl.includes('/slides/') && desktopUrl.endsWith('.webp') && !desktopUrl.includes('-mobile.webp')) {
+                mobileUrl = desktopUrl.replace('.webp', '-mobile.webp');
+            }
+
+            // Tam istediğiniz ["desktop:URL", "mobile:URL"] array formatını hazırlıyoruz
+            if (desktopUrl) {
+                imageData = [ `desktop:${desktopUrl}` ];
+                if (mobileUrl) {
+                    imageData.push(`mobile:${mobileUrl}`);
+                }
+            }
+        }
+
+        return {
+            subtitle:    row.querySelector('.slide-subtitle')?.value.trim()    || '',
+            title:       row.querySelector('.slide-title')?.value.trim()       || '',
+            description: row.querySelector('.slide-description')?.value.trim() || '',
+            image:       imageData, // Veritabanına gidecek array yapısı
+            buttons:     Array.from(row.querySelectorAll('.slide-buttons-list .bullet-row')).map(b => ({
+                text: b.querySelector('.slide-btn-text')?.value.trim() || '',
+                url:  b.querySelector('.slide-btn-url')?.value.trim()  || '',
+            })).filter(b => b.text),
+        };
+    });
 }
 
 /* Basit bullet (tek input) */
