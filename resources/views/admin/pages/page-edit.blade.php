@@ -707,11 +707,14 @@
                                                     <input type="hidden" class="card-icon" value="{{ $card['icon'] ?? '' }}">
                                                 </div>
                                                 <div class="card-image-view hidden">
-                                                    <div class="flex gap-2">
+                                                    <div class="bullet-row flex items-center gap-2">
+                                                        @if(!empty($card['image']))<img src="{{ $card['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                                         <input type="text" class="field-input card-image" placeholder="Image URL" value="{{ $card['image'] ?? '' }}" oninput="if(this.value.trim()) switchCardTab(this.closest('.card-row').querySelector('.card-image-tab'), 'image')">
                                                         <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                                                        <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                                        </button>
                                                     </div>
-                                                    @if(!empty($card['image']))<img src="{{ $card['image'] }}" class="mt-2 h-12 rounded-lg object-cover border border-gray-200 preview-thumb">@endif
                                                 </div>
                                             </div>
                                         </div>
@@ -1563,6 +1566,9 @@ function addSectionCard(btn) {
                     <div class="flex gap-2">
                         <input type="text" class="field-input card-image" placeholder="Image URL" oninput="if(this.value.trim()) switchCardTab(this.closest('.card-row').querySelector('.card-image-tab'), 'image')">
                         <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                        <button type="button" onclick="clearImage(this)" class="text-red-400 hover:text-red-600 flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
                 </div>
             </div>
