@@ -14,40 +14,44 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
 
 Route::prefix('users')->group(function () {
-    Route::get('/', [UserController::class, 'index'])->middleware(JwtMiddleware::class);
-    Route::post('/', [UserController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::get('/',       [UserController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/',      [UserController::class, 'store'])->middleware(JwtMiddleware::class);
     Route::patch('/{id}', [UserController::class, 'update'])->middleware(JwtMiddleware::class);
-    Route::delete('/{id}', [UserController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',[UserController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('menus')->group(function () {
-    Route::get('/', [MenuController::class, 'index'])->middleware(JwtMiddleware::class);
-    Route::post('/', [MenuController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::patch('/{id}', [MenuController::class, 'update'])->middleware(JwtMiddleware::class);
-    Route::delete('/{id}', [MenuController::class, 'destroy'])->middleware(JwtMiddleware::class);
-    Route::post('/order', [MenuController::class, 'updateOrder'])->middleware(JwtMiddleware::class);
+    Route::get('/',          [MenuController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/',         [MenuController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}',    [MenuController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',   [MenuController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    Route::post('/order',    [MenuController::class, 'updateOrder'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('pages')->group(function () {
-    Route::get('/',            [PageController::class, 'index'])->middleware(JwtMiddleware::class);
-    Route::post('/',           [PageController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::put('/{id}',        [PageController::class, 'update'])->middleware(JwtMiddleware::class);
-    Route::delete('/{id}',     [PageController::class, 'destroy'])->middleware(JwtMiddleware::class);
- 
-    // YENİ: toggle-active
-    Route::patch('/{id}/toggle-active', [PageController::class, 'toggleActive'])->middleware(JwtMiddleware::class);
+    Route::get('/',                       [PageController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/',                      [PageController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::put('/{id}',                   [PageController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',                [PageController::class, 'destroy'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}/toggle-active',   [PageController::class, 'toggleActive'])->middleware(JwtMiddleware::class);
+    // i18n: çeviri durumu + manuel yeniden çeviri
+    Route::get('/{id}/translations',      [PageController::class, 'translationsStatus'])->middleware(JwtMiddleware::class);
+    Route::post('/{id}/retranslate',      [PageController::class, 'retranslate'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('files')->group(function () {
-    Route::get('/', [FileController::class, 'index']);
-    Route::post('/', [FileController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::post('/slide',[FileController::class, 'storeSlide'])->middleware(JwtMiddleware::class);
+    Route::get('/',     [FileController::class, 'index']);
+    Route::post('/',    [FileController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::post('/slide', [FileController::class, 'storeSlide'])->middleware(JwtMiddleware::class);
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
-    Route::put('/{id}', [FileController::class, 'update'])->middleware(JwtMiddleware::class);
-    Route::delete('/{id}', [FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
-    
+    Route::post('/{id}',[FileController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',[FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('contact')->group(function () {
     Route::post('/', [ContactController::class, 'send']);
 });
+
+// i18n: client-side ad-hoc çeviri (egzotik diller için, JWT gerektirmez)
+Route::post('/translate-adhoc', [PageController::class, 'translateAdhoc']);
+Route::post('/pages/translate-all', [PageController::class, 'translateAll']);

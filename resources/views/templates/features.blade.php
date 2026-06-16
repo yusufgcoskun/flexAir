@@ -50,7 +50,9 @@
 <section class="py-24 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-10">
         <div class="text-center mb-20" data-aos="fade-up">
-            <h2 class="text-3xl font-bold text-blue-900">The {{ count($steps) }}-Stage Purification Process</h2>
+            <h2 class="text-3xl font-bold text-blue-900">
+                {{ __('The :count-Stage Purification Process', ['count' => count($steps)]) }}
+            </h2>
             <div class="w-20 h-1 bg-blue-600 mx-auto mt-4"></div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -72,7 +74,9 @@
 @if(!empty($advantages))
 <section class="py-24 bg-slate-50">
     <div class="max-w-4xl mx-auto px-4 sm:px-10">
-        <h2 class="text-3xl font-bold text-center text-blue-900 mb-12" data-aos="fade-up">Key advantages we provide</h2>
+        <h2 class="text-3xl font-bold text-center text-blue-900 mb-12" data-aos="fade-up">
+            {{ __('Key advantages we provide') }}
+        </h2>
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-blue-100" data-aos="fade-up" data-aos-delay="100">
             <table class="w-full text-left border-collapse">
                 <tbody>

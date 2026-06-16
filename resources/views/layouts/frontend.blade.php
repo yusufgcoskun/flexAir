@@ -1,15 +1,104 @@
 {{-- resources/views/layouts/frontend.blade.php --}}
+@php
+    use App\Services\TranslationService;
+
+    $currentLocale = $currentLocale ?? 'en';
+    $pageForLocale = $pageForLocale ?? ($page ?? null);
+    $originalPage  = $originalPage ?? ($page ?? null);
+
+    // hreflang için: orijinal slug + her server-side dilin slug'ı
+    $hreflangLinks = [];
+    if ($originalPage) {
+        $hreflangLinks['x-default'] = '/' . ltrim($originalPage->slug, '/');
+        $hreflangLinks['en']        = '/' . ltrim($originalPage->slug, '/');
+
+        $translations = $originalPage->translations()
+            ->where('status', 'done')
+            ->get(['locale', 'slug']);
+
+        foreach ($translations as $t) {
+            $hreflangLinks[$t->locale] = '/' . $t->locale . '/' . ltrim($t->slug, '/');
+        }
+    }
+
+    // Meta title / description (çeviri varsa ondan, yoksa default)
+    $metaTitle = $pageTranslation->meta_title ?? null;
+    $metaDescription = $pageTranslation->meta_description ?? null;
+
+    // Dil seçici için: locale kodu => görünen isim + bayrak emoji
+    $localeDisplay = [
+        'en' => ['name' => 'English',    'flag' => '🇬🇧'],
+        'tr' => ['name' => 'Türkçe',     'flag' => '🇹🇷'],
+        'de' => ['name' => 'Deutsch',    'flag' => '🇩🇪'],
+        'fr' => ['name' => 'Français',   'flag' => '🇫🇷'],
+        'es' => ['name' => 'Español',    'flag' => '🇪🇸'],
+        'ar' => ['name' => 'العربية',     'flag' => '🇸🇦'],
+        'zh' => ['name' => '中文',        'flag' => '🇨🇳'],
+        'ja' => ['name' => '日本語',      'flag' => '🇯🇵'],
+        'ko' => ['name' => '한국어',      'flag' => '🇰🇷'],
+        'ru' => ['name' => 'Русский',    'flag' => '🇷🇺'],
+        'pt' => ['name' => 'Português',  'flag' => '🇵🇹'],
+        'it' => ['name' => 'Italiano',   'flag' => '🇮🇹'],
+        'nl' => ['name' => 'Nederlands', 'flag' => '🇳🇱'],
+        'hi' => ['name' => 'हिन्दी',       'flag' => '🇮🇳'],
+        'id' => ['name' => 'Indonesia',  'flag' => '🇮🇩'],
+        'pl' => ['name' => 'Polski',     'flag' => '🇵🇱'],
+    ];
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ $currentLocale }}" @if(in_array($currentLocale, ['ar'])) dir="rtl" @endif data-original-slug="{{ $originalPage->slug ?? '' }}" data-current-locale="{{ $currentLocale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/images/favicon.ico') }}">
-    <title>@yield('title', 'FlexAir Technology')</title>
+    <title>@yield('title', $metaTitle ?? 'FlexAir Technology')</title>
+    @if($metaDescription)
+    <meta name="description" content="{{ $metaDescription }}">
+    @endif
+
+    {{-- hreflang etiketleri --}}
+    @foreach($hreflangLinks as $locale => $path)
+    <link rel="alternate" hreflang="{{ $locale }}" href="{{ url($path) }}" />
+    @endforeach
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
+
+    <style>
+        /* Dil seçici dropdown */
+        #lang-switcher { position: relative; }
+        #lang-switcher-menu {
+            position: absolute; top: 100%; right: 0; margin-top: 8px;
+            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.1); min-width: 200px; max-height: 320px;
+            overflow-y: auto; z-index: 200; padding: 6px; display: none;
+        }
+        #lang-switcher-menu.open { display: block; }
+        #lang-switcher-menu a, #lang-switcher-menu button {
+            display: flex; align-items: center; gap: 8px; width: 100%;
+            padding: 8px 10px; border-radius: 8px; font-size: 14px;
+            color: #374151; text-decoration: none; text-align: left;
+            background: none; border: none; cursor: pointer;
+        }
+        #lang-switcher-menu a:hover, #lang-switcher-menu button:hover { background: #eff6ff; color: #2563eb; }
+        #lang-switcher-menu .active-locale { background: #eff6ff; color: #2563eb; font-weight: 600; }
+        #i18n-banner {
+            display: none; background: #2563eb; color: #fff; text-align: center;
+            font-size: 13px; padding: 8px 16px; position: relative; z-index: 90;
+        }
+        #i18n-banner a { text-decoration: underline; font-weight: 600; color: #fff; }
+        #i18n-loading { display: none; }
+        #i18n-loading.active { display: inline-flex; }
+    </style>
 </head>
 <body class="bg-slate-50 text-gray-800">
+
+    {{-- AD-HOC ÇEVİRİ BİLDİRİM ÇUBUĞU (client-side çeviri yapıldıysa görünür) --}}
+    <div id="i18n-banner">
+        <span id="i18n-banner-text"></span>
+        &nbsp;·&nbsp;
+        <a href="#" id="i18n-revert-btn">English'e dön</a>
+    </div>
 
     {{-- NAV --}}
     <header class="relative z-[100]">
@@ -27,20 +116,39 @@
                         @php
                             $menus = \App\Models\Menu::whereNull('parent_id')
                                 ->where('is_active', true)
-                                ->with(['page', 'children.children.children'])
+                                ->with([
+                                    'page', 
+                                    'translations', 
+                                    'children.children.children',
+                                    'children.translations', 
+                                    'children.children.translations', 
+                                    'children.children.children.translations'
+                                ])
                                 ->orderBy('order')
                                 ->get();
 
                             $currentPath = request()->path() === '/' ? '/' : '/' . request()->path();
 
-                            function menuLink($menu) {
+                            function menuLink($menu, $locale = 'en') {
                                 if (!empty($menu->url)) return $menu->url;
-                                if ($menu->page) return '/' . ltrim($menu->page->slug, '/');
+                                if ($menu->page) {
+                                    if ($locale === 'en') {
+                                        return '/' . ltrim($menu->page->slug, '/');
+                                    }
+                                    $t = $menu->page->translations()
+                                        ->where('locale', $locale)
+                                        ->where('status', 'done')
+                                        ->first();
+                                    if ($t) {
+                                        return '/' . $locale . '/' . ltrim($t->slug, '/');
+                                    }
+                                    return '/' . ltrim($menu->page->slug, '/');
+                                }
                                 return '#';
                             }
 
                             function isMenuActive($menu, $currentPath) {
-                                $link = menuLink($menu);
+                                $link = menuLink($menu, request()->route('locale') ?? 'en');
                                 if (rtrim($link, '/') === rtrim($currentPath, '/')) return true;
                                 foreach ($menu->children ?? [] as $child) {
                                     if (isMenuActive($child, $currentPath)) return true;
@@ -54,7 +162,7 @@
                             @if($menu->children->count() > 0)
                                 <div class="relative group py-6">
                                     <button class="nav-link flex items-center gap-1 {{ $active ? 'active' : '' }}">
-                                        <span>{{ $menu->title }}</span>
+                                        <span>{{ $menu->translations->firstWhere('locale', $currentLocale)->title ?? $menu->title }}</span>
                                         <svg class="w-3.5 h-3.5 mt-0.5 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                         </svg>
@@ -63,21 +171,51 @@
                                     <div class="desktop-dropdown absolute right-0 top-full -mt-2 min-w-[200px] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
                                         <div class="bg-white border border-gray-100 rounded-xl shadow-xl py-2">
                                             @foreach($menu->children->where('is_active', true)->sortBy('order') as $child)
-                                                @include('layouts.desktop-menu-item', ['item' => $child, 'currentPath' => $currentPath, 'depth' => 1])
+                                                @include('layouts.desktop-menu-item', ['item' => $child, 'currentPath' => $currentPath, 'depth' => 1, 'currentLocale' => $currentLocale])
                                             @endforeach
                                         </div>
                                     </div>
                                 </div>
                             @else
-                                <a href="{{ menuLink($menu) }}" class="nav-link {{ $active ? 'active' : '' }}">
-                                    {{ $menu->title }}
+                                <a href="{{ menuLink($menu, $currentLocale) }}" class="nav-link {{ $active ? 'active' : '' }}">
+                                    {{ $menu->translations->firstWhere('locale', $currentLocale)->title ?? $menu->title }}
                                 </a>
                             @endif
                         @endforeach
+
+                        {{-- DİL SEÇİCİ --}}
+                        <div id="lang-switcher">
+                            <button id="lang-switcher-btn" type="button" class="nav-link flex items-center gap-1.5">
+                                <span>{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
+                                <span>{{ $localeDisplay[$currentLocale]['name'] ?? strtoupper($currentLocale) }}</span>
+                                <svg class="w-3.5 h-3.5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                                <svg id="i18n-loading" class="i18n-spin w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+                            </button>
+                            <div id="lang-switcher-menu">
+                                @foreach($hreflangLinks as $locale => $path)
+                                    @if($locale !== 'x-default')
+                                    <a href="{{ url($path) }}" class="{{ $locale === $currentLocale ? 'active-locale' : '' }}">
+                                        <span>{{ $localeDisplay[$locale]['flag'] ?? '🌐' }}</span>
+                                        <span>{{ $localeDisplay[$locale]['name'] ?? strtoupper($locale) }}</span>
+                                    </a>
+                                    @endif
+                                @endforeach
+                                <button type="button" id="lang-switcher-other">
+                                    <span>🌍</span>
+                                    <span>{{ __('Other languages...') }}</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- HAMBURGER --}}
-                    <div class="md:hidden flex items-center">
+                    <div class="md:hidden flex items-center gap-2">
+                        {{-- Mobil dil seçici (basit, sadece tetikler) --}}
+                        <button id="lang-switcher-btn-mobile" type="button" class="p-2 text-gray-600 focus:outline-none" aria-label="Language">
+                            <span class="text-xl">{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
+                        </button>
                         <button id="mobile-menu-button" class="p-2 text-gray-600 focus:outline-none" aria-label="Menü">
                             <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/>
@@ -92,8 +230,26 @@
                 <div class="px-4 py-4 space-y-1">
                     @foreach($menus as $menu)
                         @php $active = isMenuActive($menu, $currentPath); @endphp
-                        @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0])
+                        @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0, 'currentLocale' => $currentLocale])
                     @endforeach
+
+                    {{-- Mobil dil listesi --}}
+                    <div class="pt-3 mt-2 border-t border-gray-100">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1">{{ __('Language') }}</p>
+                        <div class="grid grid-cols-2 gap-1">
+                            @foreach($hreflangLinks as $locale => $path)
+                                @if($locale !== 'x-default')
+                                <a href="{{ url($path) }}" class="flex items-center gap-2 px-2 py-2 rounded-lg text-sm {{ $locale === $currentLocale ? 'text-blue-600 font-semibold bg-blue-50' : 'text-gray-600' }}">
+                                    <span>{{ $localeDisplay[$locale]['flag'] ?? '🌐' }}</span>
+                                    <span>{{ $localeDisplay[$locale]['name'] ?? strtoupper($locale) }}</span>
+                                </a>
+                                @endif
+                            @endforeach
+                        </div>
+                        <button type="button" id="lang-switcher-other-mobile" class="flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-gray-600 w-full text-left">
+                            <span>🌍</span><span>{{ __('Other languages...') }}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -111,10 +267,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-10 grid grid-cols-1 md:grid-cols-3 gap-10">
             <div>
                 <span class="text-2xl font-bold text-white tracking-tight mb-4 block">FlexAir</span>
-                <p class="mb-4">Clean, washed, and filtered air for everyone. We are shaping the breath of the future, today.</p>
+                <p class="mb-4">{{ __('Clean, washed, and filtered air for everyone. We are shaping the breath of the future, today.') }}</p>
             </div>
             <div>
-                <h4 class="text-white font-bold text-lg mb-4">Contact</h4>
+                <h4 class="text-white font-bold text-lg mb-4">{{ __('Contact') }}</h4>
                 <ul class="space-y-3">
                     @if(!empty($contactData['address']))
                     <li class="flex items-start">
@@ -137,10 +293,10 @@
                 </ul>
             </div>
             <div>
-                <h4 class="text-white font-bold text-lg mb-4">Quick Links</h4>
+                <h4 class="text-white font-bold text-lg mb-4">{{ __('Quick Links') }}</h4>
                 <ul class="space-y-2">
                     @foreach($menus as $menu)
-                        <li><a href="{{ menuLink($menu) }}" class="hover:text-blue-400 transition">{{ $menu->title }}</a></li>
+                        <li><a href="{{ menuLink($menu, $currentLocale) }}" class="hover:text-blue-400 transition">{{ $menu->translations->firstWhere('locale', $currentLocale)->title ?? $menu->title }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -151,5 +307,197 @@
     </footer>
 
     @stack('scripts')
+
+    {{-- ══════════════════════════════════════════════
+         i18n CLIENT-SIDE: dropdown toggle + ad-hoc çeviri
+         ══════════════════════════════════════════════ --}}
+    <script>
+    (function () {
+        const SERVER_LOCALES = @json(array_keys($localeDisplay));
+        const LOCALE_NAMES   = @json(array_map(fn($l) => $l['name'], $localeDisplay));
+        const CURRENT_LOCALE = @json($currentLocale);
+        const ORIGINAL_SLUG  = @json($originalPage->slug ?? '');
+        const TRANSLATE_URL  = @json(url('/api/translate-adhoc'));
+        // locale => path haritası (örn. {"tr": "/tr/ana-sayfa", "en": "/home"})
+        // Her dilin KENDİ doğru slug'ını içerir, ORIGINAL_SLUG'ı asla varsayma.
+        const LOCALE_PATHS   = @json($hreflangLinks);
+
+        // Hedef dil için doğru path'i bulur. Server-side çevirisi yoksa null döner.
+        function getLocalizedPath(locale) {
+            return LOCALE_PATHS[locale] || null;
+        }
+
+        // Path'i origin ile birleştirir (path zaten '/' ile başlar)
+        function url(path) {
+            return window.location.origin + path;
+        }
+
+        // ── Dropdown toggle ─────────────────────────
+        const btn   = document.getElementById('lang-switcher-btn');
+        const menu  = document.getElementById('lang-switcher-menu');
+        if (btn && menu) {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                menu.classList.toggle('open');
+            });
+            document.addEventListener('click', (e) => {
+                if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+            });
+        }
+
+        // ── Ad-hoc çeviri: localStorage cache key ───
+        function cacheKey(locale, slug) {
+            return `flexair_i18n_${locale}_${slug}`;
+        }
+
+        function getBrowserLocale() {
+            const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+            return lang.split('-')[0]; // 'pt-BR' -> 'pt'
+        }
+
+        function applyTranslation(data, title) {
+            // data ve title sayfa içeriğini günceller.
+            // Basit yaklaşım: [data-i18n-key] attribute'lu elementleri eşler.
+            // Bu projede her template farklı yapıda olduğundan,
+            // burada sayfa <title> ve genel metinleri güncelliyoruz.
+            if (title) document.title = title;
+
+            // window.__I18N_DATA__ global olarak erişilebilir kılınır;
+            // template'ler isterse buradan okuyup kendini güncelleyebilir.
+            window.__I18N_DATA__ = data;
+            window.dispatchEvent(new CustomEvent('flexair:i18n-applied', { detail: { data, title } }));
+        }
+
+        function showBanner(localeName) {
+            const banner = document.getElementById('i18n-banner');
+            const text   = document.getElementById('i18n-banner-text');
+            if (!banner || !text) return;
+            text.textContent = `This page was automatically translated to ${localeName}.`;
+            banner.style.display = 'block';
+        }
+
+        function setLoading(isLoading) {
+            const loader = document.getElementById('i18n-loading');
+            if (loader) loader.classList.toggle('active', isLoading);
+        }
+
+        async function adhocTranslate(locale) {
+            if (!ORIGINAL_SLUG) return;
+
+            const key = cacheKey(locale, ORIGINAL_SLUG);
+            const cached = localStorage.getItem(key);
+
+            if (cached) {
+                try {
+                    const parsed = JSON.parse(cached);
+                    applyTranslation(parsed.data, parsed.title);
+                    showBanner(LOCALE_NAMES[locale] || locale);
+                    return;
+                } catch (e) { /* cache bozuksa devam et, yeniden çevir */ }
+            }
+
+            setLoading(true);
+            try {
+                const res = await fetch(TRANSLATE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        slug: ORIGINAL_SLUG,
+                        locale: locale,
+                        language_name: LOCALE_NAMES[locale] || locale,
+                    }),
+                });
+
+                if (!res.ok) throw new Error('Translation request failed');
+
+                const result = await res.json();
+                localStorage.setItem(key, JSON.stringify(result));
+                applyTranslation(result.data, result.title);
+                showBanner(LOCALE_NAMES[locale] || locale);
+            } catch (e) {
+                console.error('i18n adhoc translate failed:', e);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ── "Diğer diller" tıklanınca: tarayıcı dilini algıla ──
+        function handleOtherLanguages() {
+            const browserLocale = getBrowserLocale();
+
+            if (browserLocale === 'en' || browserLocale === CURRENT_LOCALE) {
+                return; // zaten doğru dildeyiz
+            }
+
+            if (SERVER_LOCALES.includes(browserLocale)) {
+                const path = getLocalizedPath(browserLocale);
+                if (path) {
+                    window.location.href = url(path);
+                } else {
+                    // Bu dil için henüz çeviri yapılmamış, ad-hoc'a düş
+                    adhocTranslate(browserLocale);
+                }
+                return;
+            }
+
+            // Egzotik dil → client-side ad-hoc çeviri
+            adhocTranslate(browserLocale);
+            if (menu) menu.classList.remove('open');
+        }
+
+        document.getElementById('lang-switcher-other')?.addEventListener('click', handleOtherLanguages);
+        document.getElementById('lang-switcher-other-mobile')?.addEventListener('click', handleOtherLanguages);
+        document.getElementById('lang-switcher-btn-mobile')?.addEventListener('click', handleOtherLanguages);
+
+        // ── İngilizce'ye geri dön ───────────────────
+        document.getElementById('i18n-revert-btn')?.addEventListener('click', function (e) {
+            e.preventDefault();
+            const key = cacheKey(getBrowserLocale(), ORIGINAL_SLUG);
+            localStorage.removeItem(key);
+
+            if (CURRENT_LOCALE === 'en') {
+                // Aynı sayfadaydık, ad-hoc çeviri geri alınıyor: sayfayı yenile
+                window.location.reload();
+            } else {
+                window.location.href = `/${ORIGINAL_SLUG}`;
+            }
+        });
+
+        // ── Sayfa yüklenince otomatik kontrol ───────
+        // Eğer kullanıcı EN sayfadaysa VE server-side çevirisi yoksa VE
+        // tarayıcı dili farklıysa → otomatik öneri/çeviri yap.
+        document.addEventListener('DOMContentLoaded', function () {
+            const browserLocale = getBrowserLocale();
+
+            if (CURRENT_LOCALE !== 'en') return; // zaten çevrili bir sayfadayız
+            if (browserLocale === 'en') return;
+
+            if (SERVER_LOCALES.includes(browserLocale)) {
+                // Server-side versiyon mevcut, sessizce yönlendir
+                // (yalnızca kullanıcı ilk kez geliyorsa — localStorage flag ile tekrar yönlendirmeyi önle)
+                const redirFlag = `flexair_i18n_redirected_${browserLocale}`;
+                if (!sessionStorage.getItem(redirFlag)) {
+                    sessionStorage.setItem(redirFlag, '1');
+                    const path = getLocalizedPath(browserLocale);
+                    if (path) window.location.href = url(path);
+                }
+                return;
+            }
+
+            // Egzotik dil → cache var mı kontrol et, varsa uygula
+            const key = cacheKey(browserLocale, ORIGINAL_SLUG);
+            const cached = localStorage.getItem(key);
+            if (cached) {
+                try {
+                    const parsed = JSON.parse(cached);
+                    applyTranslation(parsed.data, parsed.title);
+                    showBanner(LOCALE_NAMES[browserLocale] || browserLocale);
+                } catch (e) {}
+            }
+            // Cache yoksa otomatik çevirmiyoruz — kullanıcı "Other languages"
+            // menüsünden tetikleyebilir. (İlk yükte sessiz API çağrısı yapmamak için)
+        });
+    })();
+    </script>
 </body>
 </html>

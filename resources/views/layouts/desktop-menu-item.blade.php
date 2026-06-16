@@ -1,32 +1,44 @@
-{{-- resources/views/layouts/desktop-menu-item.blade.php --}}
+{{-- resources/views/layouts/mobile-menu-item.blade.php --}}
 @php
-    $link   = menuLink($item);
-    $active = isMenuActive($item, $currentPath);
+    $currentLocale = $currentLocale ?? 'en';
+    $link        = menuLink($item, $currentLocale);
     $hasChildren = $item->children->where('is_active', true)->count() > 0;
+    $uid         = 'mob_' . $item->id;
+    $indent      = $depth * 16;
 @endphp
 
 @if($hasChildren)
-<div class="relative group/sub">
-    <button class="flex items-center justify-between w-full px-5 py-2.5 text-sm transition-colors
-        {{ $active ? 'text-blue-600 font-semibold bg-blue-50' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-600' }}">
+<div class="mobile-submenu-wrap">
+    <button type="button"
+        onclick="toggleMobileSubmenu('{{ $uid }}')"
+        id="btn_{{ $uid }}"
+        style="padding-left: {{ 8 + $indent }}px"
+        class="mobile-submenu-btn flex items-center justify-between w-full py-2.5 border-b border-gray-50 font-medium focus:outline-none
+            {{ $active ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600' }}">
         <span>{{ $item->title }}</span>
-        <svg class="w-3.5 h-3.5 ml-2 -mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        <svg id="chev_{{ $uid }}" class="w-4 h-4 transition-transform duration-200 flex-shrink-0"
+             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
         </svg>
     </button>
-    
-    {{-- Nested dropdown SOLA açılır --}}
-    <div class="absolute right-full top-0 -mt-2 min-w-[200px] opacity-0 invisible group-hover/sub:opacity-100 group-hover/sub:visible transition-all duration-200 -translate-x-1 group-hover/sub:translate-x-0 z-50">
-        <div class="bg-white border border-gray-100 rounded-xl shadow-xl py-2 mr-1">
-            @foreach($item->children->where('is_active', true)->sortBy('order') as $child)
-                @include('layouts.desktop-menu-item', ['item' => $child, 'currentPath' => $currentPath, 'depth' => $depth + 1])
-            @endforeach
-        </div>
+    <div id="{{ $uid }}" class="mobile-sub overflow-hidden" style="max-height:0; opacity:0; transition: max-height 0.35s ease, opacity 0.3s ease;">
+        @foreach($item->children->where('is_active', true)->sortBy('order') as $child)
+            @php $childActive = isMenuActive($child, $currentPath); @endphp
+            @include('layouts.mobile-menu-item', [
+                'item'        => $child,
+                'currentPath' => $currentPath,
+                'active'      => $childActive,
+                'depth'       => $depth + 1,
+                'currentLocale' => $currentLocale,
+            ])
+        @endforeach
     </div>
 </div>
 @else
-<a href="{{ $link }}" class="block px-5 py-2.5 text-sm transition-colors
-    {{ $active ? 'text-blue-600 font-semibold bg-blue-50' : 'text-gray-600 hover:bg-blue-50 hover:text-blue-600' }}">
+<a href="{{ $link }}"
+   style="padding-left: {{ 8 + $indent }}px"
+   class="mobile-nav-link block py-2.5 border-b border-gray-50 font-medium
+       {{ $active ? 'mobile-active' : 'text-gray-600 hover:text-blue-600' }}">
     {{ $item->title }}
 </a>
 @endif

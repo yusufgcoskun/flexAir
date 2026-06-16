@@ -27,6 +27,16 @@ class Page extends Model
         return $this->hasMany(Menu::class);
     }
 
+    public function translations()
+    {
+        return $this->hasMany(PageTranslation::class);
+    }
+
+    public function translation(string $locale)
+    {
+        return $this->translations()->where('locale', $locale)->where('status', 'done')->first();
+    }
+
     /**
      * data JSON içinden doğrudan erişim
      * Örnek: $page->hero, $page->features, $page->contact_info
