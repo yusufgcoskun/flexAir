@@ -1,6 +1,7 @@
 {{-- resources/views/layouts/mobile-menu-item.blade.php --}}
 @php
-    $link        = menuLink($item);
+    $currentLocale = $currentLocale ?? 'en';
+    $link        = menuLink($item, $currentLocale);
     $hasChildren = $item->children->where('is_active', true)->count() > 0;
     $uid         = 'mob_' . $item->id;
     $indent      = $depth * 16;
@@ -28,6 +29,7 @@
                 'currentPath' => $currentPath,
                 'active'      => $childActive,
                 'depth'       => $depth + 1,
+                'currentLocale' => $currentLocale,
             ])
         @endforeach
     </div>
