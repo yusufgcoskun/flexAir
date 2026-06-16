@@ -40,14 +40,17 @@
         <input type="hidden" id="userId">
 
         <div class="mb-3">
+            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
             <input id="name" placeholder="Name" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="mb-3">
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
             <input id="email" placeholder="Email" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="mb-3">
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
             <input id="password" type="password" placeholder="Password" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
