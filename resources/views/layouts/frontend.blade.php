@@ -65,21 +65,23 @@
     @stack('styles')
 
     <style>
+
         /* Dil seçici dropdown */
         #lang-switcher { position: relative; }
-        #lang-switcher-menu {
-            position: absolute; top: 100%; right: 0; margin-top: 8px;
-            background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,.1); min-width: 200px; max-height: 320px;
-            overflow-y: auto; z-index: 200; padding: 6px; display: none;
-        }
-        #lang-switcher-menu.open { display: block; }
         #lang-switcher-menu a, #lang-switcher-menu button {
             display: flex; align-items: center; gap: 8px; width: 100%;
             padding: 8px 10px; border-radius: 8px; font-size: 14px;
             color: #374151; text-decoration: none; text-align: left;
             background: none; border: none; cursor: pointer;
         }
+        #lang-switcher-menu { display: none; }
+        #lang-switcher-menu.open { display: block; }
+
+        /* Menü içi özel ince kaydırma çubuğu (Premium görünüm için) */
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         #lang-switcher-menu a:hover, #lang-switcher-menu button:hover { background: #eff6ff; color: #2563eb; }
         #lang-switcher-menu .active-locale { background: #eff6ff; color: #2563eb; font-weight: 600; }
         #i18n-banner {
@@ -184,28 +186,41 @@
                         @endforeach
 
                         {{-- DİL SEÇİCİ --}}
-                        <div id="lang-switcher">
-                            <button id="lang-switcher-btn" type="button" class="nav-link flex items-center gap-1.5">
-                                <span>{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
+                        <div id="lang-switcher" class="relative">
+                            {{-- Tetikleyici Buton --}}
+                            <button id="lang-switcher-btn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:text-blue-600 hover:bg-slate-50 border border-transparent hover:border-gray-100 transition-all duration-200">
+                                <span class="text-base leading-none">{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
                                 <span>{{ $localeDisplay[$currentLocale]['name'] ?? strtoupper($currentLocale) }}</span>
-                                <svg class="w-3.5 h-3.5 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                                 </svg>
-                                <svg id="i18n-loading" class="i18n-spin w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+                                <svg id="i18n-loading" class="i18n-spin w-3.5 h-3.5 animate-spin hidden text-blue-600" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                                </svg>
                             </button>
-                            <div id="lang-switcher-menu">
-                                @foreach($hreflangLinks as $locale => $path)
-                                    @if($locale !== 'x-default')
-                                    <a href="{{ url($path) }}" class="{{ $locale === $currentLocale ? 'active-locale' : '' }}">
-                                        <span>{{ $localeDisplay[$locale]['flag'] ?? '🌐' }}</span>
-                                        <span>{{ $localeDisplay[$locale]['name'] ?? strtoupper($locale) }}</span>
-                                    </a>
-                                    @endif
-                                @endforeach
-                                <button type="button" id="lang-switcher-other">
-                                    <span>🌍</span>
-                                    <span>{{ __('Other languages...') }}</span>
-                                </button>
+
+                            {{-- Dropdown Menü (Genişletilmiş ve 2 Sütunlu Grid) --}}
+                            <div id="lang-switcher-menu" class="absolute right-0 mt-2 w-80 bg-white border border-gray-100 rounded-xl shadow-xl p-2 z-50 origin-top-right transition-all duration-200">
+                                {{-- Dil Linkleri Bölümü --}}
+                                <div class="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto custom-scrollbar p-1">
+                                    @foreach($hreflangLinks as $locale => $path)
+                                        @if($locale !== 'x-default')
+                                        <a href="{{ url($path) }}" class="flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors duration-150 {{ $locale === $currentLocale ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-600 hover:bg-slate-50 hover:text-gray-900' }}">
+                                            <span class="text-base leading-none">{{ $localeDisplay[$locale]['flag'] ?? '🌐' }}</span>
+                                            <span class="truncate">{{ $localeDisplay[$locale]['name'] ?? strtoupper($locale) }}</span>
+                                        </a>
+                                        @endif
+                                    @endforeach
+                                </div>
+                                
+                                {{-- Alt Bölüm: Diğer Diller Butonu --}}
+                                <div class="border-t border-gray-50 mt-1.5 pt-1.5">
+                                    <button type="button" id="lang-switcher-other" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 transition-colors duration-150">
+                                        <span>🌍</span>
+                                        <span>{{ __('Other languages...') }}</span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -226,7 +241,7 @@
             </div>
 
             {{-- MOBILE MENU --}}
-            <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100">
+            <div id="mobile-menu" class="md:hidden fixed top-[80px] left-0 w-full h-[calc(100dvh-80px)] bg-white border-t border-gray-100 overflow-y-auto overscroll-y-contain z-50">
                 <div class="px-4 py-4 space-y-1">
                     @foreach($menus as $menu)
                         @php $active = isMenuActive($menu, $currentPath); @endphp

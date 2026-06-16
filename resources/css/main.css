@@ -15,7 +15,8 @@ html, body {
     transition: max-height 0.4s ease-in-out, opacity 0.35s ease-in-out;
 }
 #mobile-menu.open {
-    max-height: 1000px;
+    max-height: calc(100dvh - 80px); /* 1000px yerine menüyü ekran boyutuyla sınırladık */
+    overflow-y: auto;                /* Menü açıldığında scrollbar'ı zorunlu yaptık */
     opacity: 1;
 }
 
@@ -59,6 +60,7 @@ html, body {
 }
 
 /* ── Mobile Nav Link ─────────────────────────────── */
+
 .mobile-nav-link {
     display: block;
     color: #4b5563;
