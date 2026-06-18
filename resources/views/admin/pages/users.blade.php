@@ -40,17 +40,17 @@
         <input type="hidden" id="userId">
 
         <div class="mb-3">
-            <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Name <span class="text-red-500">*</span></label>
             <input id="name" placeholder="Name" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="mb-3">
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
             <input id="email" placeholder="Email" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
         <div class="mb-3">
-            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Password <span class="text-red-500">*</span></label>
             <input id="password" type="password" placeholder="Password" class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
         </div>
 
@@ -197,13 +197,37 @@ async function saveUser() {
 
     let res;
     if (editMode) {
+        // 1. E-posta alanına bir şey yazılmışsa, geçerli bir e-posta mı?
+        const isEmailInvalid = email && !email.includes('@');
+        
+        // 2. Şifre alanına bir şey yazılmışsa, 6 karakterden kısa mı?
+        const isPasswordInvalid = password && password.length < 6;
+        
+        // 3. En azından bir alanın doldurulduğundan emin olmak isteyebilirsin (Boş istek atmamak için)
+        const isAnyFieldFilled = name || email || password;
+
+        if (isEmailInvalid || isPasswordInvalid || !isAnyFieldFilled) {
+            showAlert('error', 'Please ensure all fields are filled out correctly.');
+            return;
+        }
+
+        // 4. Sadece içi dolu olan (değişen) alanları body'ye ekle
+        const patchBody = {};
+        if (name) patchBody.name = name;
+        if (email) patchBody.email = email;
+        if (password) patchBody.password = password;
+
         res = await fetch(`${API}/${id}`, {
             method: 'PATCH',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify(patchBody) // Sadece değişen veriler gider
         });
     } else {
+        if (!name || !email || !password || password.length < 6 || !email.includes('@')) {
+            showAlert('error', 'Please fill in all required fields correctly. Password must be at least 6 characters.');
+            return;
+        }
         res = await fetch(API, {
             method: 'POST',
             credentials: 'include',

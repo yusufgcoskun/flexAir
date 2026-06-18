@@ -20,23 +20,23 @@
         <input type="hidden" id="menuId">
 
         <div class="mb-3">
-            <label for="menuTitle" class="block text-sm font-medium text-gray-700 mb-1">Menu Title</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Menu Title <span class="text-red-500">*</span></label>
             <input id="menuTitle" placeholder="Menu Title" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
         </div>
 
         <div class="mb-3">
-            <label for="menuSlug" class="block text-sm font-medium text-gray-700 mb-1">Slug</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Slug</label>
             <input id="menuSlug" placeholder="Slug (optional)" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
         </div>
 
         <div class="mb-3">
-            <label for="modalPageSelect" class="block text-sm font-medium text-gray-700 mb-1">Link to Page</label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Link to Page <span class="text-red-500">*</span></label>
             <span id="modalNoPagesMessage" class="text-red-500 hidden">No pages to display.</span>
             <select id="modalPageSelect" class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm hidden"></select>
         </div>
 
         <div class="mb-3">
-            <label for="modalCustomUrl" class="block text-sm font-medium text-gray-700 mb-1">Custom URL</label>
+            <label for="modalCustomUrl" class="block text-sm font-semibold text-gray-700 mb-1">Custom URL</label>
             <input id="modalCustomUrl" placeholder="https://..." class="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm" />
         </div>
 
