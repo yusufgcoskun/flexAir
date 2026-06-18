@@ -26,8 +26,13 @@ class TranslationService
         'pl' => 'Polish',
     ];
 
-    private string $apiKey = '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';
+    private string $apiKey;
     private string $url = 'https://api.groq.com/openai/v1/chat/completions';
+
+    public function __construct()
+    {
+        $this->apiKey = config('services.groq.api_key');
+    }
 
     public function translatePageToLocale($page, string $locale, string $langName): array
     {
