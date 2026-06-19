@@ -823,6 +823,28 @@
 </div>
 @endsection
 
+{{-- Translate modal --}}
+<div id="translationInfoModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-50 backdrop-blur-sm">
+    <div class="w-full max-w-md p-6 bg-white rounded-xl shadow-2xl mx-4 transform transition-all border border-gray-100">
+        <div class="flex items-center space-x-3 text-blue-600 mb-4">
+            <svg class="w-7 h-7 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h1.5A2.5 2.5 0 0019 9.5V8a2.5 2.5 0 00-2.5-2.5H14"></path>
+            </svg>
+            <h3 class="text-lg font-bold text-gray-900">Translation Submitted</h3>
+        </div>
+        
+        <p class="text-sm text-gray-600 leading-relaxed">
+            Changes saved successfully! An automatic translation process has been initiated for <strong>14 different languages</strong>. Depending on the content size, it may take approximately <strong>1-2 minutes</strong> for all translations to be applied.
+        </p>
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" id="closeTranslationModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                Okey
+            </button>
+        </div>
+    </div>
+</div>
+
 {{-- EMOJI PICKER MODAL --}}
 <div id="emojiPickerModal" class="hidden fixed inset-0 z-50 bg-black/10 flex items-center justify-center p-4">
     <div id="emojiPickerBox" class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-80 max-h-96 overflow-y-auto p-4">
@@ -2248,24 +2270,20 @@ async function savePage() {
             return;
         }
         showAlert('success', 'Page saved successfully.');
+        document.getElementById('translationInfoModal').classList.remove('hidden');
     } catch (e) {
         showAlert('error', 'Error occurred.');
     }
+    
+    // 📌 Modalı Kapatma Mantığı (Script etiketlerinin içine, fonksiyonun dışına koyabilirsin)
+    document.getElementById('closeTranslationModalBtn').addEventListener('click', () => {
+        document.getElementById('translationInfoModal').classList.add('hidden');
+    });
 }
 
 /* ══════════════════════════════════════════════
     alert system
    ══════════════════════════════════════════════ */
-function hideConfirm(result) {
-    const overlay = document.getElementById('confirmContainer');
-    overlay.classList.add('hidden');
-
-    if (window.confirmResolve) {
-        window.confirmResolve(result);
-        window.confirmResolve = null;
-    }
-}
-
 function showAlert(type, message) {
     if (Array.isArray(message)) return message.forEach(msg => showAlert(type, msg));
     const container = document.getElementById('alertContainer');
@@ -2287,20 +2305,6 @@ function showAlert(type, message) {
 
     const timer = setTimeout(() => { alertBox.remove(); if (!container.children.length) container.classList.add('hidden'); }, 4000);
     alertBox.addEventListener('mouseenter', () => clearTimeout(timer));
-}
-
-async function showConfirm({ title = 'Confirm', message = 'Are you sure you want to perform this action?', confirmText = 'Yes', cancelText = 'Cancel' } = {}) {
-    const overlay = document.getElementById('confirmContainer');
-    document.getElementById('confirmTitle').textContent = title;
-    document.getElementById('confirmMessage').textContent = message;
-    document.getElementById('confirmOk').textContent = confirmText;
-    document.getElementById('confirmCancel').textContent = cancelText;
-
-    overlay.classList.remove('hidden');
-
-    return new Promise(resolve => {
-        window.confirmResolve = resolve;
-    });
 }
 
 </script>
