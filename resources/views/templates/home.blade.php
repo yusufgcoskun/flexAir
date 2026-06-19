@@ -121,7 +121,7 @@
     </div>
     @empty
     {{-- Slayt yoksa gösterilecek olan statik tasarım alanınız --}}
-    <div class="sm:mt-[80px] sm:mb-1 max-w-7xl w-full z-10">
+    <div class="sm:mt-[80px] sm:mb-1 max-w-7xl w-full z-10" style="margin:50px; padding:0 15px 0 15px;">
         <div class="absolute inset-0 overflow-hidden">
             <div class="seamless-gif"></div>
         </div>
