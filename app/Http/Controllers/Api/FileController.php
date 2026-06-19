@@ -42,13 +42,13 @@ class FileController extends Controller
         $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/gif'];
 
         if (!in_array($allowFile->getMimeType(), $allowedMimeTypes)) {
-            return response()->json(['error' => 'Geçersiz dosya türü.'], 400);
+            return response()->json(['error' => 'Invalid file type.'], 400);
         }
 
         $data = $this->uploadService->upload($request->file('file'));
         $file = File::create($data);
 
-        return response()->json(['message' => 'Resim başarıyla yüklendi.', 'file' => $file], 201);
+        return response()->json(['message' => 'Image successfully uploaded.', 'file' => $file], 201);
     }
 
     // SLIDE UPLOAD
@@ -64,7 +64,7 @@ class FileController extends Controller
         $allowedMimeTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp', 'image/jfif', 'image/gif'];
 
         if (!in_array($allowFile->getMimeType(), $allowedMimeTypes)) {
-            return response()->json(['error' => 'Geçersiz dosya türü. GIF desteklenmez.'], 400);
+            return response()->json(['error' => 'Invalid file type.'], 400);
         }
 
         try {
@@ -93,7 +93,7 @@ class FileController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Slide görselleri başarıyla yüklendi.',
+            'message' => 'Slide images uploaded successfully.',
             'file'    => $desktop,        // admin picker için ana URL
             'mobile'  => $mobile,
             'urls'    => [
@@ -132,7 +132,7 @@ class FileController extends Controller
 
         $file->save();
 
-        return response()->json(['message' => 'Dosya güncellendi.', 'file' => $file], 200);
+        return response()->json(['message' => 'File updated successfully.', 'file' => $file], 200);
     }
 
     // DELETE
@@ -140,7 +140,7 @@ class FileController extends Controller
     {
         $file = File::find($id);
         if (!$file) {
-            return response()->json(['error' => 'Dosya bulunamadı.'], 404);
+            return response()->json(['error' => 'File not found.'], 404);
         }
 
         $fullPath = storage_path('app/public/' . $file->path);
@@ -148,6 +148,6 @@ class FileController extends Controller
 
         $file->delete();
 
-        return response()->json(['message' => 'Dosya silindi.'], 200);
+        return response()->json(['message' => 'File deleted successfully.'], 200);
     }
 }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Page;
 use App\Models\PageTranslation;
-use App\Jobs\TranslatePageJob;
 use App\Services\TranslationService;
 use Illuminate\Support\Facades\App;
 
@@ -16,6 +15,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | INDEX — Admin panel liste
     |--------------------------------------------------------------------------
+    |
     */
     public function index()
     {
@@ -28,6 +28,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | SHOW — Frontend: slug ile sayfa getir (EN / varsayılan)
     |--------------------------------------------------------------------------
+    |
     */
     public function show($slug)
     {
@@ -46,13 +47,12 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | SHOW LOCALIZED — Frontend: /{locale}/{slug}
     |--------------------------------------------------------------------------
+    |
     */
     public function showLocalized(string $locale, string $slug)
     {
-        // Laravel'in __() ve trans() fonksiyonlarının doğru dili kullanması için KRİTİK
         App::setLocale($locale);
 
-        // Bu locale + slug ile bir çeviri var mı?
         $translation = PageTranslation::where('locale', $locale)
             ->where('slug', $slug)
             ->where('status', 'done')
@@ -65,9 +65,6 @@ class PageController extends Controller
 
         $page = $translation->page;
 
-        // View'a göndereceğimiz "page" nesnesi, çevrilmiş data'yı kullanmalı
-        // ama relation/menu gibi şeyler için orijinal $page model davranışı korunmalı.
-        // Bu yüzden klonlayıp data/title/slug üzerine yazıyoruz.
         $localizedPage = clone $page;
         $localizedPage->title = $translation->title;
         $localizedPage->slug  = $translation->slug;
@@ -76,7 +73,6 @@ class PageController extends Controller
                 'data' => json_encode($translation->data),
             ])
         );
-        // cast'in çalışması için data'yı tekrar array'e çevir
         $localizedPage->data = $translation->data;
 
         view()->share('currentLocale', $locale);
@@ -92,8 +88,8 @@ class PageController extends Controller
     /*
     |--------------------------------------------------------------------------
     | TRANSLATE ADHOC — Client-side anlık çeviri (egzotik diller)
-    | POST /api/translate-adhoc { slug, locale, language_name }
     |--------------------------------------------------------------------------
+    |
     */
     public function translateAdhoc(Request $request, TranslationService $translator)
     {
@@ -123,6 +119,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | EDIT — Admin panel düzenleme view'ı
     |--------------------------------------------------------------------------
+    |
     */
     public function edit($id)
     {
@@ -134,6 +131,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | STORE — Yeni sayfa oluştur
     |--------------------------------------------------------------------------
+    |
     */
     public function store(Request $request)
     {
@@ -152,13 +150,12 @@ class PageController extends Controller
             'template.required' => 'Şablon seçimi zorunludur.',
         ]);
 
+        // Sayfa oluşturulduğu an Page modelindeki booted() metodu değişikliği sezip
+        // arka planda 15 dilin mikro-job'larını otomatik olarak fırlatacaktır.
         $page = Page::create($validated);
 
-        // Yeni sayfa için arka planda çeviri başlat
-        TranslatePageJob::dispatch($page->id);
-
         return response()->json([
-            'message' => 'Sayfa başarıyla oluşturuldu.',
+            'message' => 'Sayfa başarıyla oluşturuldu ve çeviri sırasına alındı.',
             'page'    => $page,
         ], 201);
     }
@@ -167,6 +164,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | UPDATE — Sayfa güncelle
     |--------------------------------------------------------------------------
+    |
     */
     public function update(Request $request, $id)
     {
@@ -185,16 +183,15 @@ class PageController extends Controller
             'slug.unique'    => 'Bu slug zaten kullanılıyor.',
         ]);
 
-        $page->update($validated);
-
-        // Mevcut çevirileri "stale" işaretle
+        // Eski çevirileri güncel değil (stale) olarak işaretliyoruz
         PageTranslation::where('page_id', $page->id)->update(['status' => 'stale']);
 
-        // Job'ı kuyruğa ekle (QUEUE_CONNECTION=sync ise anında çalışır)
-        TranslatePageJob::dispatch($page->id);
+        // Güncelleme yapıldığı an Page modelindeki booted() metodu title, data veya content'in
+        // değişip değişmediğini kontrol edecek, değiştiyse yeni kuyrukları dolduracaktır.
+        $page->update($validated);
 
         return response()->json([
-            'message' => 'Sayfa başarıyla güncellendi.',
+            'message' => 'Sayfa başarıyla güncellendi ve çeviriler arka planda yenileniyor.',
             'page'    => $page->fresh(),
         ]);
     }
@@ -203,12 +200,12 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | DESTROY — Sayfa sil
     |--------------------------------------------------------------------------
+    |
     */
     public function destroy($id)
     {
         $page = Page::findOrFail($id);
 
-        // Menüde bağlı sayfa varsa uyar
         if ($page->menus()->exists()) {
             return response()->json([
                 'message' => 'Bu sayfa menülerde kullanılıyor. Önce menü bağlantısını kaldırın.',
@@ -224,10 +221,14 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | TOGGLE ACTIVE — Aktif/Pasif geçiş
     |--------------------------------------------------------------------------
+    |
     */
     public function toggleActive($id)
     {
         $page = Page::findOrFail($id);
+        
+        // Sadece durum değiştiği ve title/data/content ellenmediği için 
+        // modelimiz bunu sezip boş yere Groq API'sine kuyruk fırlatmayacaktır.
         $page->update(['is_active' => !$page->is_active]);
 
         return response()->json([
@@ -240,6 +241,7 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | TRANSLATIONS STATUS — Admin panelde çeviri durumunu görmek için
     |--------------------------------------------------------------------------
+    |
     */
     public function translationsStatus($id)
     {
@@ -249,8 +251,8 @@ class PageController extends Controller
             ->get(['locale', 'slug', 'status', 'translated_at']);
 
         return response()->json([
-            'page_id'      => $page->id,
-            'translations' => $translations,
+            'page_id'           => $page->id,
+            'translations'      => $translations,
             'available_locales' => array_keys(TranslationService::SERVER_LOCALES),
         ]);
     }
@@ -259,46 +261,48 @@ class PageController extends Controller
     |--------------------------------------------------------------------------
     | RETRANSLATE — Manuel olarak yeniden çeviri tetikle
     |--------------------------------------------------------------------------
+    |
     */
-    public function retranslate($id)
+    public function retranslate($id, TranslationService $translator)
     {
         $page = Page::findOrFail($id);
 
-        TranslatePageJob::dispatch($page->id);
         PageTranslation::where('page_id', $page->id)->update(['status' => 'stale']);
 
-        return response()->json(['message' => 'Çeviri işlemi arka planda başlatıldı.']);
+        // Hata veren eski tekil job yapısı yerine yeni mikro-job fırlatıcı servis metodumuzu çağırıyoruz
+        $translator->dispatchTranslationsForPage($page->id);
+
+        return response()->json(['message' => 'Çeviri işlemi arka planda yeniden başlatıldı.']);
     }
 
     /*
     |--------------------------------------------------------------------------
-    | TRANSLATE ALL — Tüm sayfaları tek seferde çevir
-    | POST /api/pages/translate-all
-    | QUEUE_CONNECTION=sync olduğu için direkt çalışır, worker gerekmez.
-    | Not: Sayfa sayısına göre 2-5 dakika sürebilir, timeout'a dikkat.
+    | TRANSLATE ALL — Tüm sayfaları tek seferde kuyruğa ekle
     |--------------------------------------------------------------------------
+    |
     */
     public function translateAll(TranslationService $translator)
     {
-        set_time_limit(600);
-
-        $pages   = Page::where('is_active', true)->get();
+        // Artık veritabanı kuyruğu (database queue) kullandığımız için tarayıcı zaman aşımına uğramaz.
+        // Bu yüzden güvenle tüm sayfaları döngüyle kuyruğa gönderebiliriz.
+        $pages = Page::where('is_active', true)->get();
         $results = [];
 
         foreach ($pages as $page) {
             try {
-                $translator->translatePageToAllLocales($page);
-                $results[$page->slug] = '✅ tüm diller tek istekte çevrildi';
+                PageTranslation::where('page_id', $page->id)->update(['status' => 'stale']);
+                
+                // Olmayan metot yerine güvenli mikro-job fırlatıcımızı tetikliyoruz
+                $translator->dispatchTranslationsForPage($page->id);
+                
+                $results[$page->slug] = '✅ 15 dilde çeviri görevi kuyruğa başarıyla eklendi';
             } catch (\Throwable $e) {
-                $results[$page->slug] = '❌ ' . $e->getMessage();
+                $results[$page->slug] = '❌ Hata: ' . $e->getMessage();
             }
-
-            // Sayfalar arası kısa bekleme
-            sleep(3);
         }
 
         return response()->json([
-            'message' => count($pages) . ' sayfa çevrildi.',
+            'message' => count($pages) . ' sayfa toplu çeviri kuyruğuna eklendi.',
             'results' => $results,
         ]);
     }

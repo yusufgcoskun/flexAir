@@ -27,11 +27,27 @@ class TranslationService
     ];
 
     private string $apiKey;
-    private string $url = 'https://api.groq.com/openai/v1/chat/completions';
+    private string $url;
 
     public function __construct()
     {
         $this->apiKey = config('services.groq.api_key');
+        $this->url = config('services.groq.api_url');
+    }
+
+    public function dispatchTranslationsForPage($pageId): void
+    {
+        $defaultLocale = config('app.locale', 'en');
+
+        foreach (self::SERVER_LOCALES as $locale => $langName) {
+            // Kaynak dili çevirmeye gerek yok
+            if ($locale === $defaultLocale) {
+                continue;
+            }
+
+            // Her dil için kuyruğa bağımsız birer iş bırakıyoruz
+            \App\Jobs\TranslatePageJob::dispatch($pageId, $locale, $langName);
+        }
     }
 
     public function translatePageToLocale($page, string $locale, string $langName): array
@@ -144,7 +160,14 @@ class TranslationService
             
             return $this->callGroq($dataPrompt);
         } catch (\Exception $e) {
-            // Eğer hata büyük veriden kaynaklıysa ve chunk içinde birden fazla eleman varsa ortadan ikiye böl
+            
+            // 🛑 KRİTİK MÜDAHALE: Eğer hata hız limitinden (429) kaynaklanıyorsa hatayı YUTMA!
+            // Direkt yukarı fırlat ki Job başarısız olsun ve Laravel bunu ileri bir tarihe ertelesin.
+            if (str_contains($e->getMessage(), 'Groq API sürekli meşgul') || str_contains($e->getMessage(), 'limit aşımı')) {
+                throw $e;
+            }
+
+            // Eğer hata sadece JSON formatı veya veri büyüklüğü kaynaklıysa (Orijinal mantığın) parçala
             if (count($chunk) > 1 && $depth < 4) {
                 $halfSize = (int)ceil(count($chunk) / 2);
                 $parts = array_chunk($chunk, $halfSize, true);
@@ -156,7 +179,6 @@ class TranslationService
                 return $mergedResult;
             }
             
-            // Eğer tek bir metin kalmasına rağmen hala Arapçaya/Çinceye çevrilemiyorsa süreci kilitleme, orijinal metni koru
             return $chunk;
         }
     }

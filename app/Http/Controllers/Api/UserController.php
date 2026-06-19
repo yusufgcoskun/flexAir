@@ -21,25 +21,25 @@ class UserController extends Controller
             'password' => 'required|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/|not_regex:/<[^>]*>/',
         ],
         [
-            'name.required' => 'İsim alanı zorunludur.',
-            'name.string' => 'İsim alanı metin olmalıdır.',
-            'name.max' => 'İsim alanı en fazla 50 karakter olabilir.',
-            'name.not_regex' => 'İsim alanı yasaklı etiketleri içermemelidir.',
-            'email.required' => 'Email alanı zorunludur.',
-            'email.string' => 'Email alanı metin olmalıdır.',
-            'email.max' => 'Email alanı en fazla 50 karakter olabilir.',
-            'email.not_regex' => 'Email alanı yasaklı etiketleri içermemelidir.',
-            'email.email' => 'Email formatı geçersiz.',
-            'email.unique' => 'İstenen email adresi zaten mevcut.',
-            'password.required' => 'Password alanı zorunludur.',
-            'password.min' => 'Password en az 8 karakter olmalıdır.',
-            'password.not_regex' => 'Password alanı yasaklı etiketleri içermemelidir.',
+            'name.required' => 'Name is required.',
+            'name.string' => 'Name must be a string.',
+            'name.max' => 'Name may not exceed 50 characters.',
+            'name.not_regex' => 'Name may not contain prohibited tags.',
+            'email.required' => 'Email is required.',
+            'email.string' => 'Email must be a string.',
+            'email.max' => 'Email may not exceed 50 characters.',
+            'email.not_regex' => 'Email may not contain prohibited tags.',
+            'email.email' => 'Email format is invalid.',
+            'email.unique' => 'The requested email address is already in use.',
+            'password.required' => 'Password is required.',
+            'password.min' => 'Password must be at least 8 characters long.',
+            'password.not_regex' => 'Password may not contain prohibited tags.',
         ]);
 
         $data['password'] = Hash::make($data['password']);
         User::create($data);
         
-        return response()->json(['Kayıt başarılı' => true], 201);
+        return response()->json(['Registration successful' => true], 201);
     }
 
     public function update(Request $request, $id){
@@ -52,18 +52,18 @@ class UserController extends Controller
             'password' => 'sometimes|nullable|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/|not_regex:/<[^>]*>/',
         ],
         [
-            'name.required' => 'İsim alanı zorunludur.',
-            'name.string' => 'İsim alanı metin olmalıdır.',
-            'name.max' => 'İsim alanı en fazla 50 karakter olabilir.',
-            'name.not_regex' => 'İsim alanı yasaklı etiketleri içermemelidir.',
-            'email.required' => 'Email alanı zorunludur.',
-            'email.string' => 'Email alanı metin olmalıdır.',
-            'email.max' => 'Email alanı en fazla 50 karakter olabilir.',
-            'email.not_regex' => 'Email alanı yasaklı etiketleri içermemelidir.',
-            'email.email' => 'Email formatı geçersiz.',
-            'email.unique' => 'İstenen email adresi zaten mevcut.',
-            'password.min' => 'Password en az 8 karakter olmalıdır.',
-            'password.not_regex' => 'Password alanı yasaklı etiketleri içermemelidir.',
+            'name.required' => 'Name is required.',
+            'name.string' => 'Name must be a string.',
+            'name.max' => 'Name may not exceed 50 characters.',
+            'name.not_regex' => 'Name may not contain prohibited tags.',
+            'email.required' => 'Email is required.',
+            'email.string' => 'Email must be a string.',
+            'email.max' => 'Email may not exceed 50 characters.',
+            'email.not_regex' => 'Email may not contain prohibited tags.',
+            'email.email' => 'Email format is invalid.',
+            'email.unique' => 'The requested email address is already in use.',
+            'password.min' => 'Password must be at least 8 characters long.',
+            'password.not_regex' => 'Password may not contain prohibited tags.',
         ]);
        
         if (array_key_exists('password', $data)) {
@@ -75,18 +75,18 @@ class UserController extends Controller
         }
 
         $user->update($data);
-        return response()->json(['message' => 'Kullanıcı başarıyla güncellendi','user' => $user], 200);
+        return response()->json(['message' => 'User updated successfully', 'user' => $user], 200);
     }
 
     public function destroy($id){
         $user = User::find($id);
 
         if (!$user) {
-            return response()->json(['message' => 'Kullanıcı bulunamadı'], 404);
+            return response()->json(['message' => 'User not found'], 404);
         }
 
         $user->delete();
 
-        return response()->json(['message' => 'Kullanıcı silindi']);
+        return response()->json(['message' => 'User deleted successfully'], 200);
     }
 }

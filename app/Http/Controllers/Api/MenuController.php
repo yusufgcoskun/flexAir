@@ -60,11 +60,11 @@ class MenuController extends Controller
             'url'       => 'nullable|url',
             'is_active' => 'boolean'
         ], [
-            'title.required' => 'Menü başlığı gereklidir.',
-            'title.string'   => 'Menü başlığı metin olmalıdır.',
-            'title.max'      => 'Menü başlığı en fazla 50 karakter olabilir.',
-            'page_id.exists' => 'Seçilen sayfa geçersiz.',
-            'url.url'        => 'Geçerli bir URL giriniz.',
+            'title.required' => 'Menu title is required.',
+            'title.string'   => 'Menu title must be a string.',
+            'title.max'      => 'Menu title may not exceed 50 characters.',
+            'page_id.exists' => 'The selected page is invalid.',
+            'url.url'        => 'Please enter a valid URL.',
         ]);
 
         if (empty($validated['slug'])) {
@@ -93,7 +93,7 @@ class MenuController extends Controller
         $translationService->translateMenuToAllLocales($menu);
 
         return response()->json([
-            'message' => 'Menü başarıyla oluşturuldu ve tüm dillere çevrildi', 
+            'message' => 'Menu created successfully and translated to all languages',
             'menu' => $menu
         ], 201);
     }
@@ -141,7 +141,7 @@ class MenuController extends Controller
         }
 
         return response()->json([
-            'message' => 'Menü başarıyla güncellendi ve çeviriler yenilendi',
+            'message' => 'Menu updated successfully and translations refreshed',
             'menu'    => $menu
         ]);
     }
@@ -152,7 +152,7 @@ class MenuController extends Controller
         $this->deleteRecursive($id);
 
         return response()->json([
-            'message' => 'Menü ve alt menüleri başarıyla silindi'
+            'message' => 'Menu and sub-menus deleted successfully'
         ]);
     }
 
@@ -175,12 +175,12 @@ class MenuController extends Controller
         $tree = $request->input('tree');
 
         if (!$tree) {
-            return response()->json(['error' => 'Tree verisi eksik'], 422);
+            return response()->json(['error' => 'Tree data is missing'], 422);
         }
 
         $this->updateTree($tree, null);
 
-        return response()->json(['message' => 'Menü sıralaması güncellendi']);
+        return response()->json(['message' => 'Menu order updated successfully']);
     }
 
     private function updateTree($items, $parentId)

@@ -898,6 +898,7 @@
 </div>
 </div>
 
+@include('components.alert')
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 @push('scripts')
 <script>
@@ -2225,10 +2226,6 @@ function getToken() {
    Kaydet
    ══════════════════════════════════════════════ */
 async function savePage() {
-    const alertBox = document.getElementById('alertBox');
-    alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-blue-50 text-blue-700';
-    alertBox.textContent = 'Kaydediliyor...';
-    alertBox.classList.remove('hidden');
 
     const payload = {
         title:     v('pageTitle'),
@@ -2247,18 +2244,65 @@ async function savePage() {
 
         if (!res.ok) {
             const msg = data.errors ? Object.values(data.errors).flat().join(' ') : (data.message || 'Error occurred.');
-            alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
-            alertBox.textContent = '❌ ' + msg;
+            showAlert('error', msg);
             return;
         }
-        alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-green-50 text-green-700';
-        alertBox.textContent = '✅ Sayfa başarıyla kaydedildi.';
-        setTimeout(() => alertBox.classList.add('hidden'), 3000);
+        showAlert('success', 'Page saved successfully.');
     } catch (e) {
-        alertBox.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-semibold bg-red-50 text-red-700';
-        alertBox.textContent = '❌ Error occurred.';
+        showAlert('error', 'Error occurred.');
     }
 }
+
+/* ══════════════════════════════════════════════
+    alert system
+   ══════════════════════════════════════════════ */
+function hideConfirm(result) {
+    const overlay = document.getElementById('confirmContainer');
+    overlay.classList.add('hidden');
+
+    if (window.confirmResolve) {
+        window.confirmResolve(result);
+        window.confirmResolve = null;
+    }
+}
+
+function showAlert(type, message) {
+    if (Array.isArray(message)) return message.forEach(msg => showAlert(type, msg));
+    const container = document.getElementById('alertContainer');
+    if (!container) return;
+
+    const opts = {
+        success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✓' },
+        error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '⚠' },
+        info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: 'ℹ' },
+    };
+    const s = opts[type] || opts.info;
+    const alertBox = document.createElement('div');
+    alertBox.className = `rounded-xl border p-4 shadow-lg ${s.bg} ${s.border} ${s.text} flex items-start gap-3 opacity-0 transition-opacity`;
+    alertBox.innerHTML = `<span class="text-lg font-bold mt-0.5">${s.icon}</span><div class="text-sm">${message}</div>`;
+
+    container.classList.remove('hidden');
+    container.appendChild(alertBox);
+    requestAnimationFrame(() => alertBox.classList.remove('opacity-0'));
+
+    const timer = setTimeout(() => { alertBox.remove(); if (!container.children.length) container.classList.add('hidden'); }, 4000);
+    alertBox.addEventListener('mouseenter', () => clearTimeout(timer));
+}
+
+async function showConfirm({ title = 'Confirm', message = 'Are you sure you want to perform this action?', confirmText = 'Yes', cancelText = 'Cancel' } = {}) {
+    const overlay = document.getElementById('confirmContainer');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmOk').textContent = confirmText;
+    document.getElementById('confirmCancel').textContent = cancelText;
+
+    overlay.classList.remove('hidden');
+
+    return new Promise(resolve => {
+        window.confirmResolve = resolve;
+    });
+}
+
 </script>
 @endpush
 
