@@ -126,19 +126,19 @@
             <div class="seamless-gif"></div>
         </div>
         <div class="flex-1 text-center lg:text-left aos-init aos-animate" data-aos="fade-right">
-            <h1 class="text-2xl md:text-2xl lg:text-3xl font-bold text-blue-900 tracking-tight">FlexAir: High-Pressure Dual-Stage Air Washing &amp; Active Filtration System</h1>
-            <h1 class="text-2xl md:text-5xl lg:text-5xl font-bold text-blue-900 mb-6 tracking-tight">We don’t just filter air — we wash it, separate it, purify it and return it clean.</h1>
+            <h1 class="text-2xl md:text-2xl lg:text-3xl font-bold text-blue-900 tracking-tight">{{ __('FlexAir: High-Pressure Dual-Stage Air Washing &amp; Active Filtration System') }}</h1>
+            <h1 class="text-2xl md:text-5xl lg:text-5xl font-bold text-blue-900 mb-6 tracking-tight">{{ __('We don’t just filter air — we wash it, separate it, purify it and return it clean.') }}</h1>
             <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-                FlexAir is a dual-stage air washing system that captures and cleans polluted indoor air using water-washing, high-pressure separation, and active filtration. Designed for hospitals, clinics, care homes, and sensitive indoor environments. Our product:
+                {{ __('FlexAir is a dual-stage air washing system that captures and cleans polluted indoor air using water-washing, high-pressure separation, and active filtration. Designed for hospitals, clinics, care homes, and sensitive indoor environments. Our product:') }}
             </p>
             <ul class="list-disc list-inside text-left mt-4 mb-4 inline-block lg:block">
-                <li>Will reduce airborne infection risk</li>
-                <li>Provide dual-stage purification (water + filtration)</li>
-                <li>Is a portable, plug-and-operate device</li>
+                <li>{{ __('Will reduce airborne infection risk') }}</li>
+                <li>{{ __('Provide dual-stage purification (water + filtration)') }}</li>
+                <li>{{ __('Is a portable, plug-and-operate device') }}</li>
             </ul>
             <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                <a href="#features" class="bg-blue-600 text-white font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all">How It Works?</a>
-                <a href="#contact" class="bg-white text-blue-600 font-semibold px-8 py-3 rounded-full shadow-md border border-blue-100 hover:bg-blue-50 transition-all">Contact Us</a>
+                <a href="#features" class="bg-blue-600 text-white font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all">{{ __('How It Works?') }}</a>
+                <a href="#contact" class="bg-white text-blue-600 font-semibold px-8 py-3 rounded-full shadow-md border border-blue-100 hover:bg-blue-50 transition-all">{{ __('Contact Us') }}</a>
             </div>
         </div>
     </div>
