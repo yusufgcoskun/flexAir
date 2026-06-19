@@ -8,6 +8,9 @@
 .seamless-gif {
     position: absolute; width: 100%; height: 100%;
     opacity: 0.2;
+    background-image: url('{{ asset('assets/images/landpage.gif') }}');
+    background-size: cover;
+    background-position: center;
 }
 </style>
 @endpush
@@ -27,7 +30,7 @@
         class="relative w-full aspect-[1920/600] h-auto mt-[80px] overflow-hidden"
     @else
         style="padding: 0px;"
-        class="relative w-full min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white overflow-hidden pt-24 pb-12 px-4 sm:px-10"
+        class="mt-[80px] relative w-full min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white overflow-hidden pt-24 pb-12 px-4 sm:px-10"
     @endif
 >
     
@@ -117,9 +120,27 @@
         </div>
     </div>
     @empty
-    {{-- Boş hero alanı buraya gelecek (Aynen korundu) --}}
-    <div class="w-full h-full flex items-center justify-center">
-        {{-- Sizin eski boş slide içeriğiniz --}}
+    {{-- Slayt yoksa gösterilecek olan statik tasarım alanınız --}}
+    <div class="sm:mt-[80px] sm:mb-1 max-w-7xl w-full z-10">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="seamless-gif"></div>
+        </div>
+        <div class="flex-1 text-center lg:text-left aos-init aos-animate" data-aos="fade-right">
+            <h1 class="text-2xl md:text-2xl lg:text-3xl font-bold text-blue-900 tracking-tight">FlexAir: High-Pressure Dual-Stage Air Washing &amp; Active Filtration System</h1>
+            <h1 class="text-2xl md:text-5xl lg:text-5xl font-bold text-blue-900 mb-6 tracking-tight">We don’t just filter air — we wash it, separate it, purify it and return it clean.</h1>
+            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                FlexAir is a dual-stage air washing system that captures and cleans polluted indoor air using water-washing, high-pressure separation, and active filtration. Designed for hospitals, clinics, care homes, and sensitive indoor environments. Our product:
+            </p>
+            <ul class="list-disc list-inside text-left mt-4 mb-4 inline-block lg:block">
+                <li>Will reduce airborne infection risk</li>
+                <li>Provide dual-stage purification (water + filtration)</li>
+                <li>Is a portable, plug-and-operate device</li>
+            </ul>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                <a href="#features" class="bg-blue-600 text-white font-semibold px-8 py-3 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all">How It Works?</a>
+                <a href="#contact" class="bg-white text-blue-600 font-semibold px-8 py-3 rounded-full shadow-md border border-blue-100 hover:bg-blue-50 transition-all">Contact Us</a>
+            </div>
+        </div>
     </div>
     @endforelse
 
