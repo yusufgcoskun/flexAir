@@ -272,7 +272,7 @@ class PageController extends Controller
         // Hata veren eski tekil job yapısı yerine yeni mikro-job fırlatıcı servis metodumuzu çağırıyoruz
         $translator->dispatchTranslationsForPage($page->id);
 
-        return response()->json(['message' => 'Çeviri işlemi arka planda yeniden başlatıldı.']);
+        return response()->json(['message' => 'The translation process has been restarted in the background.']);
     }
 
     /*

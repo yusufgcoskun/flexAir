@@ -839,7 +839,7 @@
 
         <div class="mt-6 flex justify-end">
             <button type="button" id="closeTranslationModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
-                Okey
+                Understood
             </button>
         </div>
     </div>

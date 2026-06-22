@@ -50,8 +50,20 @@ class MenuController extends Controller
             ->get();
     }
 
+    public function retranslate($id, TranslationService $translator)
+    {
+        $menu = Menu::findOrFail($id);
+
+        // Güvenli mikro-job tetikleyicisi
+        $translator->dispatchTranslationsForMenu($menu->id);
+
+        return response()->json([
+            'message' => 'The menu translation process has been restarted in the background.'
+        ]);
+    }
+
     /* CREATE */
-    public function store(Request $request)
+    public function store(Request $request, TranslationService $translator)
     {
         $validated = $request->validate([
             'title'     => 'required|string|max:50',
@@ -88,9 +100,8 @@ class MenuController extends Controller
             'order'     => (Menu::max('order') ?? 0) + 1,
         ]);
 
-        // Çeviri servisi çağrılıyor
-        $translationService = app(TranslationService::class);
-        $translationService->translateMenuToAllLocales($menu);
+       // Güvenli mikro-job fırlatıcımızı tetikliyoruz
+        $translator->dispatchTranslationsForMenu($menu->id);
 
         return response()->json([
             'message' => 'Menu created successfully and translated to all languages',
@@ -99,10 +110,9 @@ class MenuController extends Controller
     }
 
     /* UPDATE */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, TranslationService $translator)
     {
         $menu = Menu::findOrFail($id);
-        $oldTitle = $menu->title;
 
         $validated = $request->validate([
             'title'     => 'sometimes|required|string|max:50',
@@ -112,32 +122,32 @@ class MenuController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        if (array_key_exists('title', $validated)) { 
-            $menu->title = $validated['title']; 
-        }
-        
-        if (array_key_exists('slug', $validated)) {
-            if (empty($validated['slug'])) {
-                $menu->slug = $this->makeSlug($validated['title'] ?? $menu->title, $menu->id);
-            } else {
-                $menu->slug = $this->makeSlug($validated['slug'], $menu->id);
-            }
-        }
-        
-        if (array_key_exists('is_active', $validated)) { $menu->is_active = $validated['is_active']; }
-        if (array_key_exists('page_id', $validated)) { $menu->page_id = $validated['page_id']; }
-        if (array_key_exists('url', $validated)) { $menu->url = $validated['url']; }
+        // 1. Gelen tüm veriyi modele tek seferde dolduruyoruz (Henüz veritabanına kaydetmez)
+        $menu->fill($request->only(['title', 'is_active', 'page_id', 'url']));
 
+        // 2. Slug Mantığı (Eğer request'te slug anahtarı varsa)
+        if ($request->has('slug')) {
+            $slugSource = $request->filled('slug') ? $validated['slug'] : $menu->title;
+            $menu->slug = $this->makeSlug($slugSource, $menu->id);
+        } 
+        // Alternatif/Bonus: Eğer başlık değiştiyse ve yeni bir slug gönderilmediyse otomatik slug güncellensin mi?
+        elseif ($menu->isDirty('title')) {
+            $menu->slug = $this->makeSlug($menu->title, $menu->id);
+        }
+
+        // 3. Eğer sayfa seçildiyse statik URL'yi sıfırla
         if (!empty($menu->page_id)) { 
             $menu->url = null; 
         }
-        
+
+        // 4. KRİTİK NOKTA: Model veritabanına yazılmadan önce "title" değişti mi kontrol et
+        $titleChanged = $menu->isDirty('title');
+
         $menu->save();
 
-        // Eğer menü başlığı güncellendiyse çevirileri yenile
-        if ($oldTitle !== $menu->title) {
-            $translationService = app(TranslationService::class);
-            $translationService->translateMenuToAllLocales($menu);
+        // 5. Değişiklik varsa kuyruğu tetikle
+        if ($titleChanged) {
+            $translator->dispatchTranslationsForMenu($menu->id);
         }
 
         return response()->json([

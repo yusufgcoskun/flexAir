@@ -54,6 +54,28 @@
     </div>
 </div>
 
+{{-- Translate modal --}}
+<div id="translationInfoModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-50 backdrop-blur-sm">
+    <div class="w-full max-w-md p-6 bg-white rounded-xl shadow-2xl mx-4 transform transition-all border border-gray-100">
+        <div class="flex items-center space-x-3 text-blue-600 mb-4">
+            <svg class="w-7 h-7 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h1.5A2.5 2.5 0 0019 9.5V8a2.5 2.5 0 00-2.5-2.5H14"></path>
+            </svg>
+            <h3 class="text-lg font-bold text-gray-900">Translation Submitted</h3>
+        </div>
+        
+        <p class="text-sm text-gray-600 leading-relaxed">
+            Changes saved successfully! An automatic translation process has been initiated for <strong>14 different languages</strong>. Depending on the content size, it may take approximately <strong>1-2 minutes</strong> for all translations to be applied.
+        </p>
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" id="closeTranslationModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                Understood
+            </button>
+        </div>
+    </div>
+</div>
+
 @include('components.alert')
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 
@@ -248,8 +270,14 @@ function saveMenu() {
         showAlert('success', menuId ? 'Menu updated.' : 'Menu added.');
         closeMenuModal();
         loadMenus();
+        document.getElementById('translationInfoModal').classList.remove('hidden');
     })
     .catch(() => showAlert('error', 'An error occurred while saving the menu.'));
+
+    // 📌 Modalı Kapatma Mantığı (Script etiketlerinin içine, fonksiyonun dışına koyabilirsin)
+    document.getElementById('closeTranslationModalBtn').addEventListener('click', () => {
+        document.getElementById('translationInfoModal').classList.add('hidden');
+    });
 }
 
 function getOrder() {

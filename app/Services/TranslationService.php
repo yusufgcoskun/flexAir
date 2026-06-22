@@ -211,45 +211,44 @@ class TranslationService
      * BONUS: Menü çevirisi
     */
 
-    public function translateMenuToAllLocales($menu): void
+    public function dispatchTranslationsForMenu($menuId): void
     {
-        // Kaynak dil olan varsayılan dili (en) buluyoruz
         $defaultLocale = config('app.locale', 'en');
 
         foreach (self::SERVER_LOCALES as $locale => $langName) {
-            // Eğer hedef dil zaten İngilizce ise çeviriye gerek yok, atla
             if ($locale === $defaultLocale) {
                 continue;
             }
 
-            try {
-                // Groq için sadece başlık payload'u hazırlıyoruz (Menüde sadece title çevrilir)
-                $titlePayload = ['title' => $menu->title];
-                $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
-
-                // Yapay zekayı çağırıyoruz
-                $translatedData = $this->callGroq($titlePrompt);
-                $translatedTitle = $translatedData['title'] ?? $menu->title;
-
-                // Veritabanına akıllıca Kaydet / Güncelle (updateOrInsert)
-                \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
-                    ['menu_id' => $menu->id, 'locale' => $locale],
-                    [
-                        'title'         => $translatedTitle,
-                        'url'           => $menu->type === 'static' ? $menu->url : null, // Statikse url kalabilir
-                        'created_at'    => now(),
-                        'updated_at'    => now(),
-                    ]
-                );
-
-            } catch (\Exception $e) {
-                // Bir dil çevrilirken patlarsa tüm süreç çökmesin diye logla ve devam et
-                \Illuminate\Support\Facades\Log::error("Menü Çeviri Hatası [ID: {$menu->id}, Dil: {$locale}]: " . $e->getMessage());
-            }
-
-            // Groq rate-limit (hız sınırı) yememek için her dil arasında 0.2 saniye soluklan
-            usleep(200000);
+            // Job sınıfına ID ve dil detaylarını gönderiyoruz
+            \App\Jobs\TranslateMenuJob::dispatch($menuId, $locale, $langName);
         }
+    }
+
+    /**
+     * Tek bir menü elemanını hedef dile çevirir ve veritabanına yazar.
+     */
+    public function translateMenuToLocale($menu, string $locale, string $langName): array
+    {
+        $titlePayload = ['title' => $menu->title];
+        $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
+
+        // Zırhlı callGroq metodunu çağırıyoruz
+        $translatedData = $this->callGroq($titlePrompt);
+        $translatedTitle = $translatedData['title'] ?? $menu->title;
+
+        // Veritabanına kaydet
+        \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
+            ['menu_id' => $menu->id, 'locale' => $locale],
+            [
+                'title'      => $translatedTitle,
+                'url'        => $menu->type === 'static' ? $menu->url : null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+
+        return ['title' => $translatedTitle];
     }
 
     /**
