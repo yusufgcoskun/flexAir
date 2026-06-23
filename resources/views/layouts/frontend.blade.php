@@ -56,6 +56,16 @@
     <meta name="description" content="{{ $metaDescription }}">
     @endif
 
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-VQV2V0LWY9"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-VQV2V0LWY9');
+    </script>
+
     {{-- hreflang etiketleri --}}
     @foreach($hreflangLinks as $locale => $path)
     <link rel="alternate" hreflang="{{ $locale }}" href="{{ url($path) }}" />

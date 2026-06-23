@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PageController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\SitemapController;
 use App\Http\Middleware\JwtMiddleware;
 use App\Services\TranslationService;
@@ -35,7 +36,7 @@ Route::prefix('admin')->group(function () {
     })->name('login');
 
     Route::middleware([JwtMiddleware::class])->group(function () {
-        Route::get('/dashboard', function () { return view('admin.pages.welcome'); });
+        Route::get('/dashboard', [DashboardController::class, 'index']);
         Route::get('/users',     function () { return view('admin.pages.users'); });
         Route::get('/menus',     function () { return view('admin.pages.menu'); });
         Route::get('/files',     function () { return view('admin.pages.files'); });
