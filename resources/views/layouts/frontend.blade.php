@@ -343,6 +343,7 @@
         const CURRENT_LOCALE = @json($currentLocale);
         const ORIGINAL_SLUG  = @json($originalPage->slug ?? '');
         const TRANSLATE_URL  = @json(url('/api/translate-adhoc'));
+        const IS_PREVIEW = @json(request()->has('preview_lang'));
         // locale => path haritası (örn. {"tr": "/tr/ana-sayfa", "en": "/home"})
         // Her dilin KENDİ doğru slug'ını içerir, ORIGINAL_SLUG'ı asla varsayma.
         const LOCALE_PATHS   = @json($hreflangLinks);
@@ -501,7 +502,7 @@
                 // Server-side versiyon mevcut, sessizce yönlendir
                 // (yalnızca kullanıcı ilk kez geliyorsa — localStorage flag ile tekrar yönlendirmeyi önle)
                 const redirFlag = `flexair_i18n_redirected_${browserLocale}`;
-                if (!sessionStorage.getItem(redirFlag)) {
+                if (!IS_PREVIEW && !sessionStorage.getItem(redirFlag)) {  // ← sadece buraya ekle
                     sessionStorage.setItem(redirFlag, '1');
                     const path = getLocalizedPath(browserLocale);
                     if (path) window.location.href = url(path);

@@ -31,17 +31,25 @@ class PageController extends Controller
     |
     */
     public function show($slug)
-    {
-        $page = Page::where('slug', $slug)
-            ->where('is_active', true)
-            ->firstOrFail();
+{
+    $page = Page::where('slug', $slug)
+        ->where('is_active', true)
+        ->firstOrFail();
 
-        App::setLocale('en');
-        view()->share('currentLocale', 'en');
-        view()->share('pageForLocale', $page);
-
-        return view('templates.' . $page->template, compact('page'));
+    $previewKey = 'page_preview_' . $page->id;
+    if (session()->has($previewKey)) {
+        $preview = session($previewKey);
+        $page->title = $preview['title'] ?? $page->title;
+        $page->data  = $preview['data']  ?? $page->data;
     }
+
+    App::setLocale('en');
+    view()->share('currentLocale', 'en');
+    view()->share('pageForLocale', $page);
+    view()->share('isPreviewMode', request()->has('preview_lang'));
+
+    return view('templates.' . $page->template, compact('page'));
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -305,5 +313,33 @@ class PageController extends Controller
             'message' => count($pages) . ' sayfa toplu çeviri kuyruğuna eklendi.',
             'results' => $results,
         ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | PREVIEW — Geçici önizleme (kayıt yapmaz)
+    |--------------------------------------------------------------------------
+    */
+    public function preview(Request $request, $id)
+    {
+        $page = Page::findOrFail($id);
+
+        session(['page_preview_' . $id => [
+            'title' => $request->input('title'),
+            'data'  => $request->input('data'),
+        ]]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CLEAR PREVIEW — Preview session'ını temizle
+    |--------------------------------------------------------------------------
+    */
+    public function clearPreview($id)
+    {
+        session()->forget('page_preview_' . $id);
+        return response()->json(['ok' => true]);
     }
 }

@@ -24,13 +24,13 @@
             </div>
         </div>
         <div class="flex items-center gap-3">
-            <a href="/{{ $page->slug }}" target="_blank"
+            <button type="button" onclick="previewPage()"
                 class="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-semibold transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                 </svg>
                 Preview
-            </a>
+            </button>
             <button onclick="savePage()"
                 class="flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -839,6 +839,31 @@
 
         <div class="mt-6 flex justify-end">
             <button type="button" id="closeTranslationModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                Understood
+            </button>
+        </div>
+    </div>
+</div>
+
+{{-- Preview modal --}}
+<div id="previewInfoModal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-50 backdrop-blur-sm">
+    <div class="w-full max-w-md p-6 bg-white rounded-xl shadow-2xl mx-4 transform transition-all border border-gray-100">
+        <div class="flex items-center space-x-3 text-blue-600 mb-4">
+            <svg class="w-7 h-7 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h1.5A2.5 2.5 0 0019 9.5V8a2.5 2.5 0 00-2.5-2.5H14"></path>
+            </svg>
+            <h3 class="text-lg font-bold text-gray-900">Preview Updated</h3>
+        </div>
+        
+        <p class="text-sm text-gray-600 leading-relaxed">
+            your changes doesn't affect the live site until you click the "Save Changes" button. You can preview your edits in real-time without impacting the public view.
+            <br/>
+            Your preview works in Engish by default. 
+
+        </p>
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" id="closePreviewModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
                 Understood
             </button>
         </div>
@@ -2244,10 +2269,46 @@ function getToken() {
     return document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith('token='))?.split('=')[1] || '';
 }
 
+//preview
+async function previewPage() {
+    const payload = {
+        title: v('pageTitle'),
+        slug:  v('pageSlug'),
+        data:  collectData(),
+    };
+
+    try {
+        const res = await fetch(`/api/pages/{{ $page->id }}/preview`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${getToken()}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) { showAlert('error', 'Preview açılamadı.'); return; }
+        
+        document.getElementById('previewInfoModal').classList.remove('hidden');
+        document.getElementById('closePreviewModalBtn').onclick = () => {
+            document.getElementById('previewInfoModal').classList.add('hidden');
+            window.open('/{{ $page->slug }}?preview_lang=en', '_blank');
+        };
+
+    } catch (e) {
+        showAlert('error', 'Hata oluştu.');
+    }
+}
+
 /* ══════════════════════════════════════════════
    Kaydet
    ══════════════════════════════════════════════ */
 async function savePage() {
+    await fetch(`/api/pages/{{ $page->id }}/preview/clear`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+    }).catch(() => {});
 
     const payload = {
         title:     v('pageTitle'),

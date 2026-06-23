@@ -42,8 +42,13 @@ Route::prefix('admin')->group(function () {
         Route::get('/files',     function () { return view('admin.pages.files'); });
         Route::get('/pages',     function () { return view('admin.pages.pages'); });
         Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('admin.pages.edit');
+
+        //preview
+    
     });
 });
+Route::post('api/pages/{id}/preview', [PageController::class, 'preview'])->middleware([JwtMiddleware::class]);;
+Route::delete('api/pages/{id}/preview/clear', [PageController::class, 'clearPreview'])->middleware([JwtMiddleware::class]);;
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
