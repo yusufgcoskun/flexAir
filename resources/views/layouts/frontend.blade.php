@@ -21,10 +21,6 @@
         }
     }
 
-    // Meta title / description (çeviri varsa ondan, yoksa default)
-    $metaTitle = $pageTranslation->meta_title ?? null;
-    $metaDescription = $pageTranslation->meta_description ?? null;
-
     // Dil seçici için: locale kodu => görünen isim + bayrak emoji
     $localeDisplay = [
         'en' => ['name' => 'English',    'flag' => '🇬🇧'],
@@ -51,19 +47,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="{{ asset('assets/images/favicon.ico') }}">
-    <title>@yield('title', $metaTitle ?? 'FlexAir Technology')</title>
-    @if($metaDescription)
-    <meta name="description" content="{{ $metaDescription }}">
-    @endif
+    @stack('meta_tags')
+    <title>@yield('title', $title ?? 'FlexAir Technology')</title>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-VQV2V0LWY9"></script>
     <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
 
-    gtag('config', 'G-VQV2V0LWY9');
+        gtag('config', 'G-VQV2V0LWY9');
     </script>
 
     {{-- hreflang etiketleri --}}
@@ -223,14 +217,6 @@
                                         @endif
                                     @endforeach
                                 </div>
-                                
-                                {{-- Alt Bölüm: Diğer Diller Butonu --}}
-                                <div class="border-t border-gray-50 mt-1.5 pt-1.5">
-                                    <button type="button" id="lang-switcher-other" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-gray-500 hover:text-blue-600 hover:bg-blue-50/50 transition-colors duration-150">
-                                        <span>🌍</span>
-                                        <span>{{ __('Other languages...') }}</span>
-                                    </button>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -271,9 +257,6 @@
                                 @endif
                             @endforeach
                         </div>
-                        <button type="button" id="lang-switcher-other-mobile" class="flex items-center gap-2 px-2 py-2 rounded-lg text-sm text-gray-600 w-full text-left">
-                            <span>🌍</span><span>{{ __('Other languages...') }}</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -509,19 +492,6 @@
                 }
                 return;
             }
-
-            // Egzotik dil → cache var mı kontrol et, varsa uygula
-            const key = cacheKey(browserLocale, ORIGINAL_SLUG);
-            const cached = localStorage.getItem(key);
-            if (cached) {
-                try {
-                    const parsed = JSON.parse(cached);
-                    applyTranslation(parsed.data, parsed.title);
-                    showBanner(LOCALE_NAMES[browserLocale] || browserLocale);
-                } catch (e) {}
-            }
-            // Cache yoksa otomatik çevirmiyoruz — kullanıcı "Other languages"
-            // menüsünden tetikleyebilir. (İlk yükte sessiz API çağrısı yapmamak için)
         });
     })();
     </script>

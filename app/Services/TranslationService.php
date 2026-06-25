@@ -200,6 +200,7 @@ class TranslationService
                 if (preg_match('/\.(jpg|jpeg|png|gif|webp|svg|ico|pdf|mp4)$/i', $trimmed)) continue;
                 if (preg_match('/^#[a-fA-F0-9]{3,6}$/', $trimmed)) continue;
                 if (strlen(preg_replace('/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/u', '', $trimmed)) === 0) continue;
+                if ($prefix . $key === 'og.image') continue;
 
                 $paths[$prefix . $key] = $value;
             }

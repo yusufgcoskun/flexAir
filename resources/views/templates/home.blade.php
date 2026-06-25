@@ -1,7 +1,9 @@
 {{-- resources/views/templates/home.blade.php --}}
 @extends('layouts.frontend')
-
-@section('title', $page->title . ' - FlexAir Technology')
+@push('meta_tags')
+    @include('components.page-meta', ['page' => $page])
+@endpush
+@section('title', ($resolvedPageTitle ?? $page->title ?? '') . ' - FlexAir Technology')
 
 @push('styles')
 <style>

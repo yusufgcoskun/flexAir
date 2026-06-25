@@ -1,6 +1,9 @@
 {{-- resources/views/templates/about.blade.php --}}
 @extends('layouts.frontend')
-@section('title', $page->title . ' - FlexAir Technology')
+@push('meta_tags')
+    @include('components.page-meta', ['page' => $page])
+@endpush
+@section('title', ($resolvedPageTitle ?? $page->title ?? '') . ' - FlexAir Technology')
 @section('content')
 @php
     $hero    = $page->getData('hero', []);

@@ -806,6 +806,85 @@
                         </button>
                     </div>
                 </div>
+                <div class="border-t border-gray-100 pt-4 mt-2">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Google Search Settings</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="field-label capitalize">Page Title</label>
+                            <input id="metaTitle" type="text" 
+                                value="{{ $page->data['meta']['title'] ?? '' }}" 
+                                class="field-input" 
+                                placeholder="The title shown in Google search results (50-60 chars)">
+                            <p class="text-xs text-gray-400 mt-1">
+                                <span id="metaTitleCount">0</span>/60 characters
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <label class="field-label capitalize">Page Description</label>
+                            <textarea id="metaDescription" rows="3" 
+                                class="field-input" 
+                                placeholder="A short summary shown below the title in Google search (150-160 chars)">{{ $page->data['meta']['description'] ?? '' }}</textarea>
+                            <p class="text-xs text-gray-400 mt-1">
+                                <span id="metaDescCount">0</span>/160 characters
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <label class="field-label capitalize">Keywords <span class="font-normal normal-case text-gray-400">(separated by commas)</span></label>
+                            <input id="metaKeywords" type="text" 
+                                value="{{ $page->data['meta']['keywords'] ?? '' }}" 
+                                class="field-input" 
+                                placeholder="air purifier, clean air, flexair">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4 mt-2">
+                    <p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Social Media Preview</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="field-label capitalize">Share Title</label>
+                            <input id="ogTitle" type="text"
+                                value="{{ $page->data['og']['title'] ?? '' }}"
+                                class="field-input"
+                                placeholder="Title shown when shared on Facebook, WhatsApp, or X/Twitter">
+                        </div>
+                        
+                        <div>
+                            <label class="field-label capitalize">Share Description</label>
+                            <textarea id="ogDescription" rows="2"
+                                class="field-input"
+                                placeholder="Short description shown below the link on social media">{{ $page->data['og']['description'] ?? '' }}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="field-label capitalize">Share Image <span class="font-normal normal-case text-gray-400">(Recommended size: 1200×630 pixels)</span></label>
+                            <div class="flex items-center gap-2 mt-1">
+                                @if(!empty($page->data['og']['image']))
+                                    <img src="{{ $page->data['og']['image'] }}" 
+                                        id="ogImage_preview"
+                                        class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">
+                                @endif
+                                <input id="ogImage" type="text"
+                                    value="{{ $page->data['og']['image'] ?? '' }}"
+                                    class="field-input"
+                                    placeholder="Choose an image or paste a URL...">
+                                <button type="button"
+                                    onclick="openMediaPicker(document.getElementById('ogImage'))"
+                                    class="flex-shrink-0 px-3 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 hover:text-blue-500 text-sm transition">📁 Choose File</button>
+                                <button type="button" onclick="clearImage(this)"
+                                    class="text-red-400 hover:text-red-600 flex-shrink-0" title="Remove Image">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <button onclick="savePage()" type="button"
@@ -1030,9 +1109,6 @@ function buildEmojiPicker() {
         content.appendChild(grid);
     });
 }
-
-
-
 
 /* ══════════════════════════════════════════════
    MEDYA PICKER — Klasör + Sayfalama
@@ -1839,6 +1915,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Slides içindeki buton listelerini sortable yap
     document.querySelectorAll('.slide-buttons-list').forEach(l => makeSortable(l));
+
+    // ── Karakter sayacı ──────────────────────────
+    const metaTitleInput = document.getElementById('metaTitle');
+    const metaDescInput  = document.getElementById('metaDescription');
+
+    function updateCount(input, countId, limit) {
+        const len = input.value.length;
+        const el  = document.getElementById(countId);
+        if (!el) return;
+        el.textContent = len;
+        el.className   = len > limit ? 'text-red-500 font-bold' : 'text-gray-400';
+    }
+
+    if (metaTitleInput) {
+        updateCount(metaTitleInput, 'metaTitleCount', 60);
+        metaTitleInput.addEventListener('input', () => updateCount(metaTitleInput, 'metaTitleCount', 60));
+    }
+    if (metaDescInput) {
+        updateCount(metaDescInput, 'metaDescCount', 160);
+        metaDescInput.addEventListener('input', () => updateCount(metaDescInput, 'metaDescCount', 160));
+    }
 });
 
 function initAllSortable() {
@@ -2191,6 +2288,16 @@ function collectData() {
                     title: row.querySelector('.target-title')?.value.trim() || '',
                 })).filter(t => t.title),
             },
+            meta: {
+                title:       v('metaTitle'),
+                description: v('metaDescription'),
+                keywords:    v('metaKeywords'),
+            },
+            og: {
+                title:       v('ogTitle'),
+                description: v('ogDescription'),
+                image:       v('ogImage'),
+            }
         };
     }
 
@@ -2208,6 +2315,16 @@ function collectData() {
                 subtext: v('team_subtext'),
                 member:  { name: v('member_name'), title: v('member_title'), bio: v('member_bio'), photo: v('member_photo') },
             },
+            meta: {
+                title:       v('metaTitle'),
+                description: v('metaDescription'),
+                keywords:    v('metaKeywords'),
+            },
+            og: {
+                title:       v('ogTitle'),
+                description: v('ogDescription'),
+                image:       v('ogImage'),
+            }
         };
     }
 
@@ -2226,6 +2343,16 @@ function collectData() {
                 text:  row.querySelector('.step-text')?.value.trim()  || '',
             })).filter(s => s.title || s.text),
             advantages: collectBullets('advantages_list'),
+            meta: {
+                title:       v('metaTitle'),
+                description: v('metaDescription'),
+                keywords:    v('metaKeywords'),
+            },
+            og: {
+                title:       v('ogTitle'),
+                description: v('ogDescription'),
+                image:       v('ogImage'),
+            }
         };
     }
 
@@ -2237,6 +2364,16 @@ function collectData() {
                 text:  row.querySelector('.app-text')?.value.trim()  || '',
                 image: row.querySelector('.app-image')?.value.trim() || '',
             })).filter(a => a.title || a.text),
+            meta: {
+                title:       v('metaTitle'),
+                description: v('metaDescription'),
+                keywords:    v('metaKeywords'),
+            },
+            og: {
+                title:       v('ogTitle'),
+                description: v('ogDescription'),
+                image:       v('ogImage'),
+            }
         };
     }
 
@@ -2244,10 +2381,32 @@ function collectData() {
         return {
             hero:    { title: v('hero_title'), text: v('hero_text') },
             contact: { address: v('contact_address'), phone: v('contact_phone'), email: v('contact_email'), map_embed: v('contact_map') },
+            meta: {
+                title:       v('metaTitle'),
+                description: v('metaDescription'),
+                keywords:    v('metaKeywords'),
+            },
+            og: {
+                title:       v('ogTitle'),
+                description: v('ogDescription'),
+                image:       v('ogImage'),
+            }
         };
     }
 
-    return { sections: collectDefaultSections() };
+    return {
+        meta: {
+            title:       v('metaTitle'),
+            description: v('metaDescription'),
+            keywords:    v('metaKeywords'),
+        },
+        og: {
+            title:       v('ogTitle'),
+            description: v('ogDescription'),
+            image:       v('ogImage'),
+        },
+        sections: collectDefaultSections(),
+    };
 }
 
 /* ══════════════════════════════════════════════
