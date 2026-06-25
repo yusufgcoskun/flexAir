@@ -1023,7 +1023,7 @@
         <div id="mediaUploadProgress" class="hidden px-6 py-2 bg-blue-50 border-b border-blue-100 flex-shrink-0">
             <div class="flex items-center gap-3">
                 <svg class="w-4 h-4 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
-                <span class="text-sm text-blue-700 font-medium">Yükleniyor...</span>
+                <span class="text-sm text-blue-700 font-medium">Uploading...</span>
             </div>
         </div>
 
@@ -1040,12 +1040,12 @@
         <div class="flex-1 overflow-y-auto p-6">
             <div id="mediaLoadingState" class="flex flex-col items-center justify-center py-16 text-gray-400">
                 <svg class="w-8 h-8 animate-spin mb-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
-                <span class="text-sm">Yükleniyor...</span>
+                <span class="text-sm">Uploading...</span>
             </div>
             <div id="mediaGridItems" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 hidden"></div>
             <div id="mediaEmptyState" class="hidden text-center py-16 text-gray-400">
                 <svg class="w-12 h-12 mx-auto mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                <p class="text-sm">Henüz dosya yok</p>
+                <p class="text-sm">No files yet</p>
             </div>
         </div>
 
