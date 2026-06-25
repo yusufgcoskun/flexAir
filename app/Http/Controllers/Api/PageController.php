@@ -152,10 +152,10 @@ class PageController extends Controller
             'data'      => 'nullable|array',
             'is_active' => 'boolean',
         ], [
-            'title.required'    => 'Sayfa başlığı gereklidir.',
-            'slug.required'     => 'Slug gereklidir.',
-            'slug.unique'       => 'Bu slug zaten kullanılıyor.',
-            'template.required' => 'Şablon seçimi zorunludur.',
+            'title.required'    => 'A page title is required.',
+            'slug.required'     => 'A slug is required.',
+            'slug.unique'       => 'This slug is already in use.',
+            'template.required' => 'A template selection is required.',
         ]);
 
         // Sayfa oluşturulduğu an Page modelindeki booted() metodu değişikliği sezip
@@ -163,7 +163,7 @@ class PageController extends Controller
         $page = Page::create($validated);
 
         return response()->json([
-            'message' => 'Sayfa başarıyla oluşturuldu ve çeviri sırasına alındı.',
+            'message' => 'The page was successfully generated and added to the translation queue.',
             'page'    => $page,
         ], 201);
     }
@@ -187,8 +187,8 @@ class PageController extends Controller
             'data'      => 'nullable|array',
             'is_active' => 'boolean',
         ], [
-            'title.required' => 'Sayfa başlığı gereklidir.',
-            'slug.unique'    => 'Bu slug zaten kullanılıyor.',
+            'title.required' => 'A page title is required.',
+            'slug.unique'    => 'This slug is already in use.',
         ]);
 
         // Eski çevirileri güncel değil (stale) olarak işaretliyoruz
@@ -199,7 +199,7 @@ class PageController extends Controller
         $page->update($validated);
 
         return response()->json([
-            'message' => 'Sayfa başarıyla güncellendi ve çeviriler arka planda yenileniyor.',
+            'message' => 'The page has been successfully updated, and translations are refreshing in the background.',
             'page'    => $page->fresh(),
         ]);
     }
@@ -216,13 +216,13 @@ class PageController extends Controller
 
         if ($page->menus()->exists()) {
             return response()->json([
-                'message' => 'Bu sayfa menülerde kullanılıyor. Önce menü bağlantısını kaldırın.',
+                'message' => 'This page is being used in menus. Please remove the menu link first.',
             ], 422);
         }
 
         $page->delete();
 
-        return response()->json(['message' => 'Sayfa başarıyla silindi.']);
+        return response()->json(['message' => 'The page has been successfully deleted.']);
     }
 
     /*
@@ -240,7 +240,7 @@ class PageController extends Controller
         $page->update(['is_active' => !$page->is_active]);
 
         return response()->json([
-            'message'   => 'Sayfa durumu güncellendi.',
+            'message'   => 'The page status has been updated.',
             'is_active' => $page->is_active,
         ]);
     }
@@ -303,14 +303,14 @@ class PageController extends Controller
                 // Olmayan metot yerine güvenli mikro-job fırlatıcımızı tetikliyoruz
                 $translator->dispatchTranslationsForPage($page->id);
                 
-                $results[$page->slug] = '✅ 15 dilde çeviri görevi kuyruğa başarıyla eklendi';
+                $results[$page->slug] = '✅ Translation tasks in 15 languages ​​have been successfully added to the queue.';
             } catch (\Throwable $e) {
-                $results[$page->slug] = '❌ Hata: ' . $e->getMessage();
+                $results[$page->slug] = '❌ Error: ' . $e->getMessage();
             }
         }
 
         return response()->json([
-            'message' => count($pages) . ' sayfa toplu çeviri kuyruğuna eklendi.',
+            'message' => count($pages) . ' pages have been added to the translation queue.',
             'results' => $results,
         ]);
     }

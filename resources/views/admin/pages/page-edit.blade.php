@@ -1587,7 +1587,7 @@ async function uploadNewMedia(input) {
         const data = await res.json();
 
         if (!res.ok) {
-            alert(data.error || data.message || 'Yükleme hatası.');
+            alert(data.error || data.message || 'Upload error.');
             return;
         }
 
@@ -2498,7 +2498,7 @@ async function previewPage() {
         };
 
     } catch (e) {
-        showAlert('error', 'Hata oluştu.');
+        showAlert('error', 'An error occurred.');
     }
 }
 

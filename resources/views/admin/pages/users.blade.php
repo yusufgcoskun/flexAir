@@ -113,7 +113,7 @@ function showAlert(type, message) {
 }
 
 function parseApiError(result) {
-    if (!result) return ['Bilinmeyen bir hata oluştu.'];
+    if (!result) return ['An unknown error occurred.'];
     if (typeof result === 'string') return [result];
     if (result.message && !result.errors) return [result.message];
     if (result.error && !result.errors) return [result.error];
@@ -121,7 +121,7 @@ function parseApiError(result) {
         const errors = result.errors;
         return Object.values(errors).flat();
     }
-    return ['Bilinmeyen bir hata oluştu.'];
+    return ['An unknown error occurred.'];
 }
 
 async function getUsers() {
