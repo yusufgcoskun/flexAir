@@ -466,6 +466,43 @@
                     + Add Step
                 </button>
             </div>
+            {{-- gallery --}}
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
+                    <span class="w-2 h-2 bg-cyan-500 rounded-full"></span> Gallery
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="field-label capitalize">Title</label>
+                        <input type="text" id="gallery_title" class="field-input" 
+                            value="{{ $page->data['gallery']['title'] ?? '' }}" 
+                            placeholder="Gallery title">
+                    </div>
+                    <div>
+                        <label class="field-label capitalize">Images</label>
+                        <div id="features_gallery_list" class="space-y-2 mb-2">
+                            @foreach($page->data['gallery']['items'] ?? [] as $img)
+                            <div class="bullet-row flex items-center gap-2">
+                                <span class="drag-handle cursor-move text-gray-300 hover:text-gray-500 flex-shrink-0">⠿</span>
+                                <img src="{{ $img }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">
+                                <input type="text" class="field-input image-url-input" value="{{ $img }}" placeholder="storage/uploads/...">
+                                <button type="button" onclick="openMediaPicker(this.previousElementSibling)" 
+                                    class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
+                                <button type="button" onclick="removeRow(this)" class="text-red-400 flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            @endforeach
+                        </div>
+                        <button type="button" onclick="addSectionImageRow(this)" 
+                            class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">
+                            + Add Image
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
                 <h2 class="text-base font-bold text-gray-700 mb-4 flex items-center gap-2">
@@ -1119,7 +1156,7 @@ let _mediaPickerIsSlide = false;
 let _mediaCurrentFolder = null;  // null = kök, 'slides' = slides klasörü
 let _mediaPage          = 1;
 let _mediaFilteredFiles = [];
-const MEDIA_PER_PAGE    = 10;
+const MEDIA_PER_PAGE    = 20;
 
 function openMediaPicker(targetInput, slideMode = false) {
     _mediaTarget        = targetInput;
@@ -1951,6 +1988,7 @@ function initAllSortable() {
         '#advantages_list',
         '#app_cards_list',
         '#target_cards_list',
+        '#features_gallery_list',
     ];
     staticLists.forEach(sel => {
         const el = document.querySelector(sel);
@@ -2336,6 +2374,10 @@ function collectData() {
                 description: v('hero_description'),
                 bullets:     collectBullets('features_hero_bullets_list'),
                 images:      all('#features_images_list .image-url-input').map(i => i.value.trim()).filter(Boolean),
+            },
+            gallery:{
+                title: v('gallery_title'),
+                items: all('#features_gallery_list .image-url-input').map(i => i.value.trim()).filter(Boolean),
             },
             process_steps: all('#process_steps_list .bullet-row').map((row, i) => ({
                 step:  i + 1,

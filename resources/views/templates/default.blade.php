@@ -160,20 +160,63 @@
 
 @elseif($section['type'] === 'images')
 {{-- ═══ IMAGES ═══ --}}
-<section class="py-16 px-4 sm:px-10 bg-slate-50 overflow-hidden">
+<section class="py-16 px-4 sm:px-10 bg-slate-50 overflow-hidden"
+         x-data="{ open: false, activeIndex: 0, images: {{ json_encode(array_values($d['items'] ?? [])) }} }">
     <div class="max-w-7xl mx-auto">
         @if(!empty($d['heading']))
         <h2 class="text-3xl font-bold text-blue-900 mb-10 text-center" data-aos="fade-up">{{ $d['heading'] }}</h2>
         @endif
+        
         @if(!empty($d['items']))
         <div class="grid grid-cols-2 md:grid-cols-{{ min(count($d['items']), 4) }} gap-4">
             @foreach($d['items'] as $i => $img)
-            <div class="aspect-square bg-gray-200 rounded-2xl overflow-hidden shadow-md" data-aos="zoom-in" data-aos-delay="{{ ($i+1)*80 }}">
+            <div class="aspect-square bg-gray-200 rounded-2xl overflow-hidden shadow-md cursor-pointer" 
+                 data-aos="zoom-in" 
+                 data-aos-delay="{{ ($i+1)*80 }}"
+                 @click="open = true; activeIndex = {{ $i }}">
                 <img src="{{ $img }}" alt="Image {{ $i+1 }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
             </div>
             @endforeach
         </div>
         @endif
+    </div>
+
+    {{-- LIGHTBOX POP-UP MODAL --}}
+    <div x-show="open" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @keydown.window.escape="open = false"
+         @keydown.window.arrow-left="activeIndex = (activeIndex === 0) ? images.length - 1 : activeIndex - 1"
+         @keydown.window.arrow-right="activeIndex = (activeIndex === images.length - 1) ? 0 : activeIndex + 1"
+         class="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-95 p-4"
+         style="display: none;">
+        
+        {{-- Arka plan tıklama alanı (Kapatmayı tetikler) --}}
+        <div class="absolute inset-0 z-0" @click="open = false"></div>
+
+        <button @click="open = false" class="absolute top-6 right-6 text-white text-5xl hover:text-gray-300 z-50 focus:outline-none">&times;</button>
+
+        <button @click="activeIndex = (activeIndex === 0) ? images.length - 1 : activeIndex - 1" 
+                class="absolute left-4 top-1/2 -translate-y-1/2 text-white bg-white/10 hover:bg-white/20 p-3 rounded-full z-50 focus:outline-none hidden md:block">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+        </button>
+
+        <div class="relative max-w-5xl max-h-[85vh] flex flex-col items-center justify-center z-10 pointer-events-auto">
+            <img :src="images[activeIndex]" class="max-w-full max-h-[80vh] object-contain rounded shadow-2xl transition-all duration-300">
+            
+            <div class="text-white/80 text-sm mt-4 tracking-wider select-none">
+                <span x-text="activeIndex + 1"></span> / <span x-text="images.length"></span>
+            </div>
+        </div>
+
+        <button @click="activeIndex = (activeIndex === images.length - 1) ? 0 : activeIndex + 1" 
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-white/10 hover:bg-white/20 p-3 rounded-full z-50 focus:outline-none hidden md:block">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </button>
     </div>
 </section>
 
@@ -249,3 +292,7 @@
 </section>
 @endif
 @endsection
+
+@push('scripts')
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@endpush
