@@ -68,7 +68,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         const data = await res.json();
 
         if (!res.ok) {
-            errorBox.textContent = data.error || 'Giriş başarısız';
+            errorBox.textContent = data.error || 'Login failed';
             errorBox.classList.remove('hidden');
             return;
         }
@@ -87,7 +87,7 @@ document.getElementById('loginForm').addEventListener('submit', async function(e
         
 
     } catch (err) {
-        errorBox.textContent = err.message || 'Sunucu hatası';
+        errorBox.textContent = err.message || 'Server error';
         errorBox.classList.remove('hidden');
     }
 });
