@@ -44,7 +44,7 @@ Route::prefix('files')->group(function () {
     Route::post('/',    [FileController::class, 'store'])->middleware(JwtMiddleware::class);
     Route::post('/slide', [FileController::class, 'storeSlide'])->middleware(JwtMiddleware::class);
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
-    Route::post('/{id}',[FileController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::put('/{id}',[FileController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}',[FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
