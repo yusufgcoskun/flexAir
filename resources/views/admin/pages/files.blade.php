@@ -141,16 +141,16 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function parseApiError(r) {
-        if (!r) return ['Bilinmeyen hata.'];
+        if (!r) return ['Unknown error.'];
         if (typeof r === 'string') return [r];
         if (r.errors) return Object.values(r.errors).flat();
         if (r.error) return [r.error];
         if (r.message) return [r.message];
-        return ['Bilinmeyen hata.'];
+        return ['Unknown error.'];
     }
 
     /* ── CONFIRM ──────────────────────────────── */
-    window.showConfirm = async function({ title='Onayla', message='Emin misiniz?' } = {}) {
+    window.showConfirm = async function({ title='Confirmation', message='Are you sure?' } = {}) {
         const ov = document.getElementById('confirmContainer');
         document.getElementById('confirmTitle').textContent   = title;
         document.getElementById('confirmMessage').textContent = message;
@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             allFiles = await res.json();
             render();
-        } catch (err) { showAlert('error', 'Dosya listesi yüklenemedi.'); }
+        } catch (err) { showAlert('error', 'The file list could not be loaded.'); }
     }
 
     function render() {
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
                 <p class="text-xs font-semibold text-gray-700 truncate mb-3" title="${f.file_name}">${f.file_name}</p>
                 <div class="flex justify-between gap-2">
-                    <button onclick="navigator.clipboard.writeText('${f.url}').then(()=>showAlert('success','URL kopyalandı!')).catch(()=>showAlert('error','Kopyalama başarısız.'))"
+                    <button onclick="navigator.clipboard.writeText('${f.url}').then(()=>showAlert('success','URL copied!')).catch(()=>showAlert('error','Copy failed.'))"
                         class="flex-1 text-[10px] bg-gray-50 text-gray-600 py-1 rounded hover:bg-gray-200 transition font-bold">COPY URL</button>
                     <button onclick="openModal(${f.id}, '${safeName}')"
                         class="flex-1 text-[10px] bg-blue-50 text-blue-600 py-1 rounded hover:bg-blue-600 hover:text-white transition font-bold">EDIT</button>
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         if (!paged.length) {
-            list.innerHTML = '<p class="col-span-6 text-center text-gray-400 py-16">Dosya bulunamadı.</p>';
+            list.innerHTML = '<p class="col-span-6 text-center text-gray-400 py-16">File not found.</p>';
         }
 
         // Sayfalama butonlarını render et
@@ -312,8 +312,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 const r = await res.json();
                 if (!res.ok) { showAlert('error', parseApiError(r)); continue; }
-                showAlert('success', r.message || 'Yüklendi.');
-            } catch { showAlert('error', 'Sunucu hatası.'); }
+                showAlert('success', r.message || 'Uploaded.');
+            } catch { showAlert('error', 'Server error.'); }
         }
         fileInput.value = '';
         fetchFiles();
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ── DELETE ───────────────────────────────── */
     window.deleteFile = async function(id) {
-        const ok = await showConfirm({ title: 'Silme Onayı', message: 'Dosya kalıcı olarak silinecek. Onaylıyor musunuz?' });
+        const ok = await showConfirm({ title: 'Deletion Confirmation', message: 'The file will be permanently deleted. Do you agree?' });
         if (!ok) return;
         try {
             const res = await fetch(`${API}/${id}`, {
@@ -330,9 +330,9 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             const r = await res.json();
             if (!res.ok) { showAlert('error', parseApiError(r)); return; }
-            showAlert('success', r.message || 'Silindi.');
+            showAlert('success', r.message || 'Deleted.');
             fetchFiles();
-        } catch { showAlert('error', 'Silinemedi.'); }
+        } catch { showAlert('error', 'Deletion failed.'); }
     };
 
     /* ── MODAL ────────────────────────────────── */
@@ -355,15 +355,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if (f) fd.append('file', f);
         try {
             const res = await fetch(`${API}/${selectedId}`, {
-                method: 'POST',
+                method: 'PUT',
                 headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json', 'Authorization': `Bearer ${getToken()}` },
                 body: fd,
             });
             const r = await res.json();
             if (!res.ok) { showAlert('error', parseApiError(r)); return; }
-            showAlert('success', r.message || 'Güncellendi.');
+            showAlert('success', r.message || 'Updated.');
             closeModal(); fetchFiles();
-        } catch { showAlert('error', 'Güncelleme başarısız.'); }
+        } catch { showAlert('error', 'Update failed.'); }
     };
 
     /* ── EVENTS ───────────────────────────────── */
