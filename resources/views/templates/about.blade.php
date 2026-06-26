@@ -9,6 +9,7 @@
     $hero    = $page->getData('hero', []);
     $mission = $page->getData('mission', []);
     $team    = $page->getData('team', []);
+    $about_images = $page->getData('about_images', []);
     $member  = $team['member'] ?? [];
 @endphp
 
@@ -44,6 +45,19 @@
         <div class="w-16 h-1 bg-blue-500 mx-auto mb-8"></div>
         @if(!empty($mission['text']))
         <p class="text-lg text-blue-200 leading-relaxed max-w-3xl mx-auto">{{ $mission['text'] }}</p>
+        @endif
+       @if(!empty($about_images))
+        <section class="py-16 px-4 sm:px-10 overflow-hidden">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-{{ min(count($about_images), 4) }} gap-4">
+                    @foreach($about_images as $i => $img)
+                    <div class="aspect-square bg-gray-200 rounded-2xl overflow-hidden shadow-md" data-aos="zoom-in" data-aos-delay="{{ ($i+1)*80 }}">
+                        <img src="{{ $img }}" alt="Image {{ $i+1 }}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
         @endif
         @if(!empty($mission['targets']))
         <div class="w-full mx-auto my-8">
