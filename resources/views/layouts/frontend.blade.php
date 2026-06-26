@@ -40,6 +40,23 @@
         'id' => ['name' => 'Indonesia',  'flag' => '🇮🇩'],
         'pl' => ['name' => 'Polski',     'flag' => '🇵🇱'],
     ];
+
+    $homePage = \App\Models\Page::where('slug', 'home')
+        ->orWhere('slug', '/')
+        ->orWhere('template', 'home')
+        ->first();
+
+    if ($homePage && $currentLocale !== 'en') {
+        $homeTranslation = $homePage->translations()
+            ->where('locale', $currentLocale)
+            ->where('status', 'done')
+            ->first();
+        $homeHref = $homeTranslation
+            ? url('/' . $currentLocale . '/' . ltrim($homeTranslation->slug, '/'))
+            : '/';
+    } else {
+        $homeHref = '/';
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}" @if(in_array($currentLocale, ['ar'])) dir="rtl" @endif data-original-slug="{{ $originalPage->slug ?? '' }}" data-current-locale="{{ $currentLocale }}">
@@ -103,7 +120,7 @@
     <div id="i18n-banner">
         <span id="i18n-banner-text"></span>
         &nbsp;·&nbsp;
-        <a href="#" id="i18n-revert-btn">English'e dön</a>
+        <a href="#" id="i18n-revert-btn">Back to English</a>
     </div>
 
     {{-- NAV --}}
@@ -112,7 +129,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-20 items-center">
                     <div class="flex-shrink-0">
-                        <a href="/" class="flex items-center space-x-2">
+                        <a href="{{ $homeHref }}" class="flex items-center space-x-2">
                             <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-28 md:h-32">
                         </a>
                     </div>
