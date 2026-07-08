@@ -128,10 +128,19 @@
         <nav id="navbar" class="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md shadow-sm transition-all duration-300">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-20 items-center">
-                    <div class="flex-shrink-0">
-                        <a href="{{ $homeHref }}" class="flex items-center space-x-2">
+                    
+                    {{-- LOGO GRUBU --}}
+                    <div class="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
+                        {{-- Ana FlexAir Logosu --}}
+                        <a href="{{ $homeHref }}" class="flex items-center">
                             <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-28 md:h-32">
                         </a>
+                        
+                        {{-- Seperatör Çizgisi (Mobilde daha şeffaf ve ince) --}}
+                        <div class="h-6 bg-gray-200 opacity-60 sm:opacity-100" style="width: 1px;"></div>
+                        
+                        {{-- Made in Britain Logosu (Artık mobilde de görünür) --}}
+                        <img src="{{ asset('assets/images/madeinbritainlogo.webp') }}" alt="Made in Britain" class="h-5 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity">
                     </div>
 
                     {{-- DESKTOP MENU --}}
@@ -221,9 +230,8 @@
                                 </svg>
                             </button>
 
-                            {{-- Dropdown Menü (Genişletilmiş ve 2 Sütunlu Grid) --}}
+                            {{-- Dropdown Menü --}}
                             <div id="lang-switcher-menu" class="absolute right-0 mt-2 w-80 bg-white border border-gray-100 rounded-xl shadow-xl p-2 z-50 origin-top-right transition-all duration-200">
-                                {{-- Dil Linkleri Bölümü --}}
                                 <div class="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto custom-scrollbar p-1">
                                     @foreach($hreflangLinks as $locale => $path)
                                         @if($locale !== 'x-default')
@@ -240,7 +248,6 @@
 
                     {{-- HAMBURGER --}}
                     <div class="md:hidden flex items-center gap-2">
-                        {{-- Mobil dil seçici (basit, sadece tetikler) --}}
                         <button id="lang-switcher-btn-mobile" type="button" class="p-2 text-gray-600 focus:outline-none" aria-label="Language">
                             <span class="text-xl">{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
                         </button>
@@ -261,7 +268,6 @@
                         @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0, 'currentLocale' => $currentLocale])
                     @endforeach
 
-                    {{-- Mobil dil listesi --}}
                     <div class="pt-3 mt-2 border-t border-gray-100">
                         <p class="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1">{{ __('Language') }}</p>
                         <div class="grid grid-cols-2 gap-1">
