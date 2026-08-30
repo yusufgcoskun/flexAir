@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Menu;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class TranslationService
@@ -212,17 +214,31 @@ class TranslationService
      * BONUS: Menü çevirisi
     */
 
-    public function dispatchTranslationsForMenu($menuId): void
+    public function dispatchTranslationsForMenu($menu): void
     {
         $defaultLocale = config('app.locale', 'en');
+        $menuModel = $menu instanceof Menu ? $menu : Menu::find($menu);
+
+        if (!$menuModel) {
+            return;
+        }
 
         foreach (self::SERVER_LOCALES as $locale => $langName) {
             if ($locale === $defaultLocale) {
                 continue;
             }
 
-            // Job sınıfına ID ve dil detaylarını gönderiyoruz
-            \App\Jobs\TranslateMenuJob::dispatch($menuId, $locale, $langName);
+            try {
+                \App\Jobs\TranslateMenuJob::dispatch($menuModel->id, $locale, $langName);
+            } catch (\Throwable $e) {
+                Log::warning('Menu queue unavailable; falling back to synchronous translation.', [
+                    'menu_id' => $menuModel->id,
+                    'locale' => $locale,
+                    'error' => $e->getMessage(),
+                ]);
+
+                $this->translateMenuToLocale($menuModel, $locale, $langName);
+            }
         }
     }
 
@@ -313,7 +329,7 @@ class TranslationService
             ->withoutVerifying() 
             ->withToken($this->apiKey)
             ->post($this->url, [
-                'model' => 'llama-3.1-8b-instant', 
+                'model' => 'openai/gpt-oss-20b', 
                 'messages' => [
                     ['role' => 'user', 'content' => $prompt]
                 ],
@@ -342,6 +358,12 @@ class TranslationService
 
         $result = $response->json();
         $text = $result['choices'][0]['message']['content'] ?? '{}';
+
+        $result = $response->json();
+    $text = $result['choices'][0]['message']['content'] ?? '{}';
+    $decoded = json_decode(trim($text), true) ?? [];
+
+    Log::debug('Groq raw response', ['raw' => $text, 'decoded_keys' => array_keys($decoded)]);
 
         return json_decode(trim($text), true) ?? [];
     }
