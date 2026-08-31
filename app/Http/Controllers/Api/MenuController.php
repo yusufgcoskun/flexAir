@@ -100,8 +100,8 @@ class MenuController extends Controller
             'order'     => (Menu::max('order') ?? 0) + 1,
         ]);
 
-// Kuyruk erişilemez olursa otomatik senkron fallback çalışsın.
-        $translator->dispatchTranslationsForMenu($menu);
+       // Güvenli mikro-job fırlatıcımızı tetikliyoruz
+        $translator->dispatchTranslationsForMenu($menu->id);
 
         return response()->json([
             'message' => 'Menu created successfully and translated to all languages',
@@ -145,9 +145,9 @@ class MenuController extends Controller
 
         $menu->save();
 
-        // 5. Değişiklik varsa kuyruğu tetikle; erişilemezse doğrudan çevir.
+        // 5. Değişiklik varsa kuyruğu tetikle
         if ($titleChanged) {
-            $translator->dispatchTranslationsForMenu($menu);
+            $translator->dispatchTranslationsForMenu($menu->id);
         }
 
         return response()->json([

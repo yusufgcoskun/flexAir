@@ -34,15 +34,35 @@ class TranslateMenuJob implements ShouldQueue
     {
         $menu = Menu::find($this->menuId);
 
+        Log::info('Menu translation job started', [
+            'menu_id' => $this->menuId,
+            'locale' => $this->locale,
+            'lang_name' => $this->langName,
+            'menu_exists' => (bool) $menu,
+        ]);
+
         if (!$menu) {
+            Log::warning('Menu translation job skipped because menu not found', [
+                'menu_id' => $this->menuId,
+                'locale' => $this->locale,
+            ]);
             return;
         }
 
         try {
             // Servis içindeki tekil dil çeviriciyi tetikliyoruz
             $translator->translateMenuToLocale($menu, $this->locale, $this->langName);
+            Log::info('Menu translation job completed', [
+                'menu_id' => $this->menuId,
+                'locale' => $this->locale,
+            ]);
         } catch (\Exception $e) {
-            Log::error("Menü Çeviri Job Hatası [Menü: {$this->menuId}, Dil: {$this->locale}]: " . $e->getMessage());
+            Log::error('Menu translation job failed', [
+                'menu_id' => $this->menuId,
+                'locale' => $this->locale,
+                'lang_name' => $this->langName,
+                'message' => $e->getMessage(),
+            ]);
             throw $e; // Laravel'in backoff ve tries mekanizmasının çalışması için fırlatıyoruz
         }
     }
