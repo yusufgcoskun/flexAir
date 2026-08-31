@@ -1,5 +1,5 @@
 {
-    "The :count-Stage Purification Process": "O processo de purificação de estágio :count",
+    "The :count-Stage Purification Process": "O processo de purificação em :count etapas",
     "Key advantages we provide": "Principais vantagens que oferecemos",
     "Contact Information": "Informações de contato",
     "Our Office": "Nossa sede",
@@ -14,7 +14,7 @@
     "Get in Touch": "Entre em contato",
     "Sending...": "Enviando...",
     "Please fill in all fields before sending.": "Por favor, preencha todos os campos antes de enviar.",
-    "Your message has been sent successfully!": "Seu mensagem foi enviada com sucesso!",
+    "Your message has been sent successfully!": "Sua mensagem foi enviada com sucesso!",
     "An error occurred. Please try again later.": "Ocorreu um erro. Por favor, tente novamente mais tarde.",
     "Contact": "Contato",
     "Language": "Idioma",
@@ -25,8 +25,8 @@
     "We don’t just filter air — we wash it, separate it, purify it and return it clean.": "Nós não apenas filtramos o ar — nós o lavamos, separamos, purificamos e o devolvemos limpo.",
     "FlexAir is a dual-stage air washing system that captures and cleans polluted indoor air using water-washing, high-pressure separation, and active filtration. Designed for hospitals, clinics, care homes, and sensitive indoor environments. Our product:": "O FlexAir é um sistema de lavagem de ar de duplo estágio que captura e limpa o ar ambiente poluído utilizando lavagem com água, separação de alta pressão e filtragem ativa. Projetado para hospitais, clínicas, lares de idosos e ambientes internos sensíveis. Nosso produto:",
     "How It Works?": "Como funciona?",
-    "Contact Us": "Contate-nos",
+    "Contact Us": "Entre em contato",
     "Will reduce airborne infection risk": "Reduzirá o risco de infecção transmitida pelo ar",
     "Provide dual-stage purification (water + filtration)": "Oferece purificação em duplo estágio (água + filtragem)",
-    "Is a portable, plug-and-operate device": "É um dispositivo portátil, plugue-e-use"
+    "Is a portable, plug-and-operate device": "É um dispositivo portátil, plug e use"
 }
