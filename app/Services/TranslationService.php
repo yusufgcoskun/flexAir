@@ -5,7 +5,6 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
 
 class TranslationService
 {
@@ -202,7 +201,6 @@ class TranslationService
                 if (preg_match('/^#[a-fA-F0-9]{3,6}$/', $trimmed)) continue;
                 if (strlen(preg_replace('/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/u', '', $trimmed)) === 0) continue;
 
-
                 $paths[$prefix . $key] = $value;
             }
         }
@@ -215,28 +213,45 @@ class TranslationService
 
     public function dispatchTranslationsForMenu($menuId): void
     {
-        $defaultLocale = config('app.locale', 'en');
+        $menu = \App\Models\Menu::find($menuId);
+        if (!$menu) return;
 
-        Log::info('Menu translation dispatch started', [
-            'menu_id' => $menuId,
-            'default_locale' => $defaultLocale,
-            'locale_count' => count(self::SERVER_LOCALES),
-            'locales' => array_keys(self::SERVER_LOCALES),
-        ]);
+        $defaultLocale = config('app.locale', 'en');
+        $targetLocales = [];
 
         foreach (self::SERVER_LOCALES as $locale => $langName) {
-            if ($locale === $defaultLocale) {
-                continue;
+            if ($locale === $defaultLocale) continue;
+            $targetLocales[$locale] = $langName;
+        }
+
+        // Tüm dillere tek bir prompt ile çeviri isteği atıyoruz
+        $payload = ['title' => $menu->title];
+        $localesJson = json_encode($targetLocales, JSON_UNESCAPED_UNICODE);
+        
+        $prompt = "You are a professional website translator. Translate the following JSON object's title into multiple languages specified in this target map: {$localesJson}.\n" .
+                  "Return a JSON object where keys are the language codes (e.g., 'de', 'fr', 'es') and values are the translated titles as objects or direct strings mapped to the original keys.\n" .
+                  "Format requirement: Return ONLY a valid JSON object matching the target languages structure.\n\n" . 
+                  json_encode($payload, JSON_UNESCAPED_UNICODE);
+
+        try {
+            $translatedResults = $this->callGroq($prompt);
+
+            foreach ($targetLocales as $locale => $langName) {
+                $translatedTitle = $translatedResults[$locale]['title'] ?? $translatedResults[$locale] ?? $menu->title;
+
+                \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
+                    ['menu_id' => $menu->id, 'locale' => $locale],
+                    [
+                        'title'      => $translatedTitle,
+                        'url'        => $menu->type === 'static' ? $menu->url : null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                );
             }
-
-            Log::info('Menu translation job queued', [
-                'menu_id' => $menuId,
-                'locale' => $locale,
-                'lang_name' => $langName,
-            ]);
-
-            // Job sınıfına ID ve dil detaylarını gönderiyoruz
-            \App\Jobs\TranslateMenuJob::dispatch($menuId, $locale, $langName);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error("Toplu Menü Çeviri Hatası: " . $e->getMessage());
+            throw $e;
         }
     }
 
@@ -248,24 +263,9 @@ class TranslationService
         $titlePayload = ['title' => $menu->title];
         $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
 
-        Log::info('Menu translation started', [
-            'menu_id' => $menu->id,
-            'locale' => $locale,
-            'title' => $menu->title,
-            'prompt' => $titlePrompt,
-        ]);
-
         // Zırhlı callGroq metodunu çağırıyoruz
         $translatedData = $this->callGroq($titlePrompt);
         $translatedTitle = $translatedData['title'] ?? $menu->title;
-
-        Log::info('Menu translation result', [
-            'menu_id' => $menu->id,
-            'locale' => $locale,
-            'source_title' => $menu->title,
-            'translated_title' => $translatedTitle,
-            'payload' => $translatedData,
-        ]);
 
         // Veritabanına kaydet
         \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
