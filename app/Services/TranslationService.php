@@ -35,18 +35,18 @@ class TranslationService
         $this->url = config('services.groq.api_url');
     }
 
-    public function dispatchTranslationsForPage($pageId): void
+    public function dispatchTranslationsForPage($pageId, int $baseDelay = 0): void
     {
         $defaultLocale = config('app.locale', 'en');
+        $delay = $baseDelay;
 
         foreach (self::SERVER_LOCALES as $locale => $langName) {
-            // Kaynak dili çevirmeye gerek yok
-            if ($locale === $defaultLocale) {
-                continue;
-            }
+            if ($locale === $defaultLocale) continue;
 
-            // Her dil için kuyruğa bağımsız birer iş bırakıyoruz
-            \App\Jobs\TranslatePageJob::dispatch($pageId, $locale, $langName);
+            \App\Jobs\TranslatePageJob::dispatch($pageId, $locale, $langName)
+                ->delay(now()->addSeconds($delay));
+
+            $delay += 25;
         }
     }
 
@@ -55,7 +55,7 @@ class TranslationService
         // 1. BAŞLIĞI ÇEVİR
         $titlePayload = ['title' => $page->title];
         $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
-
+        
         $translatedTitleData = $this->callGroq($titlePrompt);
         $translatedTitle = $translatedTitleData['title'] ?? $page->title;
 
@@ -156,11 +156,12 @@ class TranslationService
         if (empty($chunk)) return [];
 
         try {
-            $dataPrompt = "You are a professional website translator. Translate the text values of this JSON object into language: '{$locale}' ({$langName}). The keys are simple numeric IDs, do NOT change, modify, or translate the keys. Translate ONLY the text values. Return ONLY the translated JSON object.\n\n" . json_encode($chunk, JSON_UNESCAPED_UNICODE);
+            $dataPrompt = "You are a professional website translator. Translate the text values of this JSON object into language: '{$locale}' ({$langName}). The keys are simple numeric IDs, do NOT change, modify, or translate the keys. Translate ONLY the text values. Return ONLY the translated JSON object.\n\n"
+                . json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT); // 👈 fix burada
 
             return $this->callGroq($dataPrompt);
         } catch (\Exception $e) {
-
+            
             // 🛑 KRİTİK MÜDAHALE: Eğer hata hız limitinden (429) kaynaklanıyorsa hatayı YUTMA!
             // Direkt yukarı fırlat ki Job başarısız olsun ve Laravel bunu ileri bir tarihe ertelesin.
             if (str_contains($e->getMessage(), 'Groq API sürekli meşgul') || str_contains($e->getMessage(), 'limit aşımı')) {
@@ -171,14 +172,21 @@ class TranslationService
             if (count($chunk) > 1 && $depth < 4) {
                 $halfSize = (int)ceil(count($chunk) / 2);
                 $parts = array_chunk($chunk, $halfSize, true);
-
+                
                 $mergedResult = [];
                 foreach ($parts as $part) {
                     $mergedResult = $mergedResult + $this->translateChunkWithFallback($part, $locale, $langName, $depth + 1);
                 }
                 return $mergedResult;
             }
-
+            // 🔴 Buraya düşüyorsa artık gerçekten pes ediyoruz — bunu MUTLAKA logla
+            \Illuminate\Support\Facades\Log::warning("Çeviri başarısız, orijinal metin korundu", [
+                'locale' => $locale,
+                'depth'  => $depth,
+                'chunk'  => $chunk,
+                'error'  => $e->getMessage(),
+            ]);
+            
             return $chunk;
         }
     }
@@ -218,45 +226,16 @@ class TranslationService
 
     public function dispatchTranslationsForMenu($menuId): void
     {
-        $menu = \App\Models\Menu::find($menuId);
-        if (!$menu) return;
-
         $defaultLocale = config('app.locale', 'en');
-        $targetLocales = [];
+        $delay = 0;
 
         foreach (self::SERVER_LOCALES as $locale => $langName) {
             if ($locale === $defaultLocale) continue;
-            $targetLocales[$locale] = $langName;
-        }
 
-        // Tüm dillere tek bir prompt ile çeviri isteği atıyoruz
-        $payload = ['title' => $menu->title];
-        $localesJson = json_encode($targetLocales, JSON_UNESCAPED_UNICODE);
-        
-        $prompt = "You are a professional website translator. Translate the following JSON object's title into multiple languages specified in this target map: {$localesJson}.\n" .
-                  "Return a JSON object where keys are the language codes (e.g., 'de', 'fr', 'es') and values are the translated titles as objects or direct strings mapped to the original keys.\n" .
-                  "Format requirement: Return ONLY a valid JSON object matching the target languages structure.\n\n" . 
-                  json_encode($payload, JSON_UNESCAPED_UNICODE);
+            \App\Jobs\TranslateMenuJob::dispatch($menuId, $locale, $langName)
+                ->delay(now()->addSeconds($delay));
 
-        try {
-            $translatedResults = $this->callGroq($prompt);
-
-            foreach ($targetLocales as $locale => $langName) {
-                $translatedTitle = $translatedResults[$locale]['title'] ?? $translatedResults[$locale] ?? $menu->title;
-
-                \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
-                    ['menu_id' => $menu->id, 'locale' => $locale],
-                    [
-                        'title'      => $translatedTitle,
-                        'url'        => $menu->type === 'static' ? $menu->url : null,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]
-                );
-            }
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error("Toplu Menü Çeviri Hatası: " . $e->getMessage());
-            throw $e;
+            $delay += 10; // menü çevirisi tek küçük istek, 10sn yeterli
         }
     }
 
@@ -303,7 +282,7 @@ class TranslationService
             if ($locale === 'en') continue;
 
             $targetPath = base_path("resources/lang/{$locale}.json");
-
+            
             $chunks = array_chunk($sourceData, 15, true);
             $translatedJson = [];
 
@@ -316,7 +295,7 @@ class TranslationService
                               "2. Keep placeholders like ':count' or ':value' exactly as they are in the translated values.\n" .
                               "3. Return ONLY the final translated JSON object, nothing else.\n\n" . 
                               json_encode($chunk, JSON_UNESCAPED_UNICODE);
-
+                
                 try {
                     // callGroq artık kendi içinde 4 kere otomatik deniyor, o yüzden direkt çağırıyoruz
                     $chunkResult = $this->callGroq($dataPrompt);
@@ -329,16 +308,37 @@ class TranslationService
                     // API tamamen öldüyse süreci çökertme, orijinal metni koru
                     $translatedJson = $translatedJson + $chunk;
                 }
-
+                
                 usleep(500000); // 0.5 saniye diller arası soluklan
             }
 
             if (!is_dir(base_path('resources/lang'))) {
                 mkdir(base_path('resources/lang'), 0755, true);
             }
-
+            
             file_put_contents($targetPath, json_encode($translatedJson, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
         }
+    }
+
+    private function chunkByLength(array $numericPayload, int $maxCharsPerChunk = 2000): array
+    {
+        $chunks = [];
+        $current = [];
+        $currentLength = 0;
+
+        foreach ($numericPayload as $key => $value) {
+            $len = mb_strlen($value);
+            if ($currentLength + $len > $maxCharsPerChunk && !empty($current)) {
+                $chunks[] = $current;
+                $current = [];
+                $currentLength = 0;
+            }
+            $current[$key] = $value;
+            $currentLength += $len;
+        }
+        if (!empty($current)) $chunks[] = $current;
+
+        return $chunks;
     }
 
     private function callGroq(string $prompt, int $attempt = 1): array
@@ -347,12 +347,12 @@ class TranslationService
             ->withoutVerifying() 
             ->withToken($this->apiKey)
             ->post($this->url, [
-                'model' => 'openai/gpt-oss-20b', 
+                'model' => 'openai/gpt-oss-20b',
+                'reasoning_effort' => 'low', 
                 'messages' => [
                     ['role' => 'user', 'content' => $prompt]
                 ],
                 'temperature' => 0.1,
-                'max_tokens' => 4096, 
                 'response_format' => ['type' => 'json_object']
             ]);
 
@@ -362,11 +362,11 @@ class TranslationService
             if ($attempt >= 4) { // En fazla 4 kere şans tanı
                 throw new \Exception('Groq API sürekli meşgul veya limit aşımı: ' . $response->body());
             }
-
+            
             // Kademeli bekleme süresi (1. denemede 15sn, 2. denemede 30sn, 3. denemede 45sn bekler)
             $sleepTime = $attempt * 15; 
             sleep($sleepTime); 
-
+            
             return $this->callGroq($prompt, $attempt + 1); // Yeniden dene
         }
 
