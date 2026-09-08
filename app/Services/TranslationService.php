@@ -188,6 +188,8 @@ class TranslationService
      */
     private function getTranslatablePaths(array $array, string $prefix = ''): array
     {
+        $excludedKeys = ['type', 'enabled', 'icon', 'dark', 'image', 'photo', 'btn_url', 'btn1_url', 'btn2_url'];
+
         $paths = [];
         foreach ($array as $key => $value) {
             if (is_array($value)) {
@@ -195,11 +197,14 @@ class TranslationService
             } elseif (is_string($value) && trim($value) !== '') {
                 $trimmed = trim($value);
 
+                if (in_array($key, $excludedKeys, true)) continue; // 👈 asıl fix
+
                 if (is_numeric($trimmed)) continue;
                 if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) continue;
                 if (preg_match('/\.(jpg|jpeg|png|gif|webp|svg|ico|pdf|mp4)$/i', $trimmed)) continue;
                 if (preg_match('/^#[a-fA-F0-9]{3,6}$/', $trimmed)) continue;
                 if (strlen(preg_replace('/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ]/u', '', $trimmed)) === 0) continue;
+                if ($prefix . $key === 'og.image') continue;
 
                 $paths[$prefix . $key] = $value;
             }
