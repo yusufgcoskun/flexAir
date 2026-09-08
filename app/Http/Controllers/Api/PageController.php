@@ -291,22 +291,20 @@ class PageController extends Controller
     */
     public function translateAll(TranslationService $translator)
     {
-        // Artık veritabanı kuyruğu (database queue) kullandığımız için tarayıcı zaman aşımına uğramaz.
-        // Bu yüzden güvenle tüm sayfaları döngüyle kuyruğa gönderebiliriz.
         $pages = Page::where('is_active', true)->get();
         $results = [];
+        $pageOffset = 0;
+        $localeCount = count(TranslationService::SERVER_LOCALES) - 1; // default hariç
 
         foreach ($pages as $page) {
             try {
                 PageTranslation::where('page_id', $page->id)->update(['status' => 'stale']);
-                
-                // Olmayan metot yerine güvenli mikro-job fırlatıcımızı tetikliyoruz
-                $translator->dispatchTranslationsForPage($page->id);
-                
-                $results[$page->slug] = '✅ Translation tasks in 15 languages ​​have been successfully added to the queue.';
+                $translator->dispatchTranslationsForPage($page->id, $pageOffset);
+                $results[$page->slug] = '✅ Translation tasks in 15 languages have been successfully added to the queue.';
             } catch (\Throwable $e) {
                 $results[$page->slug] = '❌ Error: ' . $e->getMessage();
             }
+            $pageOffset += $localeCount * 25; // bir sonraki sayfa öncekinin tüm dilleri bitene kadar başlamasın
         }
 
         return response()->json([
