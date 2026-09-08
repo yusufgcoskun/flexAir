@@ -87,7 +87,7 @@ class TranslationService
             }
 
             // Temel paket boyutunu garanti olsun diye 15 yapıyoruz
-            $chunks = array_chunk($numericPayload, 15, true);
+            $chunks = $this->chunkByLength($numericPayload, 2000);
             $translatedFlat = [];
 
             foreach ($chunks as $chunk) {
@@ -283,7 +283,7 @@ class TranslationService
 
             $targetPath = base_path("resources/lang/{$locale}.json");
             
-            $chunks = array_chunk($sourceData, 15, true);
+            $chunks = $this->chunkByLength($sourceData, 2000);
             $translatedJson = [];
 
             foreach ($chunks as $chunk) {
