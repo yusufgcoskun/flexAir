@@ -88,7 +88,7 @@ class TranslationService
                     'slug' => $initialSlug,
                     'title' => $page->title,
                     'data' => $fallbackData,
-                    'status' => 'processing',
+                    'status' => 'pending',
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -97,13 +97,13 @@ class TranslationService
 
                 /*
                 * Var olan kayıt stale/failed durumundaysa
-                * yeni çeviri işlemi başlamadan processing yap.
+                * yeni çeviri işlemi başlamadan pending yap.
                 */
                 DB::table('page_translations')
                     ->where('page_id', $page->id)
                     ->where('locale', $locale)
                     ->update([
-                        'status' => 'processing',
+                        'status' => 'pending',
                         'updated_at' => now(),
                     ]);
             }
@@ -136,7 +136,7 @@ class TranslationService
                 'slug'       => $initialSlug,
                 'title'      => $page->title,
                 'data'       => $fallbackData,
-                'status'     => 'processing',
+                'status'     => 'pending',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
