@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class TranslationService
 {
@@ -35,16 +36,83 @@ class TranslationService
         $this->url = config('services.groq.api_url');
     }
 
+    public function markPermanentlyFailed(int $pageId, string $locale): void
+    {
+        DB::table('page_translations')
+            ->where('page_id', $pageId)
+            ->where('locale', $locale)
+            ->update([
+                'status' => 'failed',
+                'updated_at' => now(),
+            ]);
+    }
+
     public function dispatchTranslationsForPage($pageId, int $baseDelay = 0): void
     {
         $defaultLocale = config('app.locale', 'en');
         $delay = $baseDelay;
 
-        foreach (self::SERVER_LOCALES as $locale => $langName) {
-            if ($locale === $defaultLocale) continue;
+        $page = \App\Models\Page::find($pageId);
 
-            \App\Jobs\TranslatePageJob::dispatch($pageId, $locale, $langName)
-                ->delay(now()->addSeconds($delay));
+        if (!$page) {
+            return;
+        }
+
+        foreach (self::SERVER_LOCALES as $locale => $langName) {
+
+            if ($locale === $defaultLocale) {
+                continue;
+            }
+
+            /*
+            * Job başlamadan önce translation kaydını oluştur.
+            * Böylece /tr/slug gibi URL'ler job çalışmasını beklemeden
+            * mevcut olur ve Controller orijinal sayfayı gösterebilir.
+            */
+            $exists = DB::table('page_translations')
+                ->where('page_id', $page->id)
+                ->where('locale', $locale)
+                ->exists();
+
+            if (!$exists) {
+
+                $fallbackData = is_array($page->data)
+                    ? json_encode($page->data, JSON_UNESCAPED_UNICODE)
+                    : $page->data;
+
+                $initialSlug = Str::slug($page->title);
+
+                DB::table('page_translations')->insert([
+                    'page_id' => $page->id,
+                    'locale' => $locale,
+                    'slug' => $initialSlug,
+                    'title' => $page->title,
+                    'data' => $fallbackData,
+                    'status' => 'processing',
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+            } else {
+
+                /*
+                * Var olan kayıt stale/failed durumundaysa
+                * yeni çeviri işlemi başlamadan processing yap.
+                */
+                DB::table('page_translations')
+                    ->where('page_id', $page->id)
+                    ->where('locale', $locale)
+                    ->update([
+                        'status' => 'processing',
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            \App\Jobs\TranslatePageJob::dispatch(
+                $pageId,
+                $locale,
+                $langName
+            )->delay(now()->addSeconds($delay));
 
             $delay += 25;
         }
@@ -52,6 +120,28 @@ class TranslationService
 
     public function translatePageToLocale($page, string $locale, string $langName): array
     {
+        // 0. Sadece hiç kayıt yoksa placeholder oluştur (mevcut iyi çeviriyi asla silme)
+        $exists = DB::table('page_translations')
+            ->where('page_id', $page->id)
+            ->where('locale', $locale)
+            ->exists();
+
+        if (!$exists) {
+            $fallbackData = is_array($page->data) ? json_encode($page->data, JSON_UNESCAPED_UNICODE) : $page->data;
+            $initialSlug = Str::slug($page->title);
+
+            DB::table('page_translations')->insert([
+                'page_id'    => $page->id,
+                'locale'     => $locale,
+                'slug'       => $initialSlug,
+                'title'      => $page->title,
+                'data'       => $fallbackData,
+                'status'     => 'processing',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         // 1. BAŞLIĞI ÇEVİR
         $titlePayload = ['title' => $page->title];
         $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
@@ -70,7 +160,7 @@ class TranslationService
             $sourceArray = ['content' => $page->content];
         }
 
-        // 3. SADECE METİNLERİ AYIKLA (Filtreli)
+        // 3. SADECE METİNLERİ AYIKLA
         $flatStrings = $this->getTranslatablePaths($sourceArray);
         $savedData = null;
 
@@ -86,17 +176,15 @@ class TranslationService
                 $index++;
             }
 
-            // Temel paket boyutunu garanti olsun diye 15 yapıyoruz
             $chunks = $this->chunkByLength($numericPayload, 2000);
             $translatedFlat = [];
 
             foreach ($chunks as $chunk) {
-                // Kendi kendini iyileştiren recursive çeviri fonksiyonunu çağırıyoruz
                 $chunkResult = $this->translateChunkWithFallback($chunk, $locale, $langName);
                 if (is_array($chunkResult)) {
                     $translatedFlat = $translatedFlat + $chunkResult;
                 }
-                usleep(400000); // 0.4 saniye soluklan
+                usleep(400000);
             }
 
             // 4. MASKELENMİŞ VERİYİ ORİJİNAL İSKELETE GERİ YERLEŞTİR
@@ -129,46 +217,36 @@ class TranslationService
             $counter++;
         }
 
-        // 6. VERİTABANINA KAYDET
+        // 6. ÇEVİRİ BAŞARIYLA BİTTİ -> STATUS 'done' YAPILIYOR
         DB::table('page_translations')->updateOrInsert(
             ['page_id' => $page->id, 'locale' => $locale],
             [
-                'slug' => $slug,
-                'title' => $translatedTitle,
-                'data' => $savedData,
-                'status' => 'done',
+                'slug'          => $slug,
+                'title'         => $translatedTitle,
+                'data'          => $savedData,
+                'status'        => 'done', // Artık tamamlandı!
                 'translated_at' => now(),
-                'created_at' => now(),
-                'updated_at' => now(),
+                'updated_at'    => now(),
             ]
         );
-
-        sleep(1);
 
         return ['title' => $translatedTitle, 'data' => $savedData];
     }
 
-    /**
-     * SİHİRLİ KISIM: Eğer Groq bir pakette patlarsa, paketi otomatik ikiye bölüp tekrar dener!
-     */
     private function translateChunkWithFallback(array $chunk, string $locale, string $langName, int $depth = 0): array
     {
         if (empty($chunk)) return [];
 
         try {
             $dataPrompt = "You are a professional website translator. Translate the text values of this JSON object into language: '{$locale}' ({$langName}). The keys are simple numeric IDs, do NOT change, modify, or translate the keys. Translate ONLY the text values. Return ONLY the translated JSON object.\n\n"
-                . json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT); // 👈 fix burada
+                . json_encode($chunk, JSON_UNESCAPED_UNICODE | JSON_FORCE_OBJECT);
 
             return $this->callGroq($dataPrompt);
         } catch (\Exception $e) {
-            
-            // 🛑 KRİTİK MÜDAHALE: Eğer hata hız limitinden (429) kaynaklanıyorsa hatayı YUTMA!
-            // Direkt yukarı fırlat ki Job başarısız olsun ve Laravel bunu ileri bir tarihe ertelesin.
             if (str_contains($e->getMessage(), 'Groq API sürekli meşgul') || str_contains($e->getMessage(), 'limit aşımı')) {
                 throw $e;
             }
 
-            // Eğer hata sadece JSON formatı veya veri büyüklüğü kaynaklıysa (Orijinal mantığın) parçala
             if (count($chunk) > 1 && $depth < 4) {
                 $halfSize = (int)ceil(count($chunk) / 2);
                 $parts = array_chunk($chunk, $halfSize, true);
@@ -179,21 +257,16 @@ class TranslationService
                 }
                 return $mergedResult;
             }
-            // 🔴 Buraya düşüyorsa artık gerçekten pes ediyoruz — bunu MUTLAKA logla
-            \Illuminate\Support\Facades\Log::warning("Çeviri başarısız, orijinal metin korundu", [
+
+            Log::warning("Çeviri parçası başarısız oldu, orijinali korundu", [
                 'locale' => $locale,
-                'depth'  => $depth,
-                'chunk'  => $chunk,
                 'error'  => $e->getMessage(),
             ]);
             
-            return $chunk;
+            throw $e;
         }
     }
 
-    /**
-     * Akıllı filtreleyici (Görselleri, linkleri ve hex kodlarını eler)
-     */
     private function getTranslatablePaths(array $array, string $prefix = ''): array
     {
         $excludedKeys = ['type', 'enabled', 'icon', 'dark', 'image', 'photo', 'btn_url', 'btn1_url', 'btn2_url'];
@@ -205,7 +278,7 @@ class TranslationService
             } elseif (is_string($value) && trim($value) !== '') {
                 $trimmed = trim($value);
 
-                if (in_array($key, $excludedKeys, true)) continue; // 👈 asıl fix
+                if (in_array($key, $excludedKeys, true)) continue;
 
                 if (is_numeric($trimmed)) continue;
                 if (str_starts_with($trimmed, 'http://') || str_starts_with($trimmed, 'https://')) continue;
@@ -218,106 +291,6 @@ class TranslationService
             }
         }
         return $paths;
-    }
-
-    /**
-     * BONUS: Menü çevirisi
-    */
-
-    public function dispatchTranslationsForMenu($menuId): void
-    {
-        $defaultLocale = config('app.locale', 'en');
-        $delay = 0;
-
-        foreach (self::SERVER_LOCALES as $locale => $langName) {
-            if ($locale === $defaultLocale) continue;
-
-            \App\Jobs\TranslateMenuJob::dispatch($menuId, $locale, $langName)
-                ->delay(now()->addSeconds($delay));
-
-            $delay += 10; // menü çevirisi tek küçük istek, 10sn yeterli
-        }
-    }
-
-    /**
-     * Tek bir menü elemanını hedef dile çevirir ve veritabanına yazar.
-     */
-    public function translateMenuToLocale($menu, string $locale, string $langName): array
-    {
-        $titlePayload = ['title' => $menu->title];
-        $titlePrompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n" . json_encode($titlePayload, JSON_UNESCAPED_UNICODE);
-
-        // Zırhlı callGroq metodunu çağırıyoruz
-        $translatedData = $this->callGroq($titlePrompt);
-        $translatedTitle = $translatedData['title'] ?? $menu->title;
-
-        // Veritabanına kaydet
-        \Illuminate\Support\Facades\DB::table('menu_translations')->updateOrInsert(
-            ['menu_id' => $menu->id, 'locale' => $locale],
-            [
-                'title'      => $translatedTitle,
-                'url'        => $menu->type === 'static' ? $menu->url : null,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]
-        );
-
-        return ['title' => $translatedTitle];
-    }
-
-    /**
-     * BONUS: Blade dosyalarındaki hardcoded veriler için global JSON çevirici!
-     * resources/lang/tr.json dosyasını okur, diğer tüm dillere otomatik çevirip kaydeder.
-     */
-   public function translateGlobalJsonFiles(): void
-    {
-        $sourcePath = base_path('resources/lang/en.json');
-        if (!file_exists($sourcePath)) return;
-
-        $sourceData = json_decode(file_get_contents($sourcePath), true);
-        if (empty($sourceData)) return;
-
-        foreach (self::SERVER_LOCALES as $locale => $langName) {
-            // Kaynak dil İngilizce olduğu için İngilizceyi çevirme, atla
-            if ($locale === 'en') continue;
-
-            $targetPath = base_path("resources/lang/{$locale}.json");
-            
-            $chunks = $this->chunkByLength($sourceData, 2000);
-            $translatedJson = [];
-
-            foreach ($chunks as $chunk) {
-                // BULLETPROOF PROMPT: Llama'ya sol tarafın anahtar metin olduğunu netçe anlatıyoruz
-                $dataPrompt = "You are a professional website translator. You are given a JSON object where the KEYS are the original English strings and the VALUES are the texts to be translated.\n" .
-                              "Translate the VALUES into language: '{$locale}' ({$langName}).\n" .
-                              "CRITICAL DIRECTION:\n" .
-                              "1. Do NOT alter, translate, or modify the KEYS. The keys must remain exactly as they are in the input.\n" .
-                              "2. Keep placeholders like ':count' or ':value' exactly as they are in the translated values.\n" .
-                              "3. Return ONLY the final translated JSON object, nothing else.\n\n" . 
-                              json_encode($chunk, JSON_UNESCAPED_UNICODE);
-                
-                try {
-                    // callGroq artık kendi içinde 4 kere otomatik deniyor, o yüzden direkt çağırıyoruz
-                    $chunkResult = $this->callGroq($dataPrompt);
-                    if (is_array($chunkResult) && !empty($chunkResult)) {
-                        $translatedJson = $translatedJson + $chunkResult;
-                    } else {
-                        $translatedJson = $translatedJson + $chunk; // Boş dönerse koruma amaçlı orijinali koy
-                    }
-                } catch (\Exception $e) {
-                    // API tamamen öldüyse süreci çökertme, orijinal metni koru
-                    $translatedJson = $translatedJson + $chunk;
-                }
-                
-                usleep(500000); // 0.5 saniye diller arası soluklan
-            }
-
-            if (!is_dir(base_path('resources/lang'))) {
-                mkdir(base_path('resources/lang'), 0755, true);
-            }
-            
-            file_put_contents($targetPath, json_encode($translatedJson, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        }
     }
 
     private function chunkByLength(array $numericPayload, int $maxCharsPerChunk = 2000): array
@@ -348,7 +321,7 @@ class TranslationService
             ->withToken($this->apiKey)
             ->post($this->url, [
                 'model' => 'openai/gpt-oss-20b',
-                'reasoning_effort' => 'low', 
+                'reasoning_effort' => 'low',
                 'messages' => [
                     ['role' => 'user', 'content' => $prompt]
                 ],
@@ -356,18 +329,15 @@ class TranslationService
                 'response_format' => ['type' => 'json_object']
             ]);
 
-        // 🚀 YOĞUNLUK VE SUNUCU HATALARINI HAVADA YAKALA
-        // 429 (Rate Limit), 500, 503 (Over Capacity) veya yanıt içinde "over capacity" geçiyorsa
         if ($response->status() === 429 || $response->status() === 500 || $response->status() === 503 || str_contains($response->body(), 'over capacity')) {
-            if ($attempt >= 4) { // En fazla 4 kere şans tanı
+            if ($attempt >= 4) {
                 throw new \Exception('Groq API sürekli meşgul veya limit aşımı: ' . $response->body());
             }
             
-            // Kademeli bekleme süresi (1. denemede 15sn, 2. denemede 30sn, 3. denemede 45sn bekler)
             $sleepTime = $attempt * 15; 
             sleep($sleepTime); 
             
-            return $this->callGroq($prompt, $attempt + 1); // Yeniden dene
+            return $this->callGroq($prompt, $attempt + 1);
         }
 
         if (!$response->successful()) {

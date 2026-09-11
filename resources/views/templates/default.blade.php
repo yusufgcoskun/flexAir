@@ -44,7 +44,7 @@
 @if($section['type'] === 'hero')
 {{-- ═══ HERO ═══ --}}
 <section class="py-20 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden">
-    <div class="pt-20 max-w-7xl mx-auto px-4 sm:px-10">
+    <div class="py-10 max-w-7xl mx-auto px-4 sm:px-10">
         @if(!empty($d['image']))
         <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             <div class="flex-1" data-aos="fade-right">

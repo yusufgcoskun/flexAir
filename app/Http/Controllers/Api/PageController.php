@@ -61,36 +61,81 @@ class PageController extends Controller
     {
         App::setLocale($locale);
 
+        // Önce bu slug'a ait HERHANGİ bir çeviri kaydı var mı bak (page_id bulmak için)
         $translation = PageTranslation::where('locale', $locale)
             ->where('slug', $slug)
-            ->where('status', 'done')
             ->with('page')
             ->first();
 
-        if (!$translation || !$translation->page || !$translation->page->is_active) {
+        if (!$translation) {
+
+            /*
+            * Translation kaydı henüz oluşturulmamış olabilir.
+            *
+            * Örneğin yeni oluşturulan sayfada job henüz çalışmadıysa
+            * /tr/... URL'si için page_translations kaydı bulunmayabilir.
+            *
+            * Bu durumda slug'ın İngilizce/orijinal Page slug'ı olduğunu
+            * varsayarak orijinal sayfayı bulmaya çalışıyoruz.
+            */
+            $originalPage = Page::where('slug', $slug)
+                ->where('is_active', true)
+                ->first();
+
+            if (!$originalPage) {
+                abort(404);
+            }
+
+            view()->share('currentLocale', $locale);
+            view()->share('pageForLocale', $originalPage);
+            view()->share('originalPage', $originalPage);
+            view()->share('isUntranslated', true);
+            view()->share(
+                'untranslatedLangName',
+                TranslationService::SERVER_LOCALES[$locale] ?? $locale
+            );
+
+            return view(
+                'templates.' . $originalPage->template,
+                ['page' => $originalPage]
+            );
+        }
+
+        if (!$translation->page || !$translation->page->is_active) {
             abort(404);
         }
 
         $page = $translation->page;
 
-        $localizedPage = clone $page;
-        $localizedPage->title = $translation->title;
-        $localizedPage->slug  = $translation->slug;
-        $localizedPage->setRawAttributes(
-            array_merge($localizedPage->getAttributes(), [
-                'data' => json_encode($translation->data),
-            ])
-        );
-        $localizedPage->data = $translation->data;
+        // ✅ Çeviri TAM olarak bitmiş — normal localized render
+        if ($translation->status === 'done') {
+            $localizedPage = clone $page;
+            $localizedPage->title = $translation->title;
+            $localizedPage->slug  = $translation->slug;
+            $localizedPage->setRawAttributes(
+                array_merge($localizedPage->getAttributes(), [
+                    'data' => json_encode($translation->data),
+                ])
+            );
+            $localizedPage->data = $translation->data;
 
+            view()->share('currentLocale', $locale);
+            view()->share('pageForLocale', $localizedPage);
+            view()->share('pageTranslation', $translation);
+            view()->share('originalPage', $page);
+            view()->share('isUntranslated', false);
+
+            return view('templates.' . $localizedPage->template, ['page' => $localizedPage]);
+        }
+
+        // 🔄 Çeviri henüz bitmemiş / başarısız (processing, failed, stale)
+        // → ORİJİNAL sayfayı göster, banner ile uyar
         view()->share('currentLocale', $locale);
-        view()->share('pageForLocale', $localizedPage);
-        view()->share('pageTranslation', $translation);
-        view()->share('originalPage', $page);
+        view()->share('pageForLocale', $page);
+        view()->share('isUntranslated', true);
+        view()->share('untranslatedLangName', TranslationService::SERVER_LOCALES[$locale] ?? $locale);
 
-        $page = $localizedPage;
-
-        return view('templates.' . $page->template, compact('page'));
+        return view('templates.' . $page->template, ['page' => $page]);
     }
 
     /*

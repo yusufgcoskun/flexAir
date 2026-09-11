@@ -285,10 +285,16 @@
             </div>
         </nav>
     </header>
+    
+    @if(!empty($isUntranslated) && $isUntranslated)
+    <div id="translation-banner" class="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm text-center py-2.5 px-4">
+        ⚠️ This page has not yet been translated into {{ $untranslatedLangName ?? 'this language' }}.
+        Showing the original version.
+    </div>
+    @endif
 
     {{-- CONTENT --}}
     @yield('content')
-
     {{-- FOOTER --}}
     @php
         $contactPage = \App\Models\Page::where('template','contact')->where('is_active',true)->first();
@@ -343,180 +349,197 @@
          i18n CLIENT-SIDE: dropdown toggle + ad-hoc çeviri
          ══════════════════════════════════════════════ --}}
     <script>
-    (function () {
-        const SERVER_LOCALES = @json(array_keys($localeDisplay));
-        const LOCALE_NAMES   = @json(array_map(fn($l) => $l['name'], $localeDisplay));
-        const CURRENT_LOCALE = @json($currentLocale);
-        const ORIGINAL_SLUG  = @json($originalPage->slug ?? '');
-        const TRANSLATE_URL  = @json(url('/api/translate-adhoc'));
-        const IS_PREVIEW = @json(request()->has('preview_lang'));
-        // locale => path haritası (örn. {"tr": "/tr/ana-sayfa", "en": "/home"})
-        // Her dilin KENDİ doğru slug'ını içerir, ORIGINAL_SLUG'ı asla varsayma.
-        const LOCALE_PATHS   = @json($hreflangLinks);
+        (function () {
+            const SERVER_LOCALES = @json(array_keys($localeDisplay));
+            const LOCALE_NAMES   = @json(array_map(fn($l) => $l['name'], $localeDisplay));
+            const CURRENT_LOCALE = @json($currentLocale);
+            const ORIGINAL_SLUG  = @json($originalPage->slug ?? '');
+            const TRANSLATE_URL  = @json(url('/api/translate-adhoc'));
+            const IS_PREVIEW = @json(request()->has('preview_lang'));
+            // locale => path haritası (örn. {"tr": "/tr/ana-sayfa", "en": "/home"})
+            // Her dilin KENDİ doğru slug'ını içerir, ORIGINAL_SLUG'ı asla varsayma.
+            const LOCALE_PATHS   = @json($hreflangLinks);
 
-        // Hedef dil için doğru path'i bulur. Server-side çevirisi yoksa null döner.
-        function getLocalizedPath(locale) {
-            return LOCALE_PATHS[locale] || null;
-        }
-
-        // Path'i origin ile birleştirir (path zaten '/' ile başlar)
-        function url(path) {
-            return window.location.origin + path;
-        }
-
-        // ── Dropdown toggle ─────────────────────────
-        const btn   = document.getElementById('lang-switcher-btn');
-        const menu  = document.getElementById('lang-switcher-menu');
-        if (btn && menu) {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                menu.classList.toggle('open');
-            });
-            document.addEventListener('click', (e) => {
-                if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
-            });
-        }
-
-        // ── Ad-hoc çeviri: localStorage cache key ───
-        function cacheKey(locale, slug) {
-            return `flexair_i18n_${locale}_${slug}`;
-        }
-
-        function getBrowserLocale() {
-            const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-            return lang.split('-')[0]; // 'pt-BR' -> 'pt'
-        }
-
-        function applyTranslation(data, title) {
-            // data ve title sayfa içeriğini günceller.
-            // Basit yaklaşım: [data-i18n-key] attribute'lu elementleri eşler.
-            // Bu projede her template farklı yapıda olduğundan,
-            // burada sayfa <title> ve genel metinleri güncelliyoruz.
-            if (title) document.title = title;
-
-            // window.__I18N_DATA__ global olarak erişilebilir kılınır;
-            // template'ler isterse buradan okuyup kendini güncelleyebilir.
-            window.__I18N_DATA__ = data;
-            window.dispatchEvent(new CustomEvent('flexair:i18n-applied', { detail: { data, title } }));
-        }
-
-        function showBanner(localeName) {
-            const banner = document.getElementById('i18n-banner');
-            const text   = document.getElementById('i18n-banner-text');
-            if (!banner || !text) return;
-            text.textContent = `This page was automatically translated to ${localeName}.`;
-            banner.style.display = 'block';
-        }
-
-        function setLoading(isLoading) {
-            const loader = document.getElementById('i18n-loading');
-            if (loader) loader.classList.toggle('active', isLoading);
-        }
-
-        async function adhocTranslate(locale) {
-            if (!ORIGINAL_SLUG) return;
-
-            const key = cacheKey(locale, ORIGINAL_SLUG);
-            const cached = localStorage.getItem(key);
-
-            if (cached) {
-                try {
-                    const parsed = JSON.parse(cached);
-                    applyTranslation(parsed.data, parsed.title);
-                    showBanner(LOCALE_NAMES[locale] || locale);
-                    return;
-                } catch (e) { /* cache bozuksa devam et, yeniden çevir */ }
+            // Hedef dil için doğru path'i bulur. Server-side çevirisi yoksa null döner.
+            function getLocalizedPath(locale) {
+                return LOCALE_PATHS[locale] || null;
             }
 
-            setLoading(true);
-            try {
-                const res = await fetch(TRANSLATE_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({
-                        slug: ORIGINAL_SLUG,
-                        locale: locale,
-                        language_name: LOCALE_NAMES[locale] || locale,
-                    }),
+            // Path'i origin ile birleştirir (path zaten '/' ile başlar)
+            function url(path) {
+                return window.location.origin + path;
+            }
+
+            // ── Dropdown toggle ─────────────────────────
+            const btn   = document.getElementById('lang-switcher-btn');
+            const menu  = document.getElementById('lang-switcher-menu');
+            if (btn && menu) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    menu.classList.toggle('open');
                 });
-
-                if (!res.ok) throw new Error('Translation request failed');
-
-                const result = await res.json();
-                localStorage.setItem(key, JSON.stringify(result));
-                applyTranslation(result.data, result.title);
-                showBanner(LOCALE_NAMES[locale] || locale);
-            } catch (e) {
-                console.error('i18n adhoc translate failed:', e);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        // ── "Diğer diller" tıklanınca: tarayıcı dilini algıla ──
-        function handleOtherLanguages() {
-            const browserLocale = getBrowserLocale();
-
-            if (browserLocale === 'en' || browserLocale === CURRENT_LOCALE) {
-                return; // zaten doğru dildeyiz
+                document.addEventListener('click', (e) => {
+                    if (!menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+                });
             }
 
-            if (SERVER_LOCALES.includes(browserLocale)) {
-                const path = getLocalizedPath(browserLocale);
-                if (path) {
-                    window.location.href = url(path);
-                } else {
-                    // Bu dil için henüz çeviri yapılmamış, ad-hoc'a düş
-                    adhocTranslate(browserLocale);
+            // ── Ad-hoc çeviri: localStorage cache key ───
+            function cacheKey(locale, slug) {
+                return `flexair_i18n_${locale}_${slug}`;
+            }
+
+            function getBrowserLocale() {
+                const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+                return lang.split('-')[0]; // 'pt-BR' -> 'pt'
+            }
+
+            function applyTranslation(data, title) {
+                // data ve title sayfa içeriğini günceller.
+                // Basit yaklaşım: [data-i18n-key] attribute'lu elementleri eşler.
+                // Bu projede her template farklı yapıda olduğundan,
+                // burada sayfa <title> ve genel metinleri güncelliyoruz.
+                if (title) document.title = title;
+
+                // window.__I18N_DATA__ global olarak erişilebilir kılınır;
+                // template'ler isterse buradan okuyup kendini güncelleyebilir.
+                window.__I18N_DATA__ = data;
+                window.dispatchEvent(new CustomEvent('flexair:i18n-applied', { detail: { data, title } }));
+            }
+
+            function showBanner(localeName) {
+                const banner = document.getElementById('i18n-banner');
+                const text   = document.getElementById('i18n-banner-text');
+                if (!banner || !text) return;
+                text.textContent = `This page was automatically translated to ${localeName}.`;
+                banner.style.display = 'block';
+            }
+
+            function setLoading(isLoading) {
+                const loader = document.getElementById('i18n-loading');
+                if (loader) loader.classList.toggle('active', isLoading);
+            }
+
+            async function adhocTranslate(locale) {
+                if (!ORIGINAL_SLUG) return;
+
+                const key = cacheKey(locale, ORIGINAL_SLUG);
+                const cached = localStorage.getItem(key);
+
+                if (cached) {
+                    try {
+                        const parsed = JSON.parse(cached);
+                        applyTranslation(parsed.data, parsed.title);
+                        showBanner(LOCALE_NAMES[locale] || locale);
+                        return;
+                    } catch (e) { /* cache bozuksa devam et, yeniden çevir */ }
                 }
-                return;
+
+                setLoading(true);
+                try {
+                    const res = await fetch(TRANSLATE_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify({
+                            slug: ORIGINAL_SLUG,
+                            locale: locale,
+                            language_name: LOCALE_NAMES[locale] || locale,
+                        }),
+                    });
+
+                    if (!res.ok) throw new Error('Translation request failed');
+
+                    const result = await res.json();
+                    localStorage.setItem(key, JSON.stringify(result));
+                    applyTranslation(result.data, result.title);
+                    showBanner(LOCALE_NAMES[locale] || locale);
+                } catch (e) {
+                    console.error('i18n adhoc translate failed:', e);
+                } finally {
+                    setLoading(false);
+                }
             }
 
-            // Egzotik dil → client-side ad-hoc çeviri
-            adhocTranslate(browserLocale);
-            if (menu) menu.classList.remove('open');
-        }
+            // ── "Diğer diller" tıklanınca: tarayıcı dilini algıla ──
+            function handleOtherLanguages() {
+                const browserLocale = getBrowserLocale();
 
-        document.getElementById('lang-switcher-other')?.addEventListener('click', handleOtherLanguages);
-        document.getElementById('lang-switcher-other-mobile')?.addEventListener('click', handleOtherLanguages);
-        document.getElementById('lang-switcher-btn-mobile')?.addEventListener('click', handleOtherLanguages);
+                if (browserLocale === 'en' || browserLocale === CURRENT_LOCALE) {
+                    return; // zaten doğru dildeyiz
+                }
 
-        // ── İngilizce'ye geri dön ───────────────────
-        document.getElementById('i18n-revert-btn')?.addEventListener('click', function (e) {
-            e.preventDefault();
-            const key = cacheKey(getBrowserLocale(), ORIGINAL_SLUG);
-            localStorage.removeItem(key);
-
-            if (CURRENT_LOCALE === 'en') {
-                // Aynı sayfadaydık, ad-hoc çeviri geri alınıyor: sayfayı yenile
-                window.location.reload();
-            } else {
-                window.location.href = `/${ORIGINAL_SLUG}`;
-            }
-        });
-
-        // ── Sayfa yüklenince otomatik kontrol ───────
-        // Eğer kullanıcı EN sayfadaysa VE server-side çevirisi yoksa VE
-        // tarayıcı dili farklıysa → otomatik öneri/çeviri yap.
-        document.addEventListener('DOMContentLoaded', function () {
-            const browserLocale = getBrowserLocale();
-
-            if (CURRENT_LOCALE !== 'en') return; // zaten çevrili bir sayfadayız
-            if (browserLocale === 'en') return;
-
-            if (SERVER_LOCALES.includes(browserLocale)) {
-                // Server-side versiyon mevcut, sessizce yönlendir
-                // (yalnızca kullanıcı ilk kez geliyorsa — localStorage flag ile tekrar yönlendirmeyi önle)
-                const redirFlag = `flexair_i18n_redirected_${browserLocale}`;
-                if (!IS_PREVIEW && !sessionStorage.getItem(redirFlag)) {  // ← sadece buraya ekle
-                    sessionStorage.setItem(redirFlag, '1');
+                if (SERVER_LOCALES.includes(browserLocale)) {
                     const path = getLocalizedPath(browserLocale);
-                    if (path) window.location.href = url(path);
+                    if (path) {
+                        window.location.href = url(path);
+                    } else {
+                        // Bu dil için henüz çeviri yapılmamış, ad-hoc'a düş
+                        adhocTranslate(browserLocale);
+                    }
+                    return;
                 }
-                return;
+
+                // Egzotik dil → client-side ad-hoc çeviri
+                adhocTranslate(browserLocale);
+                if (menu) menu.classList.remove('open');
             }
+
+            document.getElementById('lang-switcher-other')?.addEventListener('click', handleOtherLanguages);
+            document.getElementById('lang-switcher-other-mobile')?.addEventListener('click', handleOtherLanguages);
+            document.getElementById('lang-switcher-btn-mobile')?.addEventListener('click', handleOtherLanguages);
+
+            // ── İngilizce'ye geri dön ───────────────────
+            document.getElementById('i18n-revert-btn')?.addEventListener('click', function (e) {
+                e.preventDefault();
+                const key = cacheKey(getBrowserLocale(), ORIGINAL_SLUG);
+                localStorage.removeItem(key);
+
+                if (CURRENT_LOCALE === 'en') {
+                    // Aynı sayfadaydık, ad-hoc çeviri geri alınıyor: sayfayı yenile
+                    window.location.reload();
+                } else {
+                    window.location.href = `/${ORIGINAL_SLUG}`;
+                }
+            });
+
+            // ── Sayfa yüklenince otomatik kontrol ───────
+            // Eğer kullanıcı EN sayfadaysa VE server-side çevirisi yoksa VE
+            // tarayıcı dili farklıysa → otomatik öneri/çeviri yap.
+            document.addEventListener('DOMContentLoaded', function () {
+                const browserLocale = getBrowserLocale();
+
+                if (CURRENT_LOCALE !== 'en') return; // zaten çevrili bir sayfadayız
+                if (browserLocale === 'en') return;
+
+                if (SERVER_LOCALES.includes(browserLocale)) {
+                    // Server-side versiyon mevcut, sessizce yönlendir
+                    // (yalnızca kullanıcı ilk kez geliyorsa — localStorage flag ile tekrar yönlendirmeyi önle)
+                    const redirFlag = `flexair_i18n_redirected_${browserLocale}`;
+                    if (!IS_PREVIEW && !sessionStorage.getItem(redirFlag)) {  // ← sadece buraya ekle
+                        sessionStorage.setItem(redirFlag, '1');
+                        const path = getLocalizedPath(browserLocale);
+                        if (path) window.location.href = url(path);
+                    }
+                    return;
+                }
+            });
+        })();
+        document.addEventListener('DOMContentLoaded', function () {
+            const header = document.getElementById('navbar');
+            const banner = document.getElementById('translation-banner');
+
+            function adjustBannerOffset() {
+                if (header && banner) {
+                    banner.style.marginTop = header.offsetHeight + 'px';
+                }
+            }
+
+            adjustBannerOffset();
+            window.addEventListener('resize', adjustBannerOffset);
+
+            // Logo/font gibi geç yüklenen içerikler yüzünden yükseklik sonradan değişebilir,
+            // bir de load event'inde tekrar hesapla (görseller tam yüklenince kesinleşsin)
+            window.addEventListener('load', adjustBannerOffset);
         });
-    })();
     </script>
 </body>
 </html>

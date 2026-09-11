@@ -80,7 +80,7 @@
                                     <input type="text" class="field-input slide-title" value="{{ $slide['title'] ?? '' }}" placeholder="FlexAir Technology"></div>
                             </div>
                             <div><label class="field-label capitalize">Description</label>
-                                <textarea class="field-input slide-description" rows="2" placeholder="Description...">{{ $slide['description'] ?? '' }}</textarea></div>
+                                <textarea class="field-input slide-description" rows="10" placeholder="Description...">{{ $slide['description'] ?? '' }}</textarea></div>
                             <div>
                                 <label class="field-label capitalize">Background Image <span class="text-gray-400 font-normal normal-case">(empty = blue gradient)</span></label>
                                 <div class="bullet-row flex items-center gap-2">
@@ -153,7 +153,7 @@
                     </div>
                     <div>
                         <label class="field-label capitalize">Section Subtitle</label>
-                        <textarea id="features_subtext" rows="2" class="field-input">{{ $page->data['features_section']['subtext'] ?? '' }}</textarea>
+                        <textarea id="features_subtext" rows="10" class="field-input">{{ $page->data['features_section']['subtext'] ?? '' }}</textarea>
                     </div>
 
                     {{-- Features Bullets --}}
@@ -205,7 +205,7 @@
                         </div>
                         <div>
                             <label class="field-label capitalize">Description</label>
-                            <textarea class="field-input card-text" rows="2" placeholder="Card description...">{{ $card['text'] ?? '' }}</textarea>
+                            <textarea class="field-input card-text" rows="10" placeholder="Card description...">{{ $card['text'] ?? '' }}</textarea>
                         </div>
                         <div>
                             <label class="field-label capitalize">Icon</label>
@@ -325,9 +325,9 @@
                     <div><label class="field-label capitalize">Title</label>
                         <input id="mission_heading" type="text" value="{{ $page->data['mission']['heading'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Quote Text</label>
-                        <textarea id="mission_quote" rows="3" class="field-input">{{ $page->data['mission']['quote'] ?? '' }}</textarea></div>
+                        <textarea id="mission_quote" rows="10" class="field-input">{{ $page->data['mission']['quote'] ?? '' }}</textarea></div>
                     <div><label class="field-label capitalize">Subtitle</label>
-                        <textarea id="mission_text" rows="3" class="field-input">{{ $page->data['mission']['text'] ?? '' }}</textarea></div>
+                        <textarea id="mission_text" rows="10" class="field-input">{{ $page->data['mission']['text'] ?? '' }}</textarea></div>
                     <div>
                         <label class="field-label capitalize">Target List</label>
                         <div id="mission_targets_list" class="space-y-2 mb-2">
@@ -381,7 +381,7 @@
                     <div><label class="field-label capitalize">Section Title</label>
                         <input id="team_heading" type="text" value="{{ $page->data['team']['heading'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Section Subtitle</label>
-                        <textarea id="team_subtext" rows="2" class="field-input">{{ $page->data['team']['subtext'] ?? '' }}</textarea></div>
+                        <textarea id="team_subtext" rows="10" class="field-input">{{ $page->data['team']['subtext'] ?? '' }}</textarea></div>
                     <div class="border-t pt-4 space-y-3">
                         <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Team Member</p>
                         <div><label class="field-label capitalize">Full Name</label>
@@ -389,7 +389,7 @@
                         <div><label class="field-label capitalize">Title</label>
                             <input id="member_title" type="text" value="{{ $page->data['team']['member']['title'] ?? '' }}" class="field-input"></div>
                         <div><label class="field-label capitalize">Biography</label>
-                            <textarea id="member_bio" rows="3" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
+                            <textarea id="member_bio" rows="10" class="field-input">{{ $page->data['team']['member']['bio'] ?? '' }}</textarea></div>
                         <div><label class="field-label capitalize">Photo URL</label>
                             <div class="bullet-row flex items-center gap-2">
                                 @if(!empty($page->data['team']['member']['photo']))<img src="{{ $page->data['team']['member']['photo'] }}" id="member_photo_preview" class="w-10 h-10 rounded-full object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
@@ -559,7 +559,7 @@
                     <div><label class="field-label capitalize">Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Description</label>
-                        <textarea id="hero_text" rows="3" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
+                        <textarea id="hero_text" rows="10" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
 
@@ -582,7 +582,7 @@
                         <div><label class="field-label capitalize">Title</label>
                             <input type="text" class="field-input app-title" value="{{ $app['title'] ?? '' }}" placeholder="Hospitals"></div>
                         <div><label class="field-label capitalize">Description</label>
-                            <textarea class="field-input app-text" rows="2" placeholder="Description...">{{ $app['text'] ?? '' }}</textarea></div>
+                            <textarea class="field-input app-text" rows="10" placeholder="Description...">{{ $app['text'] ?? '' }}</textarea></div>
                         <div><label class="field-label capitalize">Image URL</label>
                             <div class="bullet-row flex items-center gap-2">
                                 @if(!empty($app['image']))<img src="{{ $app['image'] ?? '' }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
@@ -615,7 +615,7 @@
                     <div><label class="field-label capitalize">Title</label>
                         <input id="hero_title" type="text" value="{{ $page->data['hero']['title'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Subtitle</label>
-                        <textarea id="hero_text" rows="2" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
+                        <textarea id="hero_text" rows="10" class="field-input">{{ $page->data['hero']['text'] ?? '' }}</textarea></div>
                 </div>
             </div>
 
@@ -625,13 +625,13 @@
                 </h2>
                 <div class="space-y-4">
                     <div><label class="field-label capitalize">Address</label>
-                        <textarea id="contact_address" rows="2" class="field-input">{{ $page->data['contact']['address'] ?? '' }}</textarea></div>
+                        <textarea id="contact_address" rows="10" class="field-input">{{ $page->data['contact']['address'] ?? '' }}</textarea></div>
                     <div><label class="field-label capitalize">Phone</label>
                         <input id="contact_phone" type="text" value="{{ $page->data['contact']['phone'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Email</label>
                         <input id="contact_email" type="email" value="{{ $page->data['contact']['email'] ?? '' }}" class="field-input"></div>
                     <div><label class="field-label capitalize">Google Maps Embed URL</label>
-                        <textarea id="contact_map" rows="3" class="field-input font-mono text-xs">{{ $page->data['contact']['map_embed'] ?? '' }}</textarea></div>
+                        <textarea id="contact_map" rows="10" class="field-input font-mono text-xs">{{ $page->data['contact']['map_embed'] ?? '' }}</textarea></div>
                 </div>
             </div>
 
@@ -697,7 +697,7 @@
                         @if($type === 'hero')
                             <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-hero-title" value="{{ $d['title'] ?? '' }}" placeholder="Title"></div>
                             <div><label class="field-label capitalize">Subtitle</label><input type="text" class="field-input sec-hero-subtitle" value="{{ $d['subtitle'] ?? '' }}" placeholder="Subtitle"></div>
-                            <div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
+                            <div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="10" placeholder="Description...">{{ $d['description'] ?? '' }}</textarea></div>
                             <div><label class="field-label capitalize">Image <span class="text-gray-400 font-normal normal-case">(optional)</span></label>
                                 <div class="bullet-row flex items-center gap-2">
                                     @if(!empty($d['image']))<img src="{{ $d['image'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
@@ -755,7 +755,7 @@
                                             <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                         </div>
                                         <input type="text" class="field-input sec-card-title" value="{{ $card['title'] ?? '' }}" placeholder="Card Title">
-                                        <textarea class="field-input sec-card-text" rows="2" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
+                                        <textarea class="field-input sec-card-text" rows="10" placeholder="Description...">{{ $card['text'] ?? '' }}</textarea>
                                         <div><label class="field-label capitalize">Icon or Image</label>
                                             <div class="space-y-2">
                                                 <div class="flex gap-2 mb-2">
@@ -804,7 +804,7 @@
                             <div><label class="field-label capitalize">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Free text...">{{ $d['body'] ?? '' }}</textarea></div>
                         @elseif($type === 'cta')
                             <div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cta-heading" value="{{ $d['heading'] ?? '' }}" placeholder="Take action!"></div>
-                            <div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Short description...">{{ $d['text'] ?? '' }}</textarea></div>
+                            <div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="10" placeholder="Short description...">{{ $d['text'] ?? '' }}</textarea></div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div><label class="field-label capitalize">1st Button</label><input type="text" class="field-input sec-cta-btn1-text" value="{{ $d['btn1_text'] ?? '' }}" placeholder="Contact Us"></div>
                                 <div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" value="{{ $d['btn1_url'] ?? '' }}" placeholder="/contact"></div>
@@ -824,7 +824,7 @@
                                         </div>
                                         <input type="text" class="field-input sec-member-name" value="{{ $member['name'] ?? '' }}" placeholder="Full Name">
                                         <input type="text" class="field-input sec-member-title" value="{{ $member['title'] ?? '' }}" placeholder="Title">
-                                        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography...">{{ $member['bio'] ?? '' }}</textarea>
+                                        <textarea class="field-input sec-member-bio" rows="10" placeholder="Biography...">{{ $member['bio'] ?? '' }}</textarea>
                                         <div class="bullet-row flex items-center gap-2">
                                             @if(!empty($member['photo']))<img src="{{ $member['photo'] }}" class="w-10 h-10 rounded-lg object-cover border border-gray-200 flex-shrink-0 preview-thumb">@endif
                                             <input type="text" class="field-input sec-member-photo image-url-input" value="{{ $member['photo'] ?? '' }}" placeholder="Photo URL">
@@ -915,7 +915,7 @@
                         
                         <div>
                             <label class="field-label capitalize">Share Description</label>
-                            <textarea id="ogDescription" rows="2"
+                            <textarea id="ogDescription" rows="10"
                                 class="field-input"
                                 placeholder="Short description shown below the link on social media">{{ $page->data['og']['description'] ?? '' }}</textarea>
                         </div>
@@ -1676,12 +1676,12 @@ function collapseSection(btn) {
 function addSection(type) {
     const list = document.getElementById('default_sections_list');
     const templates = {
-        hero:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-hero-title" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
-        bullets: () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-bullets-heading" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-bullets-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-bullets-description" rows="3" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
+        hero:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-hero-title" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-hero-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-hero-description" rows="10" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Image</label><div class="flex gap-2"><input type="text" class="field-input sec-hero-image image-url-input" placeholder="storage/uploads/..."><button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2.5 py-2 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-sm transition">📁</button></div></div><div><label class="field-label capitalize">Bullet List</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">Button Text</label><input type="text" class="field-input sec-hero-btn-text" placeholder="More Info"></div><div><label class="field-label capitalize">Button URL</label><input type="text" class="field-input sec-hero-btn-url" placeholder="#"></div></div>`,
+        bullets: () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-bullets-heading" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-bullets-subtitle" placeholder="Sub Text"></div><div><label class="field-label capitalize">Description</label><textarea class="field-input sec-bullets-description" rows="10" placeholder="Description..."></textarea></div><div><label class="field-label capitalize">Maddeler</label><div class="sec-bullets-list space-y-2 mb-2"></div><button type="button" onclick="addSectionBullet(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Bullet</button></div>`,
         cards:   () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cards-heading" placeholder="Title"></div><div><label class="field-label capitalize">Sub Title</label><input type="text" class="field-input sec-cards-subtitle" placeholder="Sub Text"></div><div class="flex items-center gap-2"><input type="checkbox" class="sec-cards-dark w-4 h-4 accent-blue-600"><label class="text-xs font-semibold text-gray-600">Dark Theme</label></div><div><label class="field-label capitalize">Cards</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addSectionCard(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Card</button></div>`,
         images:  () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-images-heading" placeholder="Gallery Title"></div><div><label class="field-label capitalize">Images</label><div class="sec-items-list space-y-2 mb-2"></div><button type="button" onclick="addSectionImageRow(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Image</button></div>`,
         text:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-text-heading" placeholder="Title (Optional)"></div><div><label class="field-label capitalize">Text</label><textarea class="field-input sec-text-body" rows="6" placeholder="Serbest Text..."></textarea></div>`,
-        cta:     () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cta-heading" placeholder="Lets go!"></div><div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="2" placeholder="Description..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="More Info"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
+        cta:     () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-cta-heading" placeholder="Lets go!"></div><div><label class="field-label capitalize">Text</label><textarea class="field-input sec-cta-text" rows="10" placeholder="Description..."></textarea></div><div class="grid grid-cols-2 gap-3"><div><label class="field-label capitalize">1. Button</label><input type="text" class="field-input sec-cta-btn1-text" placeholder="Contact Now"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn1-url" placeholder="/contact"></div><div><label class="field-label capitalize">2. Button</label><input type="text" class="field-input sec-cta-btn2-text" placeholder="More Info"></div><div><label class="field-label capitalize">URL</label><input type="text" class="field-input sec-cta-btn2-url" placeholder="/features"></div></div>`,
         team:    () => `<div><label class="field-label capitalize">Title</label><input type="text" class="field-input sec-team-heading" placeholder="Our Team"></div><div><label class="field-label capitalize">Sub Text</label><input type="text" class="field-input sec-team-subtext" placeholder=""></div><div><label class="field-label capitalize">Members</label><div class="sec-items-list space-y-3 mb-2"></div><button type="button" onclick="addTeamMember(this)" class="w-full py-1.5 rounded-xl border-2 border-dashed border-gray-200 text-xs text-gray-400 hover:border-blue-400 hover:text-blue-500 transition">+ Add Member</button></div>`,
     };
     const labels = { hero:'Hero', bullets:'Bullet List', cards:'Cards', images:'Gallery', text:'Text Block', cta:'Call to Action', team:'Team' };
@@ -1734,7 +1734,7 @@ function addSectionCard(btn) {
             <button type="button" onclick="removeRow(this)" class="text-red-400"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </div>
         <input type="text" class="field-input sec-card-title" placeholder="Card Title">
-        <textarea class="field-input sec-card-text" rows="2" placeholder="Description..."></textarea>
+        <textarea class="field-input sec-card-text" rows="10" placeholder="Description..."></textarea>
         <div>
             <label class="field-label capitalize">Icon or Image</label>
             <div class="space-y-2">
@@ -1789,7 +1789,7 @@ function addTeamMember(btn) {
         </div>
         <input type="text" class="field-input sec-member-name" placeholder="Full Name">
         <input type="text" class="field-input sec-member-title" placeholder="Title">
-        <textarea class="field-input sec-member-bio" rows="2" placeholder="Biography..."></textarea>
+        <textarea class="field-input sec-member-bio" rows="10" placeholder="Biography..."></textarea>
         <div class="flex gap-2">
             <input type="text" class="field-input sec-member-photo image-url-input" placeholder="Photo URL">
             <button type="button" onclick="openMediaPicker(this.previousElementSibling)" class="flex-shrink-0 px-2 py-1.5 rounded-lg border border-gray-200 text-gray-400 hover:border-blue-400 text-xs transition">📁</button>
@@ -2091,7 +2091,7 @@ function addSlide() {
                     <input type="text" class="field-input slide-title" placeholder="FlexAir Technology"></div>
             </div>
             <div><label class="field-label capitalize">Description</label>
-                <textarea class="field-input slide-description" rows="2" placeholder="Description..."></textarea></div>
+                <textarea class="field-input slide-description" rows="10" placeholder="Description..."></textarea></div>
             <div>
                 <label class="field-label capitalize">Background Image <span style="font-weight:400;font-size:.7rem;color:#9ca3af">(boş = mavi gradient)</span></label>
                 <div class="bullet-row flex items-center gap-2">
@@ -2233,7 +2233,7 @@ function addCard() {
         <div><label class="field-label capitalize">Title</label>
             <input type="text" class="field-input card-title" placeholder="Card Title"></div>
         <div><label class="field-label capitalize">Description</label>
-            <textarea class="field-input card-text" rows="2" placeholder="Card Description..."></textarea></div>
+            <textarea class="field-input card-text" rows="10" placeholder="Card Description..."></textarea></div>
         <div><label class="field-label capitalize">Icon</label>
             <div class="icon-picker-grid"></div>
             <input type="hidden" class="card-icon" value="shield">
@@ -2299,7 +2299,7 @@ function addAppCard() {
         <div><label class="field-label capitalize">Title</label>
             <input type="text" class="field-input app-title" placeholder="Hospitals"></div>
         <div><label class="field-label capitalize">Description</label>
-            <textarea class="field-input app-text" rows="2" placeholder="Description..."></textarea></div>
+            <textarea class="field-input app-text" rows="10" placeholder="Description..."></textarea></div>
         <div><label class="field-label capitalize">Image URL</label>
             <div class="flex gap-2">
                 <input type="text" class="field-input app-image" placeholder="src/media/hospital.png">
