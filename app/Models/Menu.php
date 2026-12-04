@@ -16,7 +16,7 @@ class Menu extends Model
 
     public function page() { return $this->belongsTo(Page::class); }
     public function children() { return $this->hasMany(Menu::class, 'parent_id')->orderBy('order'); }
-    public function childrenRecursive() { return $this->children()->with('childrenRecursive'); }
+    public function childrenRecursive() { return $this->children()->with(['page', 'childrenRecursive']); }
 
     // Çeviri Tablosuyla İlişki
     public function translations() { return $this->hasMany(MenuTranslation::class); }

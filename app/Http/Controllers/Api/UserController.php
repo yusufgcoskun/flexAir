@@ -89,4 +89,35 @@ class UserController extends Controller
 
         return response()->json(['message' => 'User deleted successfully'], 200);
     }
+
+    public function updatePassword(Request $request)
+    {
+        $data = $request->validate([
+            'name'     => 'required|string|max:50|min:3|not_regex:/<[^>]*>/',
+            'email'    => 'required|string|email|max:50|min:3|not_regex:/<[^>]*>/',
+            'password' => 'required|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/|not_regex:/<[^>]*>/',
+        ],
+        [
+            'name.required'      => 'Name is required.',
+            'email.required'     => 'Email is required.',
+            'email.email'        => 'Email format is invalid.',
+            'password.required'  => 'Password is required.',
+            'password.min'       => 'Password must be at least 8 characters long.',
+            'password.regex'     => 'Password must contain uppercase, lowercase, number, and special character.',
+            'password.not_regex' => 'Password may not contain prohibited tags.',
+        ]);
+
+        $user = User::where('name', $data['name'])
+                    ->where('email', $data['email'])
+                    ->first();
+
+        if (!$user) {
+            return response()->json(['error' => 'User not found.'], 404);
+        }
+
+        $user->password = Hash::make($data['password']);
+        $user->save();
+
+        return response()->json(['Password updated' => true], 200);
+    }
 }

@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use App\Jobs\TranslateMenuJob;
+use App\Models\Menu;
+use App\Models\MenuTranslation;
 
 class TranslationService
 {
@@ -116,6 +119,48 @@ class TranslationService
 
             $delay += 25;
         }
+    }
+
+    public function dispatchTranslationsForMenu(int $menuId, int $baseDelay = 0): void
+    {
+        if (!Menu::whereKey($menuId)->exists()) {
+            return;
+        }
+
+        $defaultLocale = config('app.locale', 'en');
+        $delay = $baseDelay;
+
+        foreach (self::SERVER_LOCALES as $locale => $langName) {
+            if ($locale === $defaultLocale) {
+                continue;
+            }
+
+            TranslateMenuJob::dispatch($menuId, $locale, $langName)
+                ->delay(now()->addSeconds($delay));
+
+            $delay += 25;
+        }
+    }
+
+    public function translateMenuToLocale(Menu $menu, string $locale, string $langName): array
+    {
+        $sourceTitle = $menu->getRawOriginal('title');
+        $prompt = "You are a professional website translator. Translate the following JSON object's title into language code: '{$locale}' ({$langName}). Keep the key exactly the same. Return ONLY the translated JSON object.\n\n"
+            . json_encode(['title' => $sourceTitle], JSON_UNESCAPED_UNICODE);
+
+        $translatedData = $this->callGroq($prompt);
+        $translatedTitle = $translatedData['title'] ?? null;
+
+        if (!is_string($translatedTitle) || trim($translatedTitle) === '') {
+            throw new \UnexpectedValueException("Menu title translation was empty for locale '{$locale}'.");
+        }
+
+        MenuTranslation::updateOrCreate(
+            ['menu_id' => $menu->id, 'locale' => $locale],
+            ['title' => $translatedTitle]
+        );
+
+        return ['title' => $translatedTitle];
     }
 
     public function translatePageToLocale($page, string $locale, string $langName): array
