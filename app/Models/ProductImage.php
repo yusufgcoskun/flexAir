@@ -18,9 +18,11 @@ class ProductImage extends Model
 
     protected static function booted()
     {
-        // Ürün kalıcı silinirse resimleri (dosyalar dahil) tek tek silinir
-        static::forceDeleting(function ($product) {
-            $product->images()->get()->each->delete();
+        // Kayıt silinince üç boyuttaki dosya da diskten silinir
+        static::deleting(function ($image) {
+            Storage::disk('public')->delete(
+                array_filter([$image->path, $image->medium_path, $image->thumb_path])
+            );
         });
     }
 

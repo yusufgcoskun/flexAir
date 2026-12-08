@@ -58,6 +58,7 @@ Route::prefix('products')->group(function () {
     Route::patch('/{id}',      [ProductController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}',   [ProductController::class, 'destroy'])->middleware(JwtMiddleware::class);
 
+    Route::get('/{id}/images',             [ProductController::class, 'index']);
     Route::post('/{id}/images',             [ProductController::class, 'storeImage'])->middleware(JwtMiddleware::class);
     Route::patch('/{id}/images/{imageId}',  [ProductController::class, 'updateImage'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}/images/{imageId}', [ProductController::class, 'destroyImage'])->middleware(JwtMiddleware::class);

@@ -39,9 +39,9 @@ class Product extends Model
 
     protected static function booted()
     {
-        // Ürün kalıcı silinirse resim klasörü de silinir
-        static::forceDeleted(function ($product) {
-            Storage::disk('public')->deleteDirectory("uploads/products/{$product->id}");
+        // Ürün kalıcı silinirse resimleri (dosyalar dahil) tek tek silinir
+        static::forceDeleting(function ($product) {
+            $product->images()->get()->each->delete();
         });
     }
 

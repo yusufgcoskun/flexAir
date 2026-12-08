@@ -49,7 +49,6 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
-            'srcset'              => $img->srcset,
         ]);
 
         if (filled($validated['slug'] ?? null)) {
@@ -95,8 +94,7 @@ class ProductController extends Controller
             'stock_on_hand'       => 'sometimes|integer|min:0',
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
-            'sort_order'          => 'sometimes|integer|min:0',
-            'srcset'              => $img->srcset
+            'sort_order'          => 'sometimes|integer|min:0'
         ]);
 
         if (array_key_exists('slug', $validated)) {

@@ -71,6 +71,7 @@ class ShopProductController extends Controller
             'alt_text'   => $img->alt_text,
             'width'      => $img->width,
             'height'     => $img->height,
+            'srcset'     => $img->srcset,
         ];
     }
 }
