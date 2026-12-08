@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\ContactController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ShopProductController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
@@ -47,6 +49,19 @@ Route::prefix('files')->group(function () {
     Route::get('/{id}', [FileController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::put('/{id}',[FileController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}',[FileController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('products')->group(function () {
+    Route::get('/',          [ProductController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::get('/{id}',     [ProductController::class, 'show'])->middleware(JwtMiddleware::class);
+    Route::post('/',         [ProductController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}',      [ProductController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}',   [ProductController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('shop/products')->middleware('throttle:public')->group(function () {
+    Route::get('/',       [ShopProductController::class, 'index']);
+    Route::get('/{slug}', [ShopProductController::class, 'show']);
 });
 
 Route::prefix('contact')->group(function () {
