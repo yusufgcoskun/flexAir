@@ -8,6 +8,7 @@ class FileUploadService
 {
     /*product image yükleme ayarı*/
     private const PRODUCT_MIN_WIDTH = 800;
+    private const PRODUCT_HARD_MIN_WIDTH = 300; // bunun altı reddedilir (ikon/bozuk görsel koruması)
 
     // kolon => [en fazla genişlik, webp kalitesi]
     private const PRODUCT_SIZES = [
@@ -153,10 +154,17 @@ class FileUploadService
 
         $info = @getimagesize($sourcePath);
         if (!$info) {
-            throw new \Exception('Could not read image information.');
+            throw new \Exception('Resim bilgisi okunamadı.');
         }
-        if ($info[0] < self::PRODUCT_MIN_WIDTH) {
-            throw new \Exception('Image is too small. Minimum width is ' . self::PRODUCT_MIN_WIDTH . ' px.');
+
+        [$origW, $origH] = $info;
+        $mime = $info['mime'] ?? '';
+
+        if ($origW < self::PRODUCT_HARD_MIN_WIDTH) {
+            throw new \Exception('Resim çok küçük. Minimum genişlik ' . self::PRODUCT_HARD_MIN_WIDTH . ' px olmalıdır.');
+        }
+        if ($origW > 8000 || $origH > 8000) {
+            throw new \Exception('Resim çözünürlüğü çok yüksek (max 8000×8000).');
         }
 
         $oldMemoryLimit = ini_get('memory_limit');
@@ -168,7 +176,6 @@ class FileUploadService
             mkdir($basePath, 0755, true);
         }
 
-        // Yüklenen dosyanın adından: urun.jpg → urun.webp, doluysa urun-1.webp
         $base = $this->slugify(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'product';
         $name = $base;
         $i    = 1;
@@ -184,11 +191,30 @@ class FileUploadService
         $suffixes = ['path' => '', 'medium_path' => '-medium', 'thumb_path' => '-thumb'];
         $written  = [];
         $dims     = null;
+        $src      = null;
 
         try {
+            $src = $this->loadImageGD($sourcePath, $mime);
+            if (!$src) {
+                throw new \Exception('Resim yüklenemedi.');
+            }
+
+            // 800 px'den küçükse taban genişliği 800 px'e çıkar (en-boy korunur)
+            $baseW = max($origW, self::PRODUCT_MIN_WIDTH);
+
             foreach (self::PRODUCT_SIZES as $key => [$maxWidth, $quality]) {
+                $targetW  = min($baseW, $maxWidth);
                 $fileName = "{$name}{$suffixes[$key]}.webp";
-                $size = $this->resizeAndSave($sourcePath, "{$basePath}/{$fileName}", $maxWidth, $quality);
+
+                $size = $this->saveResizedFromGD(
+                    $src,
+                    $origW,
+                    $origH,
+                    "{$basePath}/{$fileName}",
+                    $targetW,
+                    $quality
+                );
+
                 $written[$key] = "{$folder}/{$fileName}";
 
                 if ($key === 'path') {
@@ -201,6 +227,9 @@ class FileUploadService
             }
             throw $e;
         } finally {
+            if ($src) {
+                imagedestroy($src);
+            }
             ini_set('memory_limit', $oldMemoryLimit);
             gc_collect_cycles();
         }
@@ -216,6 +245,27 @@ class FileUploadService
             'width'         => $dims[0],
             'height'        => $dims[1],
         ];
+    }
+
+    /**
+     * Bellekteki GD kaynağını hedef genişliğe orantılı ölçekler (büyütme veya küçültme) ve WebP kaydeder.
+     */
+    private function saveResizedFromGD($src, int $origW, int $origH, string $destPath, int $targetW, int $quality = 80): array
+    {
+        $newW = $targetW;
+        $newH = (int) round($origH * ($targetW / $origW));
+
+        $canvas = imagecreatetruecolor($newW, $newH);
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        $transparent = imagecolorallocatealpha($canvas, 255, 255, 255, 127);
+        imagefilledrectangle($canvas, 0, 0, $newW, $newH, $transparent);
+
+        imagecopyresampled($canvas, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        imagewebp($canvas, $destPath, $quality);
+        imagedestroy($canvas);
+
+        return [$newW, $newH];
     }
 
     /* ════════════════════════════════════════════════════

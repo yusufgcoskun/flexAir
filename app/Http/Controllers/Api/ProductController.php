@@ -149,33 +149,74 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
 
         $request->validate([
-            'file'     => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'file'     => 'required_without:files|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'files'    => 'required_without:file|array|max:10',
+            'files.*'  => 'image|mimes:jpeg,png,jpg,webp|max:10240',
             'alt_text' => 'nullable|string|max:255|not_regex:/<[^>]*>/',
         ]);
 
-        if (ProductImage::where('product_id', $product->id)->count() >= 10) {
-            return response()->json(['error' => 'A product can have at most 10 images.'], 422);
+        // file = tek dosya (eskisi gibi), files[] = toplu yükleme
+        $bulk  = $request->hasFile('files');
+        $files = $bulk ? $request->file('files') : [$request->file('file')];
+
+        $images = [];
+        $failed = [];
+        $count  = ProductImage::where('product_id', $product->id)->count();
+
+        // Dosyalar gönderildiği sırayla, tek tek işlenir (sıra ve adlandırma tutarlı kalır)
+        foreach ($files as $file) {
+            if ($count >= 10) {
+                $failed[] = [
+                    'name'  => $file->getClientOriginalName(),
+                    'error' => 'A product can have at most 10 images.',
+                ];
+                continue;
+            }
+
+            try {
+                $images[] = $this->saveProductImage($product, $uploader, $file, $bulk ? null : $request->input('alt_text'));
+                $count++;
+            } catch (\Exception $e) {
+                $failed[] = [
+                    'name'  => $file->getClientOriginalName(),
+                    'error' => $e->getMessage(),
+                ];
+            }
         }
 
-        try {
-            $data = $uploader->uploadProductImage($request->file('file'));
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 422);
+        // Tek dosya: eski yanıt biçimi
+        if (!$bulk) {
+            if ($failed) {
+                return response()->json(['error' => $failed[0]['error']], 422);
+            }
+
+            return response()->json(['message' => 'Product image uploaded.', 'image' => $images[0]], 201);
         }
 
+        // Toplu: yüklenenler ve yüklenemeyenler birlikte döner
+        return response()->json([
+            'message' => count($images) . ' image(s) uploaded.',
+            'images'  => $images,
+            'failed'  => $failed,
+        ], $images ? 201 : 422);
+    }
+
+    private function saveProductImage(Product $product, FileUploadService $uploader, $file, ?string $altText): ProductImage
+    {
+        $data = $uploader->uploadProductImage($file);
+
         try {
-            $image = ProductImage::create($data + [
+            return ProductImage::create($data + [
                 'product_id' => $product->id,
-                'alt_text'   => $request->input('alt_text'),
+                'alt_text'   => $altText,
                 'sort_order' => (int) ProductImage::where('product_id', $product->id)->max('sort_order') + 1,
             ]);
         } catch (\Throwable $e) {
             // Kayıt açılamazsa dosyalar yetim kalmasın
             Storage::disk('public')->delete([$data['path'], $data['medium_path'], $data['thumb_path']]);
-            throw $e;
+            report($e);
+            throw new \RuntimeException('Could not save the image record.');
         }
-
-        return response()->json(['message' => 'Product image uploaded.', 'image' => $image], 201);
     }
 
     public function updateImage(Request $request, $id, $imageId)
