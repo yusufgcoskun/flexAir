@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Services\FileUploadService;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -46,6 +49,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
+            'srcset'              => $img->srcset,
         ]);
 
         if (filled($validated['slug'] ?? null)) {
@@ -92,6 +96,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
+            'srcset'              => $img->srcset
         ]);
 
         if (array_key_exists('slug', $validated)) {
@@ -136,5 +141,65 @@ class ProductController extends Controller
         Product::findOrFail($id)->delete();
 
         return response()->json(['message' => 'Product deleted.']);
+    }
+
+    //PRODUCT IMAGE
+    
+    
+    public function storeImage(Request $request, FileUploadService $uploader, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $request->validate([
+            'file'     => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'alt_text' => 'nullable|string|max:255|not_regex:/<[^>]*>/',
+        ]);
+
+        if (ProductImage::where('product_id', $product->id)->count() >= 10) {
+            return response()->json(['error' => 'A product can have at most 10 images.'], 422);
+        }
+
+        try {
+            $data = $uploader->uploadProductImage($request->file('file'));
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+
+        try {
+            $image = ProductImage::create($data + [
+                'product_id' => $product->id,
+                'alt_text'   => $request->input('alt_text'),
+                'sort_order' => (int) ProductImage::where('product_id', $product->id)->max('sort_order') + 1,
+            ]);
+        } catch (\Throwable $e) {
+            // Kayıt açılamazsa dosyalar yetim kalmasın
+            Storage::disk('public')->delete([$data['path'], $data['medium_path'], $data['thumb_path']]);
+            throw $e;
+        }
+
+        return response()->json(['message' => 'Product image uploaded.', 'image' => $image], 201);
+    }
+
+    public function updateImage(Request $request, $id, $imageId)
+    {
+        // Resim bu ürüne ait değilse 404: başka ürünün resmine dokunulamaz
+        $image = ProductImage::where('product_id', $id)->findOrFail($imageId);
+
+        $validated = $request->validate([
+            'alt_text'   => 'nullable|string|max:255|not_regex:/<[^>]*>/',
+            'sort_order' => 'sometimes|integer|min:0',
+        ]);
+
+        $image->update($validated);
+
+        return response()->json(['message' => 'Product image updated.', 'image' => $image->fresh()]);
+    }
+
+    public function destroyImage($id, $imageId)
+    {
+        // Modeldeki deleting olayı üç dosyayı da diskten siler
+        ProductImage::where('product_id', $id)->findOrFail($imageId)->delete();
+
+        return response()->json(['message' => 'Product image deleted.']);
     }
 }

@@ -14,15 +14,13 @@ class ProductImage extends Model
         'alt_text', 'sort_order',
     ];
 
-    protected $appends = ['url', 'medium_url', 'thumb_url'];
+    protected $appends = ['url', 'medium_url', 'thumb_url', 'srcset'];
 
     protected static function booted()
     {
-        // Kayıt silinince üç boyuttaki dosya da diskten silinir
-        static::deleting(function ($image) {
-            Storage::disk('public')->delete(
-                array_filter([$image->path, $image->medium_path, $image->thumb_path])
-            );
+        // Ürün kalıcı silinirse resimleri (dosyalar dahil) tek tek silinir
+        static::forceDeleting(function ($product) {
+            $product->images()->get()->each->delete();
         });
     }
 
@@ -44,5 +42,21 @@ class ProductImage extends Model
     public function getThumbUrlAttribute(): string
     {
         return asset('storage/' . $this->thumb_path);
+    }
+
+    public function getSrcsetAttribute(): string
+    {
+        $w = $this->width ?: 1600;
+
+        $candidates = [];
+        $candidates[min(480, $w)] = $this->thumb_url;
+        $candidates[min(960, $w)] = $this->medium_url;
+        $candidates[$w]           = $this->url;
+
+        ksort($candidates);
+
+        return collect($candidates)
+            ->map(fn ($url, $width) => "{$url} {$width}w")
+            ->implode(', ');
     }
 }

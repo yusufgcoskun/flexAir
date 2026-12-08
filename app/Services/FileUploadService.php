@@ -6,6 +6,16 @@ use Illuminate\Support\Str;
 
 class FileUploadService
 {
+    /*product image yükleme ayarı*/
+    private const PRODUCT_MIN_WIDTH = 800;
+
+    // kolon => [en fazla genişlik, webp kalitesi]
+    private const PRODUCT_SIZES = [
+        'path'        => [1600, 82],  // zoom / masaüstü
+        'medium_path' => [960, 80],   // ürün detay / tablet
+        'thumb_path'  => [480, 75],   // liste / mobil
+    ];
+
     /* ════════════════════════════════════════════════════
      |  Genel resim yükleme (mevcut)
      ════════════════════════════════════════════════════ */
@@ -131,6 +141,83 @@ class FileUploadService
         return $result;
     }
 
+        /* ════════════════════════════════════════════════════
+     |  ÜRÜN resmi yükleme
+     |  → 3 boyut (1600 / 960 / 480 px), orantılı küçültme (kırpma ve büyütme yok)
+     |  Kayıt yeri : storage/app/public/uploads/products/{m.Y}/{ad}.webp
+     |  Not: files tablosuna YAZILMAZ, kaydı ProductController açar.
+     ════════════════════════════════════════════════════ */
+    public function uploadProductImage($file): array
+    {
+        $sourcePath = $file->getPathname();
+
+        $info = @getimagesize($sourcePath);
+        if (!$info) {
+            throw new \Exception('Could not read image information.');
+        }
+        if ($info[0] < self::PRODUCT_MIN_WIDTH) {
+            throw new \Exception('Image is too small. Minimum width is ' . self::PRODUCT_MIN_WIDTH . ' px.');
+        }
+
+        $oldMemoryLimit = ini_get('memory_limit');
+        ini_set('memory_limit', '512M');
+
+        $folder   = 'uploads/products/' . date('m.Y');
+        $basePath = storage_path("app/public/{$folder}");
+        if (!file_exists($basePath)) {
+            mkdir($basePath, 0755, true);
+        }
+
+        // Yüklenen dosyanın adından: urun.jpg → urun.webp, doluysa urun-1.webp
+        $base = $this->slugify(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) ?: 'product';
+        $name = $base;
+        $i    = 1;
+        while (
+            file_exists("{$basePath}/{$name}.webp") ||
+            file_exists("{$basePath}/{$name}-medium.webp") ||
+            file_exists("{$basePath}/{$name}-thumb.webp")
+        ) {
+            $name = "{$base}-{$i}";
+            $i++;
+        }
+
+        $suffixes = ['path' => '', 'medium_path' => '-medium', 'thumb_path' => '-thumb'];
+        $written  = [];
+        $dims     = null;
+
+        try {
+            foreach (self::PRODUCT_SIZES as $key => [$maxWidth, $quality]) {
+                $fileName = "{$name}{$suffixes[$key]}.webp";
+                $size = $this->resizeAndSave($sourcePath, "{$basePath}/{$fileName}", $maxWidth, $quality);
+                $written[$key] = "{$folder}/{$fileName}";
+
+                if ($key === 'path') {
+                    $dims = $size;
+                }
+            }
+        } catch (\Throwable $e) {
+            foreach ($written as $p) {
+                @unlink(storage_path("app/public/{$p}"));
+            }
+            throw $e;
+        } finally {
+            ini_set('memory_limit', $oldMemoryLimit);
+            gc_collect_cycles();
+        }
+
+        return [
+            'file_name'     => "{$name}.webp",
+            'original_name' => $file->getClientOriginalName(),
+            'path'          => $written['path'],
+            'medium_path'   => $written['medium_path'],
+            'thumb_path'    => $written['thumb_path'],
+            'mime_type'     => 'image/webp',
+            'size'          => filesize(storage_path("app/public/{$written['path']}")),
+            'width'         => $dims[0],
+            'height'        => $dims[1],
+        ];
+    }
+
     /* ════════════════════════════════════════════════════
      |  PRIVATE HELPERS
      ════════════════════════════════════════════════════ */
@@ -138,7 +225,7 @@ class FileUploadService
     /**
      * GD ile orantılı küçültme + WebP kayıt (kırpmaz)
      */
-    private function resizeAndSave(string $sourcePath, string $destPath, int $maxWidth, int $quality = 80): void
+    private function resizeAndSave(string $sourcePath, string $destPath, int $maxWidth, int $quality = 80): array
     {
         $info = @getimagesize($sourcePath);
         if (!$info) throw new \Exception('Resim bilgisi okunamadı');
@@ -171,6 +258,7 @@ class FileUploadService
         } finally {
             imagedestroy($src);
         }
+        return [$newW, $newH];
     }
 
     /**
