@@ -262,9 +262,13 @@ class FileUploadService
         imagefilledrectangle($canvas, 0, 0, $newW, $newH, $transparent);
 
         imagecopyresampled($canvas, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-        imagewebp($canvas, $destPath, $quality);
+
+        $ok = imagewebp($canvas, $destPath, $quality);
         imagedestroy($canvas);
 
+        if (!$ok) {
+            throw new \Exception('Failed to save image.');
+        }
         return [$newW, $newH];
     }
 
