@@ -42,6 +42,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/files',     function () { return view('admin.pages.files'); });
         Route::get('/pages',     function () { return view('admin.pages.pages'); });
         Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('admin.pages.edit');
+        Route::get('/products',  function () { return view('admin.pages.products'); });
 
         //preview
     

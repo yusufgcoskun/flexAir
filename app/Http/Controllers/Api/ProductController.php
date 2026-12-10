@@ -17,7 +17,8 @@ class ProductController extends Controller
 
     public function index()
     {
-        return Product::withCount('images')
+        return Product::with('images')
+            ->withCount('images')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()

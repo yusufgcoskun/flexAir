@@ -39,6 +39,11 @@
             Files
         </a>
 
+        <a href="/admin/products"
+           class="block px-6 py-3 hover:bg-gray-800">
+            Shop Products
+        </a>
+
     </nav>
 
     {{-- LOGOUT --}}
@@ -63,6 +68,7 @@
         <a href="/admin/pages" class="block px-6 py-3 hover:bg-gray-800">Pages</a>
         <a href="/admin/menus" class="block px-6 py-3 hover:bg-gray-800">Menus</a>
         <a href="/admin/files" class="block px-6 py-3 hover:bg-gray-800">Files</a>
+        <a href="/admin/products" class="block px-6 py-3 hover:bg-gray-800">Shop Products</a>
     </nav>
     <div class="p-4 border-t border-gray-700">
         <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Logout</button>
