@@ -99,7 +99,10 @@ function showAlert(type, message) {
     container.appendChild(alertBox);
     requestAnimationFrame(() => alertBox.classList.remove('opacity-0'));
 
-    const timer = setTimeout(() => {
+    let remaining = 4000;
+    let startTime = Date.now();
+
+    const removeAlert = () => {
         alertBox.classList.add('opacity-0');
         setTimeout(() => {
             alertBox.remove();
@@ -107,9 +110,19 @@ function showAlert(type, message) {
                 container.classList.add('hidden');
             }
         }, 200);
-    }, 4000);
+    };
 
-    alertBox.addEventListener('mouseenter', () => clearTimeout(timer));
+    let timer = setTimeout(removeAlert, remaining);
+
+    alertBox.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        remaining -= Date.now() - startTime;
+    });
+
+    alertBox.addEventListener('mouseleave', () => {
+        startTime = Date.now();
+        timer = setTimeout(removeAlert, Math.max(remaining, 0));
+    });
 }
 
 function parseApiError(result) {
