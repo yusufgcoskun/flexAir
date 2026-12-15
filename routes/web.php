@@ -43,7 +43,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/pages',     function () { return view('admin.pages.pages'); });
         Route::get('/pages/{id}/edit', [PageController::class, 'edit'])->name('admin.pages.edit');
         Route::get('/products',  function () { return view('admin.pages.products'); });
-
+        Route::get('/shop-categories',  function () { return view('admin.pages.categories'); });
         //preview
     
     });

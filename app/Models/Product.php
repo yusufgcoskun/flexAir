@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Models\Concerns\HasUniqueSlug;
 
 class Product extends Model
 {
@@ -73,6 +74,11 @@ class Product extends Model
     public function getPriceFormattedAttribute(): string
     {
         return '£' . number_format($this->price_pence / 100, 2);
+    }
+
+        public function category()
+    {
+        return $this->belongsTo(Category::class);
     }
 
 

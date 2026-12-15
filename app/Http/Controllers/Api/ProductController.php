@@ -17,7 +17,7 @@ class ProductController extends Controller
 
     public function index()
     {
-        return Product::with('images')
+        return Product::with(['images', 'category:id,name'])
             ->withCount('images')
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -27,7 +27,7 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = Product::with('images')->findOrFail($id);
+        $product = Product::with(['images', 'category:id,name'])->findOrFail($id);
 
         return $product->makeVisible(self::ADMIN_FIELDS);
     }
@@ -50,6 +50,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
+            'category_id'         => 'nullable|integer|exists:categories,id',
         ]);
 
         if (filled($validated['slug'] ?? null)) {
@@ -95,7 +96,8 @@ class ProductController extends Controller
             'stock_on_hand'       => 'sometimes|integer|min:0',
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
-            'sort_order'          => 'sometimes|integer|min:0'
+            'sort_order'          => 'sometimes|integer|min:0',
+            'category_id'         => 'nullable|integer|exists:categories,id',
         ]);
 
         if (array_key_exists('slug', $validated)) {

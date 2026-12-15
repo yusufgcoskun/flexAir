@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ShopProductController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -61,6 +62,13 @@ Route::prefix('products')->group(function () {
     Route::post('/{id}/images',             [ProductController::class, 'storeImage'])->middleware(JwtMiddleware::class);
     Route::patch('/{id}/images/{imageId}',  [ProductController::class, 'updateImage'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}/images/{imageId}', [ProductController::class, 'destroyImage'])->middleware(JwtMiddleware::class);
+});
+
+Route::prefix('products/categories')->group(function () {
+    Route::get('/',        [CategoryController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::post('/',       [CategoryController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}',  [CategoryController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}', [CategoryController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('shop/products')->middleware('throttle:public')->group(function () {
