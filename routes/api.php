@@ -53,9 +53,9 @@ Route::prefix('files')->group(function () {
 
 Route::prefix('products')->group(function () {
     Route::get('/',          [ProductController::class, 'index'])->middleware(JwtMiddleware::class);
-    Route::get('/{id}',     [ProductController::class, 'show'])->middleware(JwtMiddleware::class);
+    Route::get('/{id}',      [ProductController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::post('/',         [ProductController::class, 'store'])->middleware(JwtMiddleware::class);
-    Route::patch('/{id}',      [ProductController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}',    [ProductController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}',   [ProductController::class, 'destroy'])->middleware(JwtMiddleware::class);
 
     Route::post('/{id}/images',             [ProductController::class, 'storeImage'])->middleware(JwtMiddleware::class);
