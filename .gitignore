@@ -30,6 +30,11 @@ Thumbs.db
 .env.backup
 .env.production
 
+# postman collection
+/postman/*
+/.postman/*
+
+
 # PHP / Laravel
 .phpactor.json
 .phpunit.result.cache
