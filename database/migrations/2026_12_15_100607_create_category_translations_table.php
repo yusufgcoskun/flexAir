@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('status', ['pending', 'done', 'failed', 'stale'])->default('pending');
             $table->timestamp('translated_at')->nullable();
             $table->timestamps();
+            $table->softDeletes();
 
             $table->unique(['category_id', 'locale']);
             $table->unique(['locale', 'slug']);

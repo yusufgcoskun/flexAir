@@ -17,6 +17,16 @@ class CategoryController extends Controller
             ->get();
     }
 
+    public function show($id){
+        $category = Category::where('id',$id)->firstOrFail();
+
+        if(!$category)
+            return response()->json(['error' => 'Category not found!'], 404);
+        else
+            return response()->json($category, 200);
+
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

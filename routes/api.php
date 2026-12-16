@@ -54,6 +54,7 @@ Route::prefix('files')->group(function () {
 
 Route::prefix('products/categories')->group(function () {
     Route::get('/',        [CategoryController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::get('/{id}',    [CategoryController::class, 'show'])->middleware(JwtMiddleware::class);
     Route::post('/',       [CategoryController::class, 'store'])->middleware(JwtMiddleware::class);
     Route::patch('/{id}',  [CategoryController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [CategoryController::class, 'destroy'])->middleware(JwtMiddleware::class);

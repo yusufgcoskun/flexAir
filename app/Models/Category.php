@@ -4,10 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
-    use HasUniqueSlug;
+    use HasUniqueSlug, SoftDeletes;
 
     protected $fillable = [
         'name', 'slug', 'description',
