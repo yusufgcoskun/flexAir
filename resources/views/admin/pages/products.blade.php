@@ -64,6 +64,13 @@
                     <input id="sku" type="text" placeholder="e.g. FA-PRO-001"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
                 </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Category</label>
+                    <select id="category_id"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200">
+                        <option value="">— No category —</option>
+                    </select>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -190,6 +197,25 @@
 <script>
 const API = '/api/products';
 let editMode = false;
+
+let categories = [];
+
+async function loadCategories() {
+    const res = await fetch('/api/products/categories', {
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (!res.ok) {
+        showAlert('error', parseApiError(await res.json().catch(() => null)));
+        return;
+    }
+
+    categories = await res.json();
+    const select = document.getElementById('category_id');
+    select.innerHTML = '<option value="">— No category —</option>' +
+        categories.map(c => `<option value="${c.id}">${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`).join('');
+}
 
 function showAlert(type, message) {
     if (Array.isArray(message)) {
@@ -329,6 +355,7 @@ function resetProductForm() {
     document.getElementById('productId').value = '';
     document.getElementById('name').value = '';
     document.getElementById('sku').value = '';
+    document.getElementById('category_id').value = '';
     document.getElementById('price').value = '';
     document.getElementById('vat_rate').value = '';
     document.getElementById('weight_grams').value = '';
@@ -394,6 +421,7 @@ async function editProduct(id) {
     document.getElementById('productId').value = product.id;
     document.getElementById('name').value = product.name ?? '';
     document.getElementById('sku').value = product.sku ?? '';
+    document.getElementById('category_id').value = product.category_id ?? '';
     document.getElementById('price').value = product.price_pence != null ? (product.price_pence / 100).toFixed(2) : '';
     document.getElementById('vat_rate').value = product.vat_rate ?? '';
     document.getElementById('weight_grams').value = product.weight_grams ?? '';
@@ -509,7 +537,7 @@ async function getProducts() {
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-700">
                     <div class="font-semibold">${esc(p.name)}</div>
-                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s)</div>
+                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s)${p.category ? ' · ' + esc(p.category.name) : ''}</div>
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${money(p.price_pence)}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm ${stockClass}">${p.stock_on_hand}</td>
@@ -551,6 +579,7 @@ async function saveProduct() {
         const payload = {
             name: document.getElementById('name').value.trim(),
             sku: document.getElementById('sku').value.trim(),
+            category_id: document.getElementById('category_id').value !== '' ? parseInt(document.getElementById('category_id').value, 10) : null,
             price_pence: priceVal !== '' ? Math.round(parseFloat(priceVal) * 100) : null,
             short_description: document.getElementById('short_description').value.trim() || null,
             description: document.getElementById('description').value.trim() || null,

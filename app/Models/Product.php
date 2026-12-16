@@ -5,12 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use App\Models\Concerns\HasUniqueSlug;
 
 class Product extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes, HasUniqueSlug;
 
     protected $fillable = [
         'sku', 'name', 'slug', 'short_description', 'description',
@@ -18,7 +17,7 @@ class Product extends Model
         'price_pence', 'vat_rate', 'weight_grams',
         'specifications',
         'stock_on_hand', 'low_stock_threshold',
-        'is_active', 'sort_order',
+        'is_active', 'sort_order','category_id',
     ];
 
     protected $casts = [
@@ -76,37 +75,8 @@ class Product extends Model
         return '£' . number_format($this->price_pence / 100, 2);
     }
 
-        public function category()
+    public function category()
     {
         return $this->belongsTo(Category::class);
-    }
-
-
-    // Yazılan slug'ı (boşsa ürün adını) SEO uyumlu hale getirir ve benzersiz yapar
-    public static function makeSlug(?string $typed, string $name): string
-    {
-        $slug = static::normalizeSlug($typed) ?: static::normalizeSlug($name) ?: 'product';
-
-        $candidate = $slug;
-        $i = 1;
-
-        // withTrashed: silinmiş ürünlerin slug'ı da veritabanında benzersiz kısıta dahil
-        while (static::withTrashed()->where('slug', $candidate)->exists()) {
-            $candidate = $slug . '-' . $i++;
-        }
-
-        return $candidate;
-    }
-
-    public static function normalizeSlug(?string $text): string
-    {
-        // Türkçe harfleri İngilizce karşılıklarına çevir
-        $tr = ['ç', 'Ç', 'ğ', 'Ğ', 'ı', 'İ', 'ö', 'Ö', 'ş', 'Ş', 'ü', 'Ü'];
-        $en = ['c', 'c', 'g', 'g', 'i', 'i', 'o', 'o', 's', 's', 'u', 'u'];
-
-        $slug = Str::slug(str_replace($tr, $en, (string) $text));
-
-        // URL çok uzamasın
-        return rtrim(substr($slug, 0, 100), '-');
     }
 }
