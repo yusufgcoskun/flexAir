@@ -15,14 +15,22 @@ class ProductController extends Controller
     // Admin yanıtlarında stok görünür (modelde $hidden olduğu için burada açıyoruz)
     private const ADMIN_FIELDS = ['stock_on_hand', 'low_stock_threshold'];
 
-    public function index()
+    public function index(Request $request)
     {
-        return Product::with(['images', 'category:id,name'])
+        $query = Product::with(['images', 'category:id,name'])
             ->withCount('images')
             ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get()
-            ->makeVisible(self::ADMIN_FIELDS);
+            ->orderBy('name');
+
+        // ?page verilirse 10'arlı sayfalar döner, verilmezse hepsi (eski davranış)
+        if ($request->has('page')) {
+            $products = $query->paginate(config('const.per_page', 10));
+            $products->getCollection()->each->makeVisible(self::ADMIN_FIELDS);
+
+            return $products;
+        }
+
+        return $query->get()->makeVisible(self::ADMIN_FIELDS);
     }
 
     public function show($id)

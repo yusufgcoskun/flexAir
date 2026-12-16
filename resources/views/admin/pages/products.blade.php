@@ -1,4 +1,5 @@
 @extends('admin.layouts.app')
+@include('admin.components.pagination')
 @section('title', 'Products')
 @section('content')
 
@@ -30,6 +31,7 @@
                     <tbody class="divide-y divide-gray-100 bg-white"></tbody>
                 </table>
             </div>
+            <div id="productPagination"></div>
 
         </div>
     </div>
@@ -503,8 +505,10 @@ async function deleteProductImage(productId, imageId) {
 
 /* ==================== CRUD OPERATIONS ==================== */
 
-async function getProducts() {
-    const res = await fetch(API, {
+let currentPage = 1;
+
+async function getProducts(page = currentPage) {
+    const res = await fetch(`${API}?page=${page}`, {
         credentials: 'include',
         headers: { 'Accept': 'application/json' }
     });
@@ -514,11 +518,21 @@ async function getProducts() {
         return;
     }
 
-    const products = await res.json();
+    const result = await res.json();
+    const products = result.data;
+
+    // Son sayfadaki son kayıt silindiyse bir önceki sayfaya dön
+    if (!products.length && result.current_page > 1) {
+        return getProducts(result.last_page > 0 ? result.last_page : 1);
+    }
+
+    currentPage = result.current_page;
+
     const tbody = document.querySelector('#productTable tbody');
 
     if (!products.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No products yet.</td></tr>`;
+        renderPagination('productPagination', null, getProducts);
         return;
     }
 
@@ -560,6 +574,8 @@ async function getProducts() {
             </tr>
         `;
     }).join('');
+
+    renderPagination('productPagination', result, getProducts);
 }
 
 async function saveProduct() {

@@ -9,12 +9,15 @@ use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
-    public function index()
+
+    public function index(Request $request)
     {
-        return Category::withCount('products')
+        $query = Category::withCount('products')
             ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+            ->orderBy('name');
+
+        // ?page verilirse 10'arlı sayfalar, verilmezse hepsi (ürün formundaki seçim kutusu için)
+        return $request->has('page') ? $query->paginate(config('const.per_page', 10)) : $query->get();
     }
 
     public function show($id){

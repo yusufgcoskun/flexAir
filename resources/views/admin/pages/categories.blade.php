@@ -1,0 +1,431 @@
+@extends('admin.layouts.app')
+@section('title', 'Categories')
+@section('content')
+@include('admin.components.pagination')
+
+<div class="flex">
+    <div class="flex-1 p-6">
+        <div class="p-6">
+
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center justify-between mb-4">
+                <h2 class="text-xl font-bold">Product Categories</h2>
+
+                <button onclick="openCategoryModal()"
+                   class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-center transition">
+                    + Add New Category
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                <table class="min-w-full divide-y divide-gray-200" id="categoryTable">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Category</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Products</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Order</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+                            <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 bg-white"></tbody>
+                </table>
+            </div>
+            <div id="categoryPagination"></div>
+
+        </div>
+    </div>
+</div>
+
+{{-- CREATE / EDIT CATEGORY MODAL --}}
+<div id="categoryModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4">
+    <div style="max-height: 85vh;" class="bg-white rounded-xl shadow-xl w-full max-w-2xl flex flex-col overflow-hidden">
+
+        <div style="flex-shrink: 0;" class="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+            <h2 id="modalTitle" class="text-lg font-bold text-gray-800">Add Category</h2>
+            <button type="button" onclick="closeCategoryModal()"
+                class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 text-2xl font-bold leading-none">
+                &times;
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-4">
+            <input type="hidden" id="categoryId">
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Category Name <span class="text-red-500">*</span></label>
+                <input id="name" type="text" placeholder="e.g. Air Purifiers"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Slug <span class="text-xs font-normal text-gray-400">(Leave blank to auto-generate)</span></label>
+                    <input id="slug" type="text" placeholder="air-purifiers"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Sort Order</label>
+                    <input id="sort_order" type="number" min="0" placeholder="0"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+                </div>
+            </div>
+
+            <div>
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input id="is_active" type="checkbox" checked class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    <span class="text-sm font-semibold text-gray-700">Active (Visible in store)</span>
+                </label>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Description</label>
+                <textarea id="description" rows="3" placeholder="Short description of the category"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Meta Title</label>
+                    <input id="meta_title" type="text" placeholder="SEO Title"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Meta Description</label>
+                    <input id="meta_description" type="text" placeholder="SEO Description"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
+                </div>
+            </div>
+        </div>
+
+        <div style="flex-shrink: 0;" class="flex justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-4">
+            <button type="button" onclick="closeCategoryModal()" class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
+                Cancel
+            </button>
+            <button type="button" id="saveCategoryBtn" onclick="saveCategory()" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+                Save
+            </button>
+        </div>
+
+    </div>
+</div>
+
+@include('components.alert')
+
+<script>
+const API = '/api/products/categories';
+let editMode = false;
+let categories = [];
+
+function showAlert(type, message) {
+    if (Array.isArray(message)) {
+        message.forEach(msg => showAlert(type, msg));
+        return;
+    }
+
+    const container = document.getElementById('alertContainer');
+    if (!container) return;
+
+    const options = {
+        success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✓' },
+        error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: '⚠' },
+        info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: 'ℹ' },
+    };
+
+    const selected = options[type] || options.info;
+    const alertBox = document.createElement('div');
+    alertBox.className = `rounded-xl border p-4 shadow-lg ${selected.bg} ${selected.border} ${selected.text} flex items-start gap-3 opacity-0 transform transition-all duration-300`;
+    alertBox.innerHTML = `
+        <span class="text-lg font-bold mt-0.5">${selected.icon}</span>
+        <div class="text-sm leading-relaxed">${message}</div>
+    `;
+
+    container.classList.remove('hidden');
+    container.appendChild(alertBox);
+    requestAnimationFrame(() => alertBox.classList.remove('opacity-0'));
+
+    let remaining = 4000;
+    let startTime = Date.now();
+
+    const removeAlert = () => {
+        alertBox.classList.add('opacity-0');
+        setTimeout(() => {
+            alertBox.remove();
+            if (!container.children.length) {
+                container.classList.add('hidden');
+            }
+        }, 200);
+    };
+
+    let timer = setTimeout(removeAlert, remaining);
+
+    alertBox.addEventListener('mouseenter', () => {
+        clearTimeout(timer);
+        remaining -= Date.now() - startTime;
+    });
+
+    alertBox.addEventListener('mouseleave', () => {
+        startTime = Date.now();
+        timer = setTimeout(removeAlert, Math.max(remaining, 0));
+    });
+}
+
+function parseApiError(result) {
+    if (!result) return ['An unknown error occurred.'];
+    if (typeof result === 'string') return [result];
+    if (result.message && !result.errors) return [result.message];
+    if (result.error && !result.errors) return [result.error];
+    if (result.errors) {
+        return Object.values(result.errors).flat();
+    }
+    return ['An unknown error occurred.'];
+}
+
+async function showConfirm({ title = 'Confirm', message = 'Are you sure you want to perform this action?', confirmText = 'Yes', cancelText = 'Cancel' } = {}) {
+    const overlay = document.getElementById('confirmContainer');
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    document.getElementById('confirmOk').textContent = confirmText;
+    document.getElementById('confirmCancel').textContent = cancelText;
+
+    overlay.classList.remove('hidden');
+
+    return new Promise(resolve => {
+        window.confirmResolve = resolve;
+    });
+}
+
+function hideConfirm(result) {
+    const overlay = document.getElementById('confirmContainer');
+    overlay.classList.add('hidden');
+
+    if (window.confirmResolve) {
+        window.confirmResolve(result);
+        window.confirmResolve = null;
+    }
+}
+
+// Kullanıcıdan gelen metni HTML'e basmadan önce temizler
+function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function resetCategoryForm() {
+    document.getElementById('categoryId').value = '';
+    document.getElementById('name').value = '';
+    document.getElementById('slug').value = '';
+    document.getElementById('sort_order').value = '0';
+    document.getElementById('is_active').checked = true;
+    document.getElementById('description').value = '';
+    document.getElementById('meta_title').value = '';
+    document.getElementById('meta_description').value = '';
+}
+
+function showCategoryModal() {
+    const modal = document.getElementById('categoryModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    modal.querySelector('.overflow-y-auto').scrollTop = 0;
+}
+
+function openCategoryModal() {
+    editMode = false;
+    resetCategoryForm();
+    document.getElementById('modalTitle').innerText = 'Add Category';
+    showCategoryModal();
+}
+
+function closeCategoryModal() {
+    document.getElementById('categoryModal').classList.add('hidden');
+}
+
+// Dış alana ve ESC tuşuna basınca kapatma
+document.getElementById('categoryModal').addEventListener('click', function (e) {
+    if (e.target === this) {
+        closeCategoryModal();
+    }
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !document.getElementById('categoryModal').classList.contains('hidden')) {
+        closeCategoryModal();
+    }
+});
+
+function editCategory(id) {
+    const category = categories.find(c => c.id === id);
+    if (!category) return;
+
+    editMode = true;
+    resetCategoryForm();
+
+    document.getElementById('modalTitle').innerText = 'Edit Category';
+    document.getElementById('categoryId').value = category.id;
+    document.getElementById('name').value = category.name ?? '';
+    document.getElementById('slug').value = category.slug ?? '';
+    document.getElementById('sort_order').value = category.sort_order ?? 0;
+    document.getElementById('is_active').checked = Boolean(category.is_active);
+    document.getElementById('description').value = category.description ?? '';
+    document.getElementById('meta_title').value = category.meta_title ?? '';
+    document.getElementById('meta_description').value = category.meta_description ?? '';
+
+    showCategoryModal();
+}
+
+let currentPage = 1;
+
+async function getCategories(page = currentPage) {
+    const res = await fetch(`${API}?page=${page}`, {
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (!res.ok) {
+        showAlert('error', parseApiError(await res.json().catch(() => null)));
+        return;
+    }
+
+    const result = await res.json();
+    categories = result.data;
+
+    // Son sayfadaki son kayıt silindiyse bir önceki sayfaya dön
+    if (!categories.length && result.current_page > 1) {
+        return getCategories(result.last_page > 0 ? result.last_page : 1);
+    }
+
+    currentPage = result.current_page;
+
+    const tbody = document.querySelector('#categoryTable tbody');
+
+    if (!categories.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-gray-500">No categories yet.</td></tr>`;
+        renderPagination('categoryPagination', null, getCategories);
+        return;
+    }
+
+    tbody.innerHTML = categories.map(c => `
+        <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 text-sm text-gray-700">
+                <div class="font-semibold">${esc(c.name)}</div>
+                <div class="text-xs text-gray-500">/${esc(c.slug)}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.products_count}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.sort_order}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm">
+                <button onclick="toggleActive(${c.id}, ${c.is_active})"
+                    class="rounded-full px-3 py-1 text-xs font-semibold transition ${c.is_active ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'}">
+                    ${c.is_active ? 'Active' : 'Inactive'}
+                </button>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-center space-x-1">
+                <button onclick="editCategory(${c.id})"
+                    class="inline-flex items-center justify-center rounded-md bg-yellow-500 px-3 py-1 text-sm font-medium text-white hover:bg-yellow-600 transition">
+                    Edit
+                </button>
+                <button onclick="deleteCategory(${c.id})"
+                    class="inline-flex items-center justify-center rounded-md bg-red-500 px-3 py-1 text-sm font-medium text-white hover:bg-red-600 transition">
+                    Delete
+                </button>
+            </td>
+        </tr>
+    `).join('');
+
+    renderPagination('categoryPagination', result, getCategories);
+}
+
+async function saveCategory() {
+    const btn = document.getElementById('saveCategoryBtn');
+    btn.disabled = true;
+
+    try {
+        const id = document.getElementById('categoryId').value;
+        const sortVal = document.getElementById('sort_order').value;
+        const slugVal = document.getElementById('slug').value.trim();
+
+        const payload = {
+            name: document.getElementById('name').value.trim(),
+            description: document.getElementById('description').value.trim() || null,
+            meta_title: document.getElementById('meta_title').value.trim() || null,
+            meta_description: document.getElementById('meta_description').value.trim() || null,
+            is_active: document.getElementById('is_active').checked,
+        };
+
+        if (sortVal !== '') payload.sort_order = parseInt(sortVal, 10);
+        if (slugVal !== '') payload.slug = slugVal;
+
+        const res = await fetch(editMode ? `${API}/${id}` : API, {
+            method: editMode ? 'PATCH' : 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+
+        if (!res.ok) {
+            showAlert('error', parseApiError(result));
+            return;
+        }
+
+        showAlert('success', editMode ? 'Category updated successfully.' : 'Category added successfully.');
+        closeCategoryModal();
+        getCategories();
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+async function toggleActive(id, current) {
+    const res = await fetch(`${API}/${id}`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ is_active: !current })
+    });
+    const result = await res.json();
+
+    if (!res.ok) {
+        showAlert('error', parseApiError(result));
+        return;
+    }
+
+    showAlert('success', current ? 'Category deactivated.' : 'Category activated.');
+    getCategories();
+}
+
+async function deleteCategory(id) {
+    const confirmed = await showConfirm({
+        title: 'Silme Onayı',
+        message: 'Bu kategoriyi silmek istediğine emin misin?',
+        confirmText: 'Sil',
+        cancelText: 'Vazgeç'
+    });
+
+    if (!confirmed) return;
+
+    const res = await fetch(`${API}/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+    });
+    const result = await res.json();
+
+    if (!res.ok) {
+        showAlert('error', parseApiError(result));
+        return;
+    }
+
+    showAlert('success', result.message || 'Category deleted.');
+    getCategories();
+}
+
+getCategories();
+</script>
+
+@endsection
