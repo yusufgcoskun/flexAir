@@ -112,6 +112,82 @@
         #i18n-banner a { text-decoration: underline; font-weight: 600; color: #fff; }
         #i18n-loading { display: none; }
         #i18n-loading.active { display: inline-flex; }
+        /* Çarpıcı Shop Butonu */
+        .flexair-shop-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 16px 8px 10px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #0284c7 100%);
+            color: #ffffff !important;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 12px; /* Dil seçici butonun rounded-xl yapısıyla tam uyumlu */
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .flexair-shop-btn:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #0369a1 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+        }
+
+        /* Üzerinden geçen hafif ışık efekti (shimmer) */
+        .flexair-shop-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+            transform: skewX(-20deg);
+            animation: shopShimmer 4s infinite;
+        }
+
+        @keyframes shopShimmer {
+            0%, 65% { left: -120%; }
+            100% { left: 160%; }
+        }
+
+        /* İkon kutusu */
+        .flexair-shop-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s ease;
+        }
+
+        .flexair-shop-btn:hover .flexair-shop-icon {
+            background: #ffffff;
+            color: #2563eb;
+        }
+
+        /* Sağdaki canlı mavi/turkuaz nokta */
+        .flexair-shop-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #bae6fd;
+            box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+        }
+
+        @keyframes shopPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.35); }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-gray-800">
@@ -244,6 +320,20 @@
                                 </div>
                             </div>
                         </div>
+
+                        {{-- SHOP BUTONU --}}
+                        @php
+                            $shopHref = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop') : url('/shop');
+                        @endphp
+                        <a href="{{ $shopHref }}" class="flexair-shop-btn">
+                            <span class="flexair-shop-icon">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                            </span>
+                            <span>{{ __('Shop') }}</span>
+                            <span class="flexair-shop-dot"></span>
+                        </a>
                     </div>
 
                     {{-- HAMBURGER --}}
@@ -263,6 +353,16 @@
             {{-- MOBILE MENU --}}
             <div id="mobile-menu" class="md:hidden fixed top-[80px] left-0 w-full h-[calc(100dvh-80px)] bg-white border-t border-gray-100 overflow-y-auto overscroll-y-contain z-50">
                 <div class="px-4 py-4 space-y-1">
+                    {{-- MOBİL SHOP BUTONU --}}
+                    <a href="{{ $shopHref }}" class="flexair-shop-btn" style="width: 100%; justify-content: center; padding: 12px 18px; margin-bottom: 12px;">
+                        <span class="flexair-shop-icon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                            </svg>
+                        </span>
+                        <span>{{ __('Shop') }}</span>
+                        <span class="flexair-shop-dot"></span>
+                    </a>
                     @foreach($menus as $menu)
                         @php $active = isMenuActive($menu, $currentPath); @endphp
                         @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0, 'currentLocale' => $currentLocale])
