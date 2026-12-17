@@ -9,6 +9,7 @@ use App\Services\FileUploadService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
@@ -22,7 +23,9 @@ class ProductController extends Controller
             ->orderBy('sort_order')
             ->orderBy('name');
 
-        // ?page verilirse 10'arlı sayfalar döner, verilmezse hepsi (eski davranış)
+        $this->applyFilters($query, $request);
+
+        // ?page verilirse sayfalı döner, verilmezse hepsi (eski davranış)
         if ($request->has('page')) {
             $products = $query->paginate(config('const.per_page', 10));
             $products->getCollection()->each->makeVisible(self::ADMIN_FIELDS);
@@ -31,6 +34,31 @@ class ProductController extends Controller
         }
 
         return $query->get()->makeVisible(self::ADMIN_FIELDS);
+    }
+
+    private function applyFilters($query, Request $request): void
+    {
+        $search   = $request->query('search');
+        $search   = is_string($search) ? trim($search) : '';
+        $category = $request->query('category');
+        $status   = $request->query('status');
+
+        if ($search !== '') {
+            // % ve _ karakterleri düz metin olarak aranır
+            $term = '%' . addcslashes($search, '%_\\') . '%';
+            $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('sku', 'like', $term));
+        }
+
+        if ($category === 'none') {
+            // Kategorisi olmayan veya kategorisi silinmiş ürünler
+            $query->whereDoesntHave('category');
+        } elseif (is_string($category) && ctype_digit($category)) {
+            $query->where('category_id', (int) $category);
+        }
+
+        if ($status === 'active' || $status === 'inactive') {
+            $query->where('is_active', $status === 'active');
+        }
     }
 
     public function show($id)
@@ -58,7 +86,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
-            'category_id'         => 'nullable|integer|exists:categories,id',
+            'category_id'         => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
         ]);
 
         if (filled($validated['slug'] ?? null)) {
@@ -105,7 +133,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'nullable|integer|min:0',
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
-            'category_id'         => 'nullable|integer|exists:categories,id',
+            'category_id'         => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
         ]);
 
         if (array_key_exists('slug', $validated)) {

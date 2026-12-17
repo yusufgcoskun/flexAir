@@ -15,8 +15,31 @@
                     + Add New Product
                 </button>
             </div>
+            <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
+                <input id="filterSearch" type="search" placeholder="Search by name or SKU"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200 lg:flex-1" />
+
+                <select id="filterCategory"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200 lg:w-56">
+                    <option value="">All categories</option>
+                    <option value="none">Uncategorized</option>
+                </select>
+
+                <select id="filterStatus"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200 lg:w-40">
+                    <option value="">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <button type="button" onclick="clearFilters()"
+                    class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100">
+                    Clear
+                </button>
+            </div>
 
             <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+                
                 <table class="min-w-full divide-y divide-gray-200" id="productTable">
                     <thead class="bg-gray-50">
                         <tr>
@@ -175,9 +198,16 @@
                     <div class="text-xs font-medium text-gray-500 mb-2">Current Images:</div>
                     <div id="existingImagesList" class="flex flex-wrap gap-3"></div>
                 </div>
-
-                <input id="productImagesInput" type="file" multiple accept="image/jpeg,image/png,image/jpg,image/webp"
-                    class="block w-full text-sm text-gray-600 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-600 hover:file:bg-blue-100" />
+                <div class="flex items-center gap-4">
+                    <input id="productImagesInput" type="file" multiple accept="image/jpeg,image/png,image/jpg,image/webp" class="hidden" />
+                    
+                    <label for="productImagesInput" 
+                        class="cursor-pointer rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-100 transition-colors">
+                        Choose Files
+                    </label>
+                    
+                    <span id="productImagesLabel" class="text-sm text-gray-600">No file chosen</span>
+                </div>
             </div>
         </div>
 
@@ -214,11 +244,20 @@ async function loadCategories() {
     }
 
     categories = await res.json();
-    const select = document.getElementById('category_id');
-    select.innerHTML = '<option value="">— No category —</option>' +
-        categories.map(c => `<option value="${c.id}">${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`).join('');
-}
 
+    const options = categories
+        .map(c => `<option value="${c.id}">${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`)
+        .join('');
+
+    // Ürün formundaki seçim kutusu
+    document.getElementById('category_id').innerHTML = '<option value="">— No category —</option>' + options;
+
+    // Liste filtresi (seçili değeri koru)
+    const filterSelect = document.getElementById('filterCategory');
+    const selected = filterSelect.value;
+    filterSelect.innerHTML = '<option value="">All categories</option><option value="none">Uncategorized</option>' + options;
+    filterSelect.value = selected;
+}
 function showAlert(type, message) {
     if (Array.isArray(message)) {
         message.forEach(msg => showAlert(type, msg));
@@ -504,11 +543,52 @@ async function deleteProductImage(productId, imageId) {
 }
 
 /* ==================== CRUD OPERATIONS ==================== */
+const filters = { search: '', category: '', status: '' };
+let searchTimer;
 
+function buildListUrl(page) {
+    const params = new URLSearchParams({ page });
+    Object.entries(filters).forEach(([key, value]) => {
+        if (value !== '') params.set(key, value);
+    });
+    return `${API}?${params.toString()}`;
+}
+
+function hasActiveFilters() {
+    return Object.values(filters).some(value => value !== '');
+}
+
+function clearFilters() {
+    filters.search = '';
+    filters.category = '';
+    filters.status = '';
+    document.getElementById('filterSearch').value = '';
+    document.getElementById('filterCategory').value = '';
+    document.getElementById('filterStatus').value = '';
+    getProducts(1);
+}
+
+document.getElementById('filterSearch').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        filters.search = e.target.value.trim();
+        getProducts(1);
+    }, 350);
+});
+
+document.getElementById('filterCategory').addEventListener('change', e => {
+    filters.category = e.target.value;
+    getProducts(1);
+});
+
+document.getElementById('filterStatus').addEventListener('change', e => {
+    filters.status = e.target.value;
+    getProducts(1);
+});
 let currentPage = 1;
 
 async function getProducts(page = currentPage) {
-    const res = await fetch(`${API}?page=${page}`, {
+    const res = await fetch(buildListUrl(page), {
         credentials: 'include',
         headers: { 'Accept': 'application/json' }
     });
@@ -531,7 +611,7 @@ async function getProducts(page = currentPage) {
     const tbody = document.querySelector('#productTable tbody');
 
     if (!products.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No products yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">${hasActiveFilters() ? 'No products match your filters.' : 'No products yet.'}</td></tr>`;
         renderPagination('productPagination', null, getProducts);
         return;
     }
@@ -551,7 +631,7 @@ async function getProducts(page = currentPage) {
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-700">
                     <div class="font-semibold">${esc(p.name)}</div>
-                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s)${p.category ? ' · ' + esc(p.category.name) : ''}</div>
+                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s) · ${p.category ? esc(p.category.name) : '<span class="font-medium text-amber-600">Uncategorized</span>'}</div>
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${money(p.price_pence)}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm ${stockClass}">${p.stock_on_hand}</td>
@@ -709,6 +789,7 @@ async function deleteProduct(id) {
     getProducts();
 }
 
+loadCategories();
 getProducts();
 </script>
 
