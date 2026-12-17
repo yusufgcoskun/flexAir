@@ -12,9 +12,21 @@ use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ShopProductController;
+use App\Http\Controllers\CouponController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
+
+// Müşteri Auth
+Route::prefix('customer')->group(function () {
+    Route::post('register', [CustomerAuthController::class, 'register']);
+    Route::post('login', [CustomerAuthController::class, 'login']);
+
+    Route::middleware('auth:customer','throttle:login')->group(function () {
+        Route::get('me', [CustomerAuthController::class, 'me']);
+        Route::post('logout', [CustomerAuthController::class, 'logout']);
+    });
+});
 
 Route::prefix('users')->group(function () {
     Route::get('/',       [UserController::class, 'index'])->middleware(JwtMiddleware::class);
@@ -58,6 +70,13 @@ Route::prefix('products/categories')->group(function () {
     Route::post('/',       [CategoryController::class, 'store'])->middleware(JwtMiddleware::class);
     Route::patch('/{id}',  [CategoryController::class, 'update'])->middleware(JwtMiddleware::class);
     Route::delete('/{id}', [CategoryController::class, 'destroy'])->middleware(JwtMiddleware::class);
+});
+Route::prefix('products/coupons')->group(function () {
+    Route::get('/',        [CouponController::class, 'index'])->middleware(JwtMiddleware::class);
+    Route::get('/{id}',    [CouponController::class, 'show'])->middleware(JwtMiddleware::class);
+    Route::post('/',       [CouponController::class, 'store'])->middleware(JwtMiddleware::class);
+    Route::patch('/{id}',  [CouponController::class, 'update'])->middleware(JwtMiddleware::class);
+    Route::delete('/{id}', [CouponController::class, 'destroy'])->middleware(JwtMiddleware::class);
 });
 
 Route::prefix('products')->group(function () {
