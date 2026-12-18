@@ -12,7 +12,7 @@ use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ShopProductController;
-use App\Http\Controllers\CouponController;
+use App\Http\Controllers\Api\CouponController;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);

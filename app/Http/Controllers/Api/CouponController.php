@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,11 @@ class CouponController extends Controller
             ->latest()
             ->paginate(20);
 
-        return response()->json($coupons);
+        if ($coupons->isEmpty()) {
+            return response()->json(['message' => 'No coupons found.'], 404);
+        }else {
+            return response()->json($coupons, 200);
+        }
     }
 
     // Tek kupon detayı
@@ -74,8 +79,14 @@ class CouponController extends Controller
     }
 
     // Kupon güncelle
-    public function update(Request $request, Coupon $coupon)
+    public function update(Request $request, $id)
     {
+        $coupon = Coupon::findOrFail($id);
+
+        if (!$coupon) {
+            return response()->json(['error' => 'Coupon not found!'], 404);
+        }
+   
         $validated = $request->validate([
             'code'               => ['sometimes', 'string', 'max:50', Rule::unique('coupons', 'code')->ignore($coupon->id)],
             'description'        => ['nullable', 'string', 'max:255'],
