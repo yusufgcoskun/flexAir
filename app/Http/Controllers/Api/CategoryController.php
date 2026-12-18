@@ -23,7 +23,7 @@ class CategoryController extends Controller
     public function show($id){
         $category = Category::where('id',$id)->firstOrFail();
 
-        if($category->isempty())
+        if($category->isEmpty())
             return response()->json(['error' => 'Category not found!'], 404);
         else
             return response()->json($category, 200);

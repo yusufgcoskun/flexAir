@@ -31,12 +31,12 @@ class CouponController extends Controller
             ->with(['usages.user:id,name,email'])
             ->findOrFail($id);
         
-        if (!$coupon) {
-            return response()->json(['error' => 'Coupon not found!'], 404);
-        }else {
-            return response()->json($coupon,200);
-        }
-    }    
+            if (!$coupon) {
+                return response()->json(['error' => 'Coupon not found!'], 404);
+            }else {
+                return response()->json($coupon,200);
+            }
+    }
 
     // Yeni kupon oluştur
     public function store(Request $request)
