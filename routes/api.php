@@ -13,21 +13,23 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ShopProductController;
 use App\Http\Controllers\Api\CouponController;
+use App\Http\Controllers\Api\CustomerAuthController;
+use App\Http\Middleware\CustomerAuth;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/api/me', [AuthController::class, 'me'])->middleware(JwtMiddleware::class);
 
 // Müşteri Auth
 Route::prefix('customer')->group(function () {
-    Route::post('register', [CustomerAuthController::class, 'register']);
-    Route::post('login', [CustomerAuthController::class, 'login']);
+    Route::post('register/start',    [CustomerAuthController::class, 'registerStart'])->middleware('throttle:10,1');
+    Route::post('register/complete', [CustomerAuthController::class, 'registerComplete'])->middleware('throttle:10,1');
+    Route::post('login',             [CustomerAuthController::class, 'login'])->middleware('throttle:login');
 
-    Route::middleware('auth:customer','throttle:login')->group(function () {
-        Route::get('me', [CustomerAuthController::class, 'me']);
+    Route::middleware(CustomerAuth::class)->group(function () {
+        Route::get('me',      [CustomerAuthController::class, 'me']);
         Route::post('logout', [CustomerAuthController::class, 'logout']);
     });
 });
-
 Route::prefix('users')->group(function () {
     Route::get('/',       [UserController::class, 'index'])->middleware(JwtMiddleware::class);
     Route::post('/',      [UserController::class, 'store'])->middleware(JwtMiddleware::class);

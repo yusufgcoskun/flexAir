@@ -16,11 +16,13 @@ class Customer extends Authenticatable implements JWTSubject
         'email',
         'phone',
         'password',
+        'google_id',
         'is_active',
     ];
 
     protected $hidden = [
         'password',
+        'google_id',
         'remember_token',
     ];
 

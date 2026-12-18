@@ -22,7 +22,15 @@ class JwtMiddleware
         }
 
         try {
-            $user = JWTAuth::setToken($token)->authenticate();
+            $auth = JWTAuth::setToken($token);
+
+            // Müşteri token'ı admin tarafında geçersiz (aynı secret ile imzalanıyor,
+            // kontrol edilmezse müşteri ID'si ile aynı ID'li admin olarak giriş yapılırdı)
+            if ($auth->getPayload()->get('role') === 'customer') {
+                return redirect()->route('login');
+            }
+
+            $user = $auth->authenticate();
 
             if (!$user) {
                 return redirect()->route('login');
