@@ -47,6 +47,10 @@
            class="block px-6 py-3 hover:bg-gray-800">
             Shop Categories
         </a>
+        <a href="/admin/shop-coupons"
+           class="block px-6 py-3 hover:bg-gray-800">
+            Shop Coupons
+        </a>
 
     </nav>
 
@@ -74,6 +78,7 @@
         <a href="/admin/files" class="block px-6 py-3 hover:bg-gray-800">Files</a>
         <a href="/admin/products" class="block px-6 py-3 hover:bg-gray-800">Shop Products</a>
         <a href="/admin/shop-categories" class="block px-6 py-3 hover:bg-gray-800">Shop Categories</a>
+        <a href="/admin/shop-coupons" class="block px-6 py-3 hover:bg-gray-800">Shop Coupons</a>
     </nav>
     <div class="p-4 border-t border-gray-700">
         <button id="logoutDesktop" class="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-500 transition">Logout</button>
