@@ -25,16 +25,18 @@ class CouponController extends Controller
     }
 
     // Tek kupon detayı
-    public function show(Coupon $coupon)
+    public function show($id)
     {
-        $coupon->load(['products:id,name,sku', 'usages.user:id,name,email']);
-
+        $coupon = Coupon::with('products:id,name,sku')
+            ->with(['usages.user:id,name,email'])
+            ->findOrFail($id);
+        
         if (!$coupon) {
             return response()->json(['error' => 'Coupon not found!'], 404);
         }else {
             return response()->json($coupon,200);
         }
-    }
+    }    
 
     // Yeni kupon oluştur
     public function store(Request $request)
@@ -122,8 +124,14 @@ class CouponController extends Controller
     }
 
     // Kupon sil (SoftDelete)
-    public function destroy(Coupon $coupon)
+    public function destroy($id)
     {
+        $coupon = Coupon::findOrFail($id);
+
+        if (!$coupon) {
+            return response()->json(['error' => 'Coupon not found!'], 404);
+        }
+
         $coupon->delete();
 
         return response()->json([
