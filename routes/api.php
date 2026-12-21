@@ -24,12 +24,17 @@ Route::prefix('customer')->group(function () {
     Route::post('register/start',    [CustomerAuthController::class, 'registerStart'])->middleware('throttle:10,1');
     Route::post('register/complete', [CustomerAuthController::class, 'registerComplete'])->middleware('throttle:10,1');
     Route::post('login',             [CustomerAuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('password/forgot',   [CustomerAuthController::class, 'passwordForgot'])->middleware('throttle:10,1');
+    Route::post('password/reset',    [CustomerAuthController::class, 'passwordReset'])->middleware('throttle:10,1');
 
     Route::middleware(CustomerAuth::class)->group(function () {
-        Route::get('me',      [CustomerAuthController::class, 'me']);
-        Route::post('logout', [CustomerAuthController::class, 'logout']);
+        Route::get('me',           [CustomerAuthController::class, 'me']);
+        Route::patch('me',         [CustomerAuthController::class, 'updateProfile']);
+        Route::post('me/password', [CustomerAuthController::class, 'changePassword'])->middleware('throttle:10,1');
+        Route::post('logout',      [CustomerAuthController::class, 'logout']);
     });
 });
+
 Route::prefix('users')->group(function () {
     Route::get('/',       [UserController::class, 'index'])->middleware(JwtMiddleware::class);
     Route::post('/',      [UserController::class, 'store'])->middleware(JwtMiddleware::class);

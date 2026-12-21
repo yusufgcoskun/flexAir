@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\SitemapController;
+use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Middleware\JwtMiddleware;
 use App\Services\TranslationService;
 use Illuminate\Http\Request;
@@ -53,6 +54,8 @@ Route::post('api/pages/{id}/preview', [PageController::class, 'preview'])->middl
 Route::delete('api/pages/{id}/preview/clear', [PageController::class, 'clearPreview'])->middleware([JwtMiddleware::class]);;
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
+Route::get('/auth/google',          [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1');
 
 /*
 |--------------------------------------------------------------------------

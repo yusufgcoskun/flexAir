@@ -8,13 +8,16 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class CustomerVerificationCode extends Mailable
 {
-    public function __construct(public string $code, public int $minutes)
+    // $purpose: 'register' (kayıt doğrulama) veya 'reset' (şifre sıfırlama)
+    public function __construct(public string $code, public int $minutes, public string $purpose = 'register')
     {
     }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Your verification code');
+        return new Envelope(
+            subject: $this->purpose === 'reset' ? 'Your password reset code' : 'Your verification code'
+        );
     }
 
     public function content(): Content

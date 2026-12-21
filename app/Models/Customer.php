@@ -32,6 +32,18 @@ class Customer extends Authenticatable implements JWTSubject
         'password'          => 'hashed',
     ];
 
+    protected $appends = ['has_password', 'has_google'];
+
+    public function getHasPasswordAttribute(): bool
+    {
+        return ! empty($this->attributes['password']);
+    }
+
+    public function getHasGoogleAttribute(): bool
+    {
+        return ! empty($this->attributes['google_id']);
+    }
+
     public function couponUsages()
     {
         return $this->hasMany(CouponUsage::class);
