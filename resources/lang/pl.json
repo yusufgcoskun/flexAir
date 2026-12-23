@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "Zmniejsza ryzyko infekcji przenoszonych drogą powietrzną",
     "Provide dual-stage purification (water + filtration)": "Zapewnia dwustopniowe oczyszczanie (woda + filtracja)",
     "Is a portable, plug-and-operate device": "Jest urządzeniem przenośnym, typu „podłącz i używaj”",
-    "Shop":"Sklep"
+    "Shop":"Sklep",
+    "Welcome to FlexAir": "Witamy w FlexAir",
+    "Sign in to your account or create one to continue.": "Zaloguj się na swoje konto lub utwórz nowe, aby kontynuować.",
+    "Sign in": "Zaloguj się",
+    "Create account": "Utwórz konto",
+    "or use email": "lub użyj adresu e-mail",
+    "email": "e-mail",
+    "password": "hasło",
+    "Confirm password": "Potwierdź hasło",
+    "Full name": "Imię i nazwisko",
+    "Verification code": "Kod weryfikacyjny",
+    "Continue with Google": "Kontynuuj z Google"
 }

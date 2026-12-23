@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "Will reduce airborne infection risk",
     "Provide dual-stage purification (water + filtration)": "Provide dual-stage purification (water + filtration)",
     "Is a portable, plug-and-operate device": "Is a portable, plug-and-operate device",
-    "Shop":"Shop"
+    "Shop":"Shop",
+    "Welcome to FlexAir": "Welcome to FlexAir",
+    "Sign in to your account or create one to continue.": "Sign in to your account or create one to continue.",
+    "Sign in": "Sign in",
+    "Create account": "Create account",
+    "or use email": "or use email",
+    "email": "email",
+    "password": "password",
+    "Confirm password": "Confirm password",
+    "Full name": "Full name",
+    "Verification code": "Verification code",
+    "Continue with Google": "Continue with Google"
 }

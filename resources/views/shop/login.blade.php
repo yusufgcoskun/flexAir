@@ -4,13 +4,12 @@
 
 <section class="min-h-[65vh] bg-slate-50 px-4 py-14 sm:py-20">
     <div class="mx-auto max-w-lg mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
-        <a href="{{ $currentLocale === 'en' ? '/shop' : '/' . $currentLocale . '/shop' }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">&larr; Back to shop</a>
-        <h1 class="mt-5 text-3xl font-bold text-slate-900">Welcome to FlexAir Shop</h1>
-        <p class="mt-2 text-slate-600">Sign in to your account or create one to continue.</p>
+        <h1 class="mt-5 text-3xl font-bold text-slate-900">{{ __('Welcome to FlexAir Shop') }}</h1>
+        <p class="mt-2 text-slate-600">{{ __('Sign in to your account or create one to continue.') }}</p>
 
         <div class="mt-7 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-            <button id="show-login" type="button" class="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow">Sign in</button>
-            <button id="show-register" type="button" class="rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600">Create account</button>
+            <button id="show-login" type="button" class="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow">{{ __('Sign in') }}</button>
+            <button id="show-register" type="button" class="rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600">{{ __('Create account') }}</button>
         </div>
 
         <a href="{{ route('auth.google', ['next' => $next]) }}" class="mt-5 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50">
@@ -20,44 +19,44 @@
                 <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 019.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 000 24c0 3.87.93 7.55 2.56 10.78l7.97-6.19z"/>
                 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
-            Continue with Google
+            {{ __('Continue with Google') }}
         </a>
 
         <div class="my-6 flex items-center gap-4 text-xs font-medium uppercase tracking-wider text-slate-400">
-            <span class="h-px flex-1 bg-slate-200"></span><span>or use email</span><span class="h-px flex-1 bg-slate-200"></span>
+            <span class="h-px flex-1 bg-slate-200"></span><span>{{ __('or use email') }}</span><span class="h-px flex-1 bg-slate-200"></span>
         </div>
 
         <p id="auth-message" class="mb-4 hidden rounded-lg px-4 py-3 text-sm" role="status" aria-live="polite"></p>
 
         <form id="login-form" class="space-y-4">
-            <label class="block text-sm font-medium text-slate-700">Email
+            <label class="block text-sm font-medium text-slate-700">{{ __('Email') }}
                 <input name="email" type="email" autocomplete="email" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
             </label>
-            <label class="block text-sm font-medium text-slate-700">Password
+            <label class="block text-sm font-medium text-slate-700">{{ __('Password') }}
                 <input name="password" type="password" autocomplete="current-password" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
             </label>
-            <button class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700">Sign in</button>
+            <button class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700">{{ __('Sign in') }}</button>
         </form>
 
         <form id="register-form" class="hidden space-y-4">
-            <label class="block text-sm font-medium text-slate-700">Email
+            <label class="block text-sm font-medium text-slate-700">{{ __('Email') }}
                 <input id="register-email" name="email" type="email" autocomplete="email" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
             </label>
-            <button id="send-code" class="w-full rounded-xl border border-blue-600 px-4 py-3 font-semibold text-blue-700 transition hover:bg-blue-50">Email me a verification code</button>
+            <button id="send-code" class="w-full rounded-xl border border-blue-600 px-4 py-3 font-semibold text-blue-700 transition hover:bg-blue-50">{{ __('Email me a verification code') }}</button>
             <div id="registration-details" class="hidden space-y-4">
-                <label class="block text-sm font-medium text-slate-700">Verification code
+                <label class="block text-sm font-medium text-slate-700">{{ __('Verification code') }}
                     <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </label>
-                <label class="block text-sm font-medium text-slate-700">Full name
+                <label class="block text-sm font-medium text-slate-700">{{ __('Full name') }}
                     <input name="name" autocomplete="name" maxlength="255" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </label>
-                <label class="block text-sm font-medium text-slate-700">Password
+                <label class="block text-sm font-medium text-slate-700">{{ __('Password') }}
                     <input name="password" type="password" autocomplete="new-password" minlength="8" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </label>
-                <label class="block text-sm font-medium text-slate-700">Confirm password
+                <label class="block text-sm font-medium text-slate-700">{{ __('Confirm password') }}
                     <input name="password_confirmation" type="password" autocomplete="new-password" minlength="8" class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
                 </label>
-                <button id="complete-registration" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700">Create account</button>
+                <button id="complete-registration" class="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700">{{ __('Create account') }}</button>
             </div>
         </form>
     </div>

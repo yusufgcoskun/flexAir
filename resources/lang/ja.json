@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "空気感染のリスクを低減します",
     "Provide dual-stage purification (water + filtration)": "2段階の浄化（水＋ろ過）を提供します",
     "Is a portable, plug-and-operate device": "持ち運び可能で、プラグを差し込むだけで動作する装置です",
-    "Shop":"ショップ"
+    "Shop":"ショップ",
+    "Welcome to FlexAir": "FlexAirへようこそ",
+    "Sign in to your account or create one to continue.": "続行するには、アカウントにサインインするか、新しいアカウントを作成してください。",
+    "Sign in": "サインイン",
+    "Create account": "アカウントを作成",
+    "or use email": "またはメールアドレスを使用",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "Confirm password": "パスワード（確認）",
+    "Full name": "氏名",
+    "Verification code": "確認コード",
+    "Continue with Google": "Google で続行"
 }

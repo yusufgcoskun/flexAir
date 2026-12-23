@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "Akan mengurangi risiko infeksi yang ditularkan melalui udara",
     "Provide dual-stage purification (water + filtration)": "Menyediakan pemurnian dua tahap (air + filtrasi)",
     "Is a portable, plug-and-operate device": "Merupakan perangkat portabel yang siap pakai (plug-and-operate)",
-    "Shop":"Toko"
+    "Shop":"Toko",
+    "Welcome to FlexAir": "Selamat datang di FlexAir",
+    "Sign in to your account or create one to continue.": "Masuk ke akun Anda atau buat akun baru untuk melanjutkan.",
+    "Sign in": "Masuk",
+    "Create account": "Buat akun",
+    "or use email": "atau gunakan email",
+    "email": "email",
+    "password": "kata sandi",
+    "Confirm password": "Konfirmasi kata sandi",
+    "Full name": "Nama lengkap",
+    "Verification code": "Kode verifikasi",
+    "Continue with Google": "Lanjutkan dengan Google"
 }

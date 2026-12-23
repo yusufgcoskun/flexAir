@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "Havadan bulaşan enfeksiyon riskini azaltır",
     "Provide dual-stage purification (water + filtration)": "Çift aşamalı temizlik sağlar (su + filtrasyon)",
     "Is a portable, plug-and-operate device": "Taşınabilir, tak-çalıştır bir cihazdır",
-    "Shop":"Mağaza"
+    "Shop":"Mağaza",
+    "Welcome to FlexAir": "FlexAir'e Hoş Geldiniz",
+    "Sign in to your account or create one to continue.": "Devam etmek için hesabınıza giriş yapın veya yeni bir hesap oluşturun.",
+    "Sign in": "Giriş yap",
+    "Create account": "Hesap oluştur",
+    "or use email": "veya e-posta kullanın",
+    "email": "e-posta",
+    "password": "şifre",
+    "Confirm password": "Şifreyi onayla",
+    "Full name": "Ad Soyad",
+    "Verification code": "Doğrulama kodu",
+    "Continue with Google": "Google ile devam et"
 }

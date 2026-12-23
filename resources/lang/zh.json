@@ -29,5 +29,16 @@
     "Will reduce airborne infection risk": "将降低空气传播感染的风险",
     "Provide dual-stage purification (water + filtration)": "提供双级净化（水洗 + 过滤）",
     "Is a portable, plug-and-operate device": "是一款便携式、即插即用的设备",
-    "Shop":"商店"
+    "Shop":"商店",
+    "Welcome to FlexAir": "欢迎来到 FlexAir",
+    "Sign in to your account or create one to continue.": "登录您的账户或创建一个新账户以继续。",
+    "Sign in": "登录",
+    "Create account": "创建账户",
+    "or use email": "或使用电子邮箱",
+    "email": "电子邮箱",
+    "password": "密码",
+    "Confirm password": "确认密码",
+    "Full name": "全名",
+    "Verification code": "验证码",
+    "Continue with Google": "通过 Google 继续"
 }
