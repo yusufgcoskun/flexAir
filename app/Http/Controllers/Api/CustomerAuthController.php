@@ -295,12 +295,12 @@ class CustomerAuthController extends Controller
 
     // HttpOnly: tarayıcıdaki JavaScript token'ı okuyamaz (XSS'e karşı koruma).
     // Google girişi de aynı cookie'yi kullanır.
-    public static function tokenCookie(string $token)
+    public static function tokenCookie(string $token, ?int $ttl = null)
     {
         return cookie(
             'customer_token',
             $token,
-            (int) config('jwt.ttl'),   // dakika (JWT ömrü ile aynı)
+            $ttl ?? (int) config('jwt.ttl'),   // dakika (JWT ömrü ile aynı)
             '/',
             null,
             request()->isSecure(),

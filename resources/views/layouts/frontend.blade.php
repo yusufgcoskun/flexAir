@@ -7,7 +7,7 @@
     $originalPage  = $originalPage ?? ($page ?? null);
 
     // hreflang için: orijinal slug + her server-side dilin slug'ı
-    $hreflangLinks = [];
+    $hreflangLinks = $hreflangLinks ?? [];
     if ($originalPage) {
         $hreflangLinks['x-default'] = '/' . ltrim($originalPage->slug, '/');
         $hreflangLinks['en']        = '/' . ltrim($originalPage->slug, '/');
@@ -18,6 +18,16 @@
 
         foreach ($translations as $t) {
             $hreflangLinks[$t->locale] = '/' . $t->locale . '/' . ltrim($t->slug, '/');
+        }
+    } elseif (empty($hreflangLinks)) {
+        $localeKeys = implode('|', array_keys(TranslationService::SERVER_LOCALES));
+        $basePath = preg_replace('#^/(' . $localeKeys . ')(?=/|$)#', '', '/' . ltrim(request()->path(), '/')) ?: '/';
+
+        $hreflangLinks['x-default'] = $basePath;
+        $hreflangLinks['en']        = $basePath;
+
+        foreach (array_keys(TranslationService::SERVER_LOCALES) as $loc) {
+            $hreflangLinks[$loc] = '/' . $loc . ($basePath === '/' ? '' : $basePath);
         }
     }
 

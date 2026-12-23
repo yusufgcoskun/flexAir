@@ -29,24 +29,24 @@ class GoogleAuthController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return $this->fail('google_failed');
+            return $this->fail('google_failed', $next);
         }
 
         $email = strtolower(trim((string) $google->getEmail()));
 
         // Google e-postayı doğrulamadıysa hesap açılmaz veya bağlanmaz
         if ($email === '' || ! ($google->user['email_verified'] ?? false)) {
-            return $this->fail('google_email');
+            return $this->fail('google_email', $next);
         }
 
         $customer = $this->findCustomer($google->getId(), $email);
 
         if ($customer && $customer->trashed()) {
-            return $this->fail('account_unavailable');
+            return $this->fail('account_unavailable', $next);
         }
 
         if ($customer && ! $customer->is_active) {
-            return $this->fail('account_inactive');
+            return $this->fail('account_inactive', $next);
         }
 
         if (! $customer) {
@@ -67,16 +67,18 @@ class GoogleAuthController extends Controller
             $customer->email_verified_at = $customer->email_verified_at ?: now();
             $customer->save();
         } elseif ($customer->google_id !== $google->getId()) {
-            return $this->fail('google_failed');
+            return $this->fail('google_failed', $next);
         }
 
         if (! $customer || ! $customer->is_active) {
-            return $this->fail('google_failed');
+            return $this->fail('google_failed', $next);
         }
 
+        $ttl = (int) config('jwt.customer_google_ttl');
+        auth('customer')->setTTL($ttl);
         $token = auth('customer')->login($customer);
 
-        return redirect($next)->cookie(CustomerAuthController::tokenCookie($token));
+        return redirect($next)->cookie(CustomerAuthController::tokenCookie($token, $ttl));
     }
 
     private function findCustomer(string $googleId, string $email): ?Customer
@@ -85,9 +87,14 @@ class GoogleAuthController extends Controller
             ?: Customer::withTrashed()->where('email', $email)->first();
     }
 
-    private function fail(string $reason)
+    private function fail(string $reason, string $next)
     {
-        return redirect('/?auth_error=' . $reason);
+        $loginPath = preg_replace('#/shop$#', '/shop/login', $next) ?: '/shop/login';
+
+        return redirect($loginPath . '?' . http_build_query([
+            'auth_error' => $reason,
+            'next'       => $next,
+        ]));
     }
 
     // Sadece site içi yollar kabul edilir (açık yönlendirme / open redirect saldırısını önler):

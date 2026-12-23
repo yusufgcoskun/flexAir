@@ -16,6 +16,8 @@ return [
 
     'ttl' => env('JWT_TTL', 1440),
 
+    'customer_google_ttl' => env('JWT_CUSTOMER_GOOGLE_TTL', 43200),
+
     'refresh_ttl' => env('JWT_REFRESH_TTL', 20160),
 
     'algo' => env('JWT_ALGO', Tymon\JWTAuth\Providers\JWT\Provider::ALGO_HS256),
