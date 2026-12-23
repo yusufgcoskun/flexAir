@@ -15,17 +15,37 @@ class ShopController extends Controller
         $resolvedLocale = $locale ?: 'en';
         App::setLocale($resolvedLocale);
 
+        $googleCustomerId = $request->session()->pull('google_authenticated_customer_id');
         $customer = $this->customerFromRequest($request);
+        $token = null;
+
+        if (! $customer && $googleCustomerId) {
+            $customer = Customer::whereKey($googleCustomerId)
+                ->where('is_active', true)
+                ->first();
+
+            if ($customer) {
+                $ttl = (int) config('jwt.customer_google_ttl');
+                auth('customer')->setTTL($ttl);
+                $token = auth('customer')->login($customer);
+            }
+        }
 
         if (! $customer) {
             return redirect($this->loginPath($locale))
                 ->withCookie(cookie()->forget('customer_token'));
         }
 
-        return view('shop.index', [
+        $response = response()->view('shop.index', [
             'customer'      => $customer,
             'currentLocale' => $locale ?: 'en',
         ]);
+
+        if ($token) {
+            $response->cookie(CustomerAuthController::tokenCookie($token, $ttl));
+        }
+
+        return $response;
     }
 
     public function login(Request $request, ?string $locale = null)

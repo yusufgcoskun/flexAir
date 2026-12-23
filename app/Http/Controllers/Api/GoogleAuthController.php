@@ -55,6 +55,7 @@ class GoogleAuthController extends Controller
                     'name'      => $google->getName() ?: Str::before($email, '@'),
                     'email'     => $email,
                     'google_id' => $google->getId(),
+                    'is_active' => true,
                 ]);
                 $customer->email_verified_at = now();
                 $customer->save();
@@ -77,6 +78,7 @@ class GoogleAuthController extends Controller
         $ttl = (int) config('jwt.customer_google_ttl');
         auth('customer')->setTTL($ttl);
         $token = auth('customer')->login($customer);
+        $request->session()->put('google_authenticated_customer_id', $customer->getKey());
 
         return redirect($next)->cookie(CustomerAuthController::tokenCookie($token, $ttl));
     }
@@ -103,8 +105,8 @@ class GoogleAuthController extends Controller
     {
         $path = is_string($path) ? $path : '';
 
-        return (str_starts_with($path, '/') && ! str_starts_with($path, '//') && ! str_contains($path, '\\'))
+        return (str_starts_with($path, '/') && $path !== '/' && ! str_starts_with($path, '//') && ! str_contains($path, '\\'))
             ? $path
-            : '/';
+            : '/shop';
     }
 }
