@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\FileUploadService;
@@ -19,7 +20,11 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        $query = Product::with(['images', 'category:id,name'])
+        $query = Product::with([
+                'images',
+                'category:id,name',
+                'coupons:id,code,type,value,applies_to_all,is_active',
+            ])
             ->withCount('images')
             ->orderBy('sort_order')
             ->orderBy('name');
@@ -64,7 +69,11 @@ class ProductController extends Controller
 
     public function show($id)
     {
-        $product = Product::with(['images', 'category:id,name'])->findOrFail($id);
+        $product = Product::with([
+            'images',
+            'category:id,name',
+            'coupons:id,code,type,value,applies_to_all,is_active',
+        ])->findOrFail($id);
 
         return $product->makeVisible(self::ADMIN_FIELDS);
     }
@@ -88,6 +97,8 @@ class ProductController extends Controller
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
             'category_id'         => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'coupon_ids'          => ['nullable', 'array'],
+            'coupon_ids.*'        => ['integer', Rule::exists('coupons', 'id')->whereNull('deleted_at')],
         ]);
 
         if (filled($validated['slug'] ?? null)) {
@@ -106,12 +117,25 @@ class ProductController extends Controller
             $validated['slug'] = Product::makeSlug(null, $validated['name']);
         }
 
+        $hasCouponIds = array_key_exists('coupon_ids', $validated);
+        $couponIds    = $validated['coupon_ids'] ?? [];
+        unset($validated['coupon_ids']);
+
         $product = Product::create($validated);
+
+        if ($hasCouponIds && ! empty($couponIds)) {
+            $specificCouponIds = Coupon::whereIn('id', $couponIds)
+                ->where('applies_to_all', false)
+                ->pluck('id')
+                ->all();
+            $product->coupons()->sync($specificCouponIds);
+        }
+
         $translator->dispatchTranslationsForProduct($product->id);
 
         return response()->json([
             'message'                => 'Product created.',
-            'product'                => $product->makeVisible(self::ADMIN_FIELDS),
+            'product'                => $product->load('coupons:id,code,type,value,applies_to_all,is_active')->makeVisible(self::ADMIN_FIELDS),
             'translation_dispatched' => true,
         ], 201);
     }
@@ -137,6 +161,8 @@ class ProductController extends Controller
             'is_active'           => 'boolean',
             'sort_order'          => 'sometimes|integer|min:0',
             'category_id'         => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('deleted_at')],
+            'coupon_ids'          => ['nullable', 'array'],
+            'coupon_ids.*'        => ['integer', Rule::exists('coupons', 'id')->whereNull('deleted_at')],
         ]);
 
         if (array_key_exists('slug', $validated)) {
@@ -156,6 +182,10 @@ class ProductController extends Controller
             $validated['slug'] = $slug;
         }
 
+        $hasCouponIds = array_key_exists('coupon_ids', $validated);
+        $couponIds    = $validated['coupon_ids'] ?? [];
+        unset($validated['coupon_ids']);
+
         // Translation job: only dispatch if translatable text fields changed
         $translatableFields = ['name', 'short_description', 'description', 'specifications', 'meta_title', 'meta_description'];
 
@@ -163,13 +193,20 @@ class ProductController extends Controller
         $needsTranslation = $product->isDirty($translatableFields);
         $product->save();
 
+        if ($hasCouponIds) {
+            $specificCouponIds = empty($couponIds)
+                ? []
+                : Coupon::whereIn('id', $couponIds)->where('applies_to_all', false)->pluck('id')->all();
+            $product->coupons()->sync($specificCouponIds);
+        }
+
         if ($needsTranslation) {
             $translator->dispatchTranslationsForProduct($product->id);
         }
 
         return response()->json([
             'message'                => 'Product updated.',
-            'product'                => $product->fresh()->makeVisible(self::ADMIN_FIELDS),
+            'product'                => $product->fresh()->load('coupons:id,code,type,value,applies_to_all,is_active')->makeVisible(self::ADMIN_FIELDS),
             'translation_dispatched' => $needsTranslation,
         ]);
     }

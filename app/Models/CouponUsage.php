@@ -8,12 +8,14 @@ class CouponUsage extends Model
 {
     protected $fillable = [
         'coupon_id',
-        'user_id',
+        'customer_id',
         'order_id',
         'discount_pence',
     ];
 
     protected $casts = [
+        'customer_id'    => 'integer',
+        'order_id'       => 'integer',
         'discount_pence' => 'integer',
     ];
 
@@ -22,8 +24,8 @@ class CouponUsage extends Model
         return $this->belongsTo(Coupon::class);
     }
 
-    public function user()
+    public function customer()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class);
     }
 }

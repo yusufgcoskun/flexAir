@@ -189,6 +189,19 @@
                 </div>
             </div>
 
+            {{-- Linked Coupons --}}
+            <div class="border-t border-gray-100 pt-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="block text-sm font-semibold text-gray-700">
+                        Product-Specific Coupons
+                        <span id="selectedCouponCount" class="ml-1 text-xs font-normal text-blue-600"></span>
+                    </label>
+                    <a href="/admin/shop-coupons" class="text-xs font-semibold text-blue-600 hover:text-blue-700">+ Manage Coupons</a>
+                </div>
+                <div id="globalCouponsNote" class="hidden rounded-lg bg-blue-50/70 border border-blue-100 px-3 py-2 text-xs text-blue-800"></div>
+                <div id="productCouponsList" class="max-h-36 overflow-y-auto divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white"></div>
+            </div>
+
             {{-- Product Images --}}
             <div class="border-t border-gray-100 pt-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-1">Product Images <span class="text-xs font-normal text-gray-400">(Max 10, jpeg/png/webp, up to 10MB)</span></label>
@@ -253,6 +266,77 @@ const API = '/api/products';
 let editMode = false;
 
 let categories = [];
+let availableCoupons = [];
+let selectedCouponIds = new Set();
+
+async function loadCouponsForProduct() {
+    const res = await fetch('/api/products/coupons', {
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+    });
+    if (!res.ok) return;
+    availableCoupons = await res.json();
+    renderProductCoupons();
+}
+
+function toggleProductCoupon(couponId, checked) {
+    if (checked) {
+        selectedCouponIds.add(couponId);
+    } else {
+        selectedCouponIds.delete(couponId);
+    }
+    updateSelectedCouponCount();
+}
+
+function updateSelectedCouponCount() {
+    const el = document.getElementById('selectedCouponCount');
+    if (el) {
+        el.textContent = selectedCouponIds.size ? `(${selectedCouponIds.size} linked)` : '';
+    }
+}
+
+function renderProductCoupons() {
+    const listEl = document.getElementById('productCouponsList');
+    const noteEl = document.getElementById('globalCouponsListNote') || document.getElementById('globalCouponsNote');
+    if (!listEl) return;
+
+    const globalCoupons   = availableCoupons.filter(c => c.applies_to_all && c.is_active);
+    const specificCoupons = availableCoupons.filter(c => !c.applies_to_all);
+
+    if (noteEl) {
+        if (globalCoupons.length) {
+            const codes = globalCoupons.map(c => `<span class="font-mono font-bold">${esc(c.code)}</span>`).join(', ');
+            noteEl.innerHTML = `Automatically eligible for storewide coupon(s): ${codes}`;
+            noteEl.classList.remove('hidden');
+        } else {
+            noteEl.classList.add('hidden');
+        }
+    }
+
+    updateSelectedCouponCount();
+
+    if (!specificCoupons.length) {
+        listEl.innerHTML = `<div class="p-3 text-xs text-gray-500">No product-specific coupons yet. Create a coupon with <strong>"Selected Products Only"</strong> in <a href="/admin/shop-coupons" class="text-blue-600 underline">Shop Coupons</a> to link it here.</div>`;
+        return;
+    }
+
+    listEl.innerHTML = specificCoupons.map(c => {
+        const checked = selectedCouponIds.has(c.id) ? 'checked' : '';
+        const discountText = c.type === 'fixed' ? money(c.value) : `${c.value}% OFF`;
+        return `
+            <label class="flex items-center justify-between px-3 py-2 hover:bg-gray-50 cursor-pointer text-sm">
+                <span class="flex items-center gap-2.5">
+                    <input type="checkbox" ${checked} onchange="toggleProductCoupon(${c.id}, this.checked)"
+                        class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    <span class="font-mono text-xs font-bold rounded bg-blue-50 px-2 py-0.5 text-blue-700">${esc(c.code)}</span>
+                    ${c.description ? `<span class="text-xs text-gray-500 truncate max-w-[180px]">${esc(c.description)}</span>` : ''}
+                    ${!c.is_active ? `<span class="text-[11px] text-gray-400">(inactive)</span>` : ''}
+                </span>
+                <span class="text-xs font-semibold text-gray-700">${esc(discountText)}</span>
+            </label>
+        `;
+    }).join('');
+}
 
 async function loadCategories() {
     const res = await fetch('/api/products/categories', {
@@ -432,6 +516,8 @@ function resetProductForm() {
     document.getElementById('meta_title').value = '';
     document.getElementById('meta_description').value = '';
     document.getElementById('specsContainer').innerHTML = '';
+    selectedCouponIds = new Set();
+    renderProductCoupons();
     document.getElementById('productImagesInput').value = '';
     document.getElementById('existingImagesWrapper').classList.add('hidden');
     document.getElementById('existingImagesList').innerHTML = '';
@@ -440,6 +526,7 @@ function resetProductForm() {
 function openProductModal() {
     editMode = false;
     resetProductForm();
+    loadCouponsForProduct();
     document.getElementById('modalTitle').innerText = 'Add Product';
 
     const modal = document.getElementById('productModal');
@@ -518,6 +605,9 @@ async function editProduct(id) {
     if (product.specifications && typeof product.specifications === 'object') {
         Object.entries(product.specifications).forEach(([k, v]) => addSpecRow(k, v));
     }
+
+    selectedCouponIds = new Set((product.coupons || []).map(c => c.id));
+    await loadCouponsForProduct();
 
     renderExistingImages(product.id, product.images || []);
 
@@ -671,6 +761,7 @@ async function getProducts(page = currentPage) {
                 <td class="px-4 py-3 text-sm text-gray-700">
                     <div class="font-semibold">${esc(p.name)}</div>
                     <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s) · ${p.category ? esc(p.category.name) : '<span class="font-medium text-amber-600">Uncategorized</span>'}</div>
+                    ${(p.coupons && p.coupons.length) ? `<div class="flex flex-wrap gap-1 mt-1">${p.coupons.map(c => `<span class="rounded bg-blue-50 border border-blue-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700">${esc(c.code)}</span>`).join('')}</div>` : ''}
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${money(p.price_pence)}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm ${stockClass}">${p.stock_on_hand}</td>
@@ -723,6 +814,7 @@ async function saveProduct() {
             specifications: getSpecifications(),
             low_stock_threshold: lowStockVal !== '' ? parseInt(lowStockVal, 10) : null,
             is_active: document.getElementById('is_active').checked,
+            coupon_ids: [...selectedCouponIds],
         };
 
         if (vatVal !== '') payload.vat_rate = parseFloat(vatVal);
