@@ -11,6 +11,9 @@ use App\Models\Menu;
 use App\Models\MenuTranslation;
 use App\Models\Product;
 use App\Models\ProductTranslation;
+use App\Jobs\TranslateCategoryJob;
+use App\Models\Category;
+use App\Models\CategoryTranslation;
 
 class TranslationService
 {
@@ -519,6 +522,110 @@ class TranslationService
             ->where('locale', $locale)
             ->where('slug', $slug)
             ->where('product_id', '!=', $productId)
+            ->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        return $slug;
+    }
+
+    public function dispatchTranslationsForCategory(int $categoryId, int $baseDelay = 0): void
+    {
+        $category = Category::find($categoryId);
+        if (!$category) {
+            return;
+        }
+
+        $defaultLocale = config('app.locale', 'en');
+        $delay = $baseDelay;
+
+        foreach (self::SERVER_LOCALES as $locale => $langName) {
+            if ($locale === $defaultLocale) {
+                continue;
+            }
+
+            $initialSlug = $this->uniqueCategoryTranslationSlug(
+                Str::slug($category->name) ?: ($category->slug . '-' . $locale),
+                $locale,
+                $category->id
+            );
+
+            $existing = CategoryTranslation::withTrashed()
+                ->where('category_id', $category->id)
+                ->where('locale', $locale)
+                ->first();
+
+            if (!$existing) {
+                CategoryTranslation::create([
+                    'category_id'      => $category->id,
+                    'locale'           => $locale,
+                    'slug'             => $initialSlug,
+                    'name'             => $category->name,
+                    'description'      => $category->description,
+                    'meta_title'       => $category->meta_title,
+                    'meta_description' => $category->meta_description,
+                    'status'           => 'pending',
+                ]);
+            } else {
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update(['status' => 'pending']);
+            }
+
+            TranslateCategoryJob::dispatch($category->id, $locale, $langName)
+                ->delay(now()->addSeconds($delay));
+
+            $delay += 25;
+        }
+    }
+
+    public function translateCategoryToLocale(Category $category, string $locale, string $langName): array
+    {
+        $payload = [
+            'name'             => $category->getRawOriginal('name'),
+            'description'      => $category->getRawOriginal('description'),
+            'meta_title'       => $category->getRawOriginal('meta_title'),
+            'meta_description' => $category->getRawOriginal('meta_description'),
+        ];
+
+        $prompt = "You are a professional e-commerce translator. Translate the text values in the following JSON object into language code '{$locale}' ({$langName}). "
+            . "Keep all JSON keys ('name', 'description', 'meta_title', 'meta_description') EXACTLY the same. "
+            . "Preserve null values as null. Return ONLY the valid JSON object.\n\n"
+            . json_encode($payload, JSON_UNESCAPED_UNICODE);
+
+        $translated = $this->callGroq($prompt);
+        $translatedName = !empty($translated['name']) ? $translated['name'] : $category->name;
+
+        $baseSlug = Str::slug($translatedName) ?: ($category->slug . '-' . $locale);
+        $slug = $this->uniqueCategoryTranslationSlug($baseSlug, $locale, $category->id);
+
+        CategoryTranslation::withTrashed()->updateOrCreate(
+            ['category_id' => $category->id, 'locale' => $locale],
+            [
+                'slug'             => $slug,
+                'name'             => $translatedName,
+                'description'      => array_key_exists('description', $translated) ? $translated['description'] : $category->description,
+                'meta_title'       => array_key_exists('meta_title', $translated) ? $translated['meta_title'] : $category->meta_title,
+                'meta_description' => array_key_exists('meta_description', $translated) ? $translated['meta_description'] : $category->meta_description,
+                'status'           => 'done',
+                'translated_at'    => now(),
+                'deleted_at'       => null,
+            ]
+        );
+
+        return ['name' => $translatedName, 'slug' => $slug];
+    }
+
+    private function uniqueCategoryTranslationSlug(string $baseSlug, string $locale, int $categoryId): string
+    {
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (DB::table('category_translations')
+            ->where('locale', $locale)
+            ->where('slug', $slug)
+            ->where('category_id', '!=', $categoryId)
             ->exists()) {
             $slug = $baseSlug . '-' . $counter++;
         }

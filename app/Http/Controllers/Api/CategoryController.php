@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use App\Services\TranslationService;
 
 class CategoryController extends Controller
 {
@@ -30,7 +31,7 @@ class CategoryController extends Controller
 
     }
 
-    public function store(Request $request)
+    public function store(Request $request, TranslationService $translator)
     {
         $validated = $request->validate([
             'name'             => 'required|string|max:100|not_regex:/<[^>]*>/',
@@ -59,6 +60,13 @@ class CategoryController extends Controller
         }
 
         $category = Category::create($validated);
+        $translator->dispatchTranslationsForCategory($category->id);
+
+        return response()->json([
+            'message'                => 'Category created.',
+            'category'               => $category->loadCount('products'),
+            'translation_dispatched' => true,
+        ], 201);
 
         return response()->json([
             'message'  => 'Category created.',
@@ -66,7 +74,7 @@ class CategoryController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, TranslationService $translator)
     {
         $category = Category::findOrFail($id);
 
@@ -92,7 +100,21 @@ class CategoryController extends Controller
             $validated['slug'] = $slug;
         }
 
-        $category->update($validated);
+        $translatableFields = ['name', 'description', 'meta_title', 'meta_description'];
+
+        $category->fill($validated);
+        $needsTranslation = $category->isDirty($translatableFields);
+        $category->save();
+
+        if ($needsTranslation) {
+            $translator->dispatchTranslationsForCategory($category->id);
+        }
+
+        return response()->json([
+            'message'                => 'Category updated.',
+            'category'               => $category->fresh()->loadCount('products'),
+            'translation_dispatched' => $needsTranslation,
+        ]);
 
         return response()->json([
             'message'  => 'Category updated.',

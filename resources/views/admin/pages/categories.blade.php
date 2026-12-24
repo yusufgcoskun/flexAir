@@ -111,6 +111,28 @@
     </div>
 </div>
 
+{{-- Translation Info Modal --}}
+<div id="translationInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md p-6 bg-white rounded-xl shadow-2xl mx-4 transform transition-all border border-gray-100">
+        <div class="flex items-center space-x-3 text-blue-600 mb-4">
+            <svg class="w-7 h-7 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 002 2h1.5A2.5 2.5 0 0019 9.5V8a2.5 2.5 0 00-2.5-2.5H14"></path>
+            </svg>
+            <h3 class="text-lg font-bold text-gray-900">Translation Submitted</h3>
+        </div>
+
+        <p class="text-sm text-gray-600 leading-relaxed">
+            Changes saved successfully! An automatic translation process has been initiated for <strong>15 different languages</strong>. Depending on the content size, it may take approximately <strong>1-2 minutes</strong> for all translations to be applied.
+        </p>
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" id="closeTranslationModalBtn" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                Understood
+            </button>
+        </div>
+    </div>
+</div>
+
 @include('components.alert')
 
 <script>
@@ -170,6 +192,27 @@ function showAlert(type, message) {
         timer = setTimeout(removeAlert, Math.max(remaining, 0));
     });
 }
+
+function closeTranslationModal() {
+    const modal = document.getElementById('translationInfoModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+document.getElementById('closeTranslationModalBtn').addEventListener('click', closeTranslationModal);
+document.getElementById('translationInfoModal').addEventListener('click', function (e) {
+    if (e.target === this) closeTranslationModal();
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        if (!document.getElementById('translationInfoModal').classList.contains('hidden')) {
+            closeTranslationModal();
+        } else if (!document.getElementById('categoryModal').classList.contains('hidden')) {
+            closeCategoryModal();
+        }
+    }
+});
 
 function parseApiError(result) {
     if (!result) return ['An unknown error occurred.'];
@@ -376,6 +419,11 @@ async function saveCategory() {
         showAlert('success', editMode ? 'Category updated successfully.' : 'Category added successfully.');
         closeCategoryModal();
         getCategories();
+        if (result?.translation_dispatched) {
+            const transModal = document.getElementById('translationInfoModal');
+            transModal.classList.remove('hidden');
+            transModal.classList.add('flex');
+        }
     } finally {
         btn.disabled = false;
     }

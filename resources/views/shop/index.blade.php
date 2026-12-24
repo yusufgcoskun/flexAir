@@ -3,15 +3,10 @@
 @section('title', 'Shop - FlexAir Technology')
 
 @section('content')
-<main class="min-h-[70vh] bg-slate-50 px-4 py-12 sm:py-16">
-    <div class="mx-auto max-w-7xl">
+<main class="min-h-[70vh] bg-slate-50  px-4 py-12 sm:py-16">
+    <div class="mx-auto mt-12 max-w-7xl">
         <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="font-semibold uppercase tracking-widest text-blue-600">FlexAir Technology</p>
-                <h1 class="mt-2 text-4xl font-bold tracking-tight text-slate-900">Shop</h1>
-                <p class="mt-2 text-slate-600">Browse our products, {{ $customer->name }}.</p>
-            </div>
-            <button id="logout-button" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-100">Sign out</button>
+            <button id="logout-button" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-100">{{ __('Sign out') }}</button>
         </div>
 
         <p id="shop-message" class="mb-6 hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite"></p>
@@ -21,7 +16,7 @@
 
 <div id="product-dialog" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="detail-name">
     <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-        <button id="close-dialog" type="button" class="absolute right-4 top-4 rounded-full px-3 py-1 text-2xl text-slate-500 hover:bg-slate-100" aria-label="Close">&times;</button>
+        <button id="close-dialog" type="button" class="absolute right-1 top-1 rounded-full px-1 text-2xl text-slate-500 hover:bg-slate-100" aria-label="Close">&times;</button>
         <img id="detail-image" class="mb-6 hidden max-h-80 w-full rounded-2xl bg-slate-100 object-contain" alt="">
         <h2 id="detail-name" class="pr-10 text-2xl font-bold text-slate-900"></h2>
         <p id="detail-price" class="mt-2 text-xl font-bold text-blue-700"></p>
@@ -78,12 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const footer = document.createElement('div');
         footer.className = 'mt-5 flex items-center justify-between gap-3';
         footer.append(textElement('span', product.price_formatted, 'text-lg font-bold text-blue-700'));
-        const button = textElement('button', 'View details', 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700');
+        const button = textElement('button', '{{ __('View details') }}', 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700');
         button.type = 'button';
         button.addEventListener('click', () => loadDetails(product.slug));
         footer.append(button);
         content.append(footer);
-        content.append(textElement('p', product.in_stock ? 'In stock' : 'Out of stock', `mt-3 text-xs font-semibold ${product.in_stock ? 'text-green-700' : 'text-slate-500'}`));
+        content.append(textElement('p', product.in_stock ? '{{ __('In stock') }}' : '{{ __('Out of stock') }}', `mt-3 text-xs font-semibold ${product.in_stock ? 'text-green-700' : 'text-slate-500'}`));
         card.append(content);
         return card;
     }
@@ -106,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             image.alt = product.images && product.images[0] ? product.images[0].alt_text || product.name : product.name;
             document.getElementById('detail-name').textContent = product.name;
             document.getElementById('detail-price').textContent = product.price_formatted;
-            document.getElementById('detail-stock').textContent = product.in_stock ? 'In stock' : 'Out of stock';
+            document.getElementById('detail-stock').textContent = product.in_stock ? '{{ __('In stock') }}' : '{{ __('Out of stock') }}';
             document.getElementById('detail-stock').className = `mt-2 text-sm font-semibold ${product.in_stock ? 'text-green-700' : 'text-slate-500'}`;
             document.getElementById('detail-description').textContent = product.description || product.short_description || '';
 
