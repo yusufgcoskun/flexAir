@@ -40,5 +40,9 @@
     "Confirm password": "تأكيد كلمة المرور",
     "Full name": "الاسم الكامل",
     "Verification code": "رمز التحقق",
-    "Continue with Google": "المتابعة باستخدام Google"
+    "Continue with Google": "المتابعة باستخدام Google",
+    "View details": "عرض التفاصيل",
+    "In stock": "متوفر في المخزون",
+    "Out of stock": "غير متوفر",
+    "Sign out": "تسجيل الخروج"
 }

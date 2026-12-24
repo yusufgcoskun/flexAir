@@ -40,5 +40,9 @@
     "Confirm password": "비밀번호 확인",
     "Full name": "성명",
     "Verification code": "인증 코드",
-    "Continue with Google": "Google로 계속하기"
+    "Continue with Google": "Google로 계속하기",
+    "View details": "자세히 보기",
+    "In stock": "재고 있음",
+    "Out of stock": "품절",
+    "Sign out": "로그아웃"
 }

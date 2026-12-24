@@ -40,5 +40,9 @@
     "Confirm password": "パスワード（確認）",
     "Full name": "氏名",
     "Verification code": "確認コード",
-    "Continue with Google": "Google で続行"
+    "Continue with Google": "Google で続行",
+    "View details": "詳細を見る",
+    "In stock": "在庫あり",
+    "Out of stock": "在庫切れ",
+    "Sign out": "サインアウト"
 }

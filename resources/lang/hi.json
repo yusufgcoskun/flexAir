@@ -40,5 +40,9 @@
     "Confirm password": "पासवर्ड की पुष्टि करें",
     "Full name": "पूरा नाम",
     "Verification code": "सत्यापन कोड",
-    "Continue with Google": "Google के साथ जारी रखें"
+    "Continue with Google": "Google के साथ जारी रखें",
+    "View details": "विवरण देखें",
+    "In stock": "स्टॉक में है",
+    "Out of stock": "स्टॉक में नहीं है",
+    "Sign out": "साइन आउट करें"
 }

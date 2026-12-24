@@ -40,5 +40,9 @@
     "Confirm password": "确认密码",
     "Full name": "全名",
     "Verification code": "验证码",
-    "Continue with Google": "通过 Google 继续"
+    "Continue with Google": "通过 Google 继续",
+    "View details": "查看详情",
+    "In stock": "有现货",
+    "Out of stock": "缺货",
+    "Sign out": "退出登录"
 }
