@@ -34,6 +34,7 @@
 
 @push('scripts')
 <script>
+    const currentLocale = @json($currentLocale ?? 'en');
 document.addEventListener('DOMContentLoaded', () => {
     const productList = document.getElementById('product-list');
     const message = document.getElementById('shop-message');
@@ -89,7 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadDetails(slug) {
         try {
-            const response = await fetch(`/api/shop/products/${encodeURIComponent(slug)}`, {headers: {'Accept': 'application/json'}});
+            const response = await fetch(`/api/shop/products/${encodeURIComponent(slug)}?locale=${encodeURIComponent(currentLocale)}`, {
+                headers: {'Accept': 'application/json'}
+            })
             const data = await response.json();
             if (!response.ok) {
                 throw new Error(data.message || 'Product details could not be loaded.');
@@ -163,7 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    fetch('/api/shop/products', {headers: {'Accept': 'application/json'}})
+    fetch(`/api/shop/products?locale=${encodeURIComponent(currentLocale)}`, {headers: {'Accept': 'application/json'}})
         .then(async response => {
             const data = await response.json();
             if (!response.ok) {

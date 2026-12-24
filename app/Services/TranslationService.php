@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Log;
 use App\Jobs\TranslateMenuJob;
 use App\Models\Menu;
 use App\Models\MenuTranslation;
+use App\Models\Product;
+use App\Models\ProductTranslation;
 
 class TranslationService
 {
@@ -393,5 +395,134 @@ class TranslationService
         $text = $result['choices'][0]['message']['content'] ?? '{}';
 
         return json_decode(trim($text), true) ?? [];
+    }
+
+     public function dispatchTranslationsForProduct(int $productId, int $baseDelay = 0): void
+    {
+        $product = Product::find($productId);
+        if (!$product) {
+            return;
+        }
+
+        $defaultLocale = config('app.locale', 'en');
+        $delay = $baseDelay;
+
+        foreach (self::SERVER_LOCALES as $locale => $langName) {
+            if ($locale === $defaultLocale) {
+                continue;
+            }
+
+            $exists = DB::table('product_translations')
+                ->where('product_id', $product->id)
+                ->where('locale', $locale)
+                ->exists();
+
+            if (!$exists) {
+                $initialSlug = $this->uniqueProductTranslationSlug(
+                    Str::slug($product->name) ?: ($product->slug . '-' . $locale),
+                    $locale,
+                    $product->id
+                );
+
+                ProductTranslation::create([
+                    'product_id'        => $product->id,
+                    'locale'            => $locale,
+                    'slug'              => $initialSlug,
+                    'name'              => $product->name,
+                    'short_description' => $product->short_description,
+                    'description'       => $product->description,
+                    'specifications'    => $product->specifications,
+                    'meta_title'        => $product->meta_title,
+                    'meta_description'  => $product->meta_description,
+                    'status'            => 'pending',
+                ]);
+            } else {
+                DB::table('product_translations')
+                    ->where('product_id', $product->id)
+                    ->where('locale', $locale)
+                    ->update(['status' => 'pending', 'updated_at' => now()]);
+            }
+
+            \App\Jobs\TranslateProductJob::dispatch($product->id, $locale, $langName)
+                ->delay(now()->addSeconds($delay));
+
+            $delay += 25;
+        }
+    }
+
+    public function translateProductToLocale(Product $product, string $locale, string $langName): array
+    {
+        // Prepare specifications as [{label, value}] so both keys and values translate cleanly
+        $specPairs = [];
+        if (is_array($product->specifications)) {
+            foreach ($product->specifications as $k => $v) {
+                $specPairs[] = ['label' => (string) $k, 'value' => (string) $v];
+            }
+        }
+
+        $payload = [
+            'name'              => $product->getRawOriginal('name'),
+            'short_description' => $product->getRawOriginal('short_description'),
+            'description'       => $product->getRawOriginal('description'),
+            'meta_title'        => $product->getRawOriginal('meta_title'),
+            'meta_description'  => $product->getRawOriginal('meta_description'),
+            'specifications'    => $specPairs,
+        ];
+
+        $prompt = "You are a professional e-commerce translator. Translate the text values in the following JSON object into language code '{$locale}' ({$langName}). "
+            . "Keep all JSON keys ('name', 'short_description', 'description', 'meta_title', 'meta_description', 'specifications', 'label', 'value') EXACTLY the same. "
+            . "Preserve null values as null, and keep technical units/model numbers intact. Return ONLY the valid JSON object.\n\n"
+            . json_encode($payload, JSON_UNESCAPED_UNICODE);
+
+        $translated = $this->callGroq($prompt);
+
+        $translatedName = !empty($translated['name']) ? $translated['name'] : $product->name;
+
+        $translatedSpecs = null;
+        if (!empty($specPairs)) {
+            $translatedSpecs = [];
+            $returnedSpecs = $translated['specifications'] ?? [];
+            foreach ($specPairs as $i => $pair) {
+                $label = $returnedSpecs[$i]['label'] ?? $pair['label'];
+                $val   = $returnedSpecs[$i]['value'] ?? $pair['value'];
+                $translatedSpecs[$label] = $val;
+            }
+        }
+
+        $baseSlug = Str::slug($translatedName) ?: ($product->slug . '-' . $locale);
+        $slug = $this->uniqueProductTranslationSlug($baseSlug, $locale, $product->id);
+
+        ProductTranslation::updateOrCreate(
+            ['product_id' => $product->id, 'locale' => $locale],
+            [
+                'slug'              => $slug,
+                'name'              => $translatedName,
+                'short_description' => array_key_exists('short_description', $translated) ? $translated['short_description'] : $product->short_description,
+                'description'       => array_key_exists('description', $translated) ? $translated['description'] : $product->description,
+                'meta_title'        => array_key_exists('meta_title', $translated) ? $translated['meta_title'] : $product->meta_title,
+                'meta_description'  => array_key_exists('meta_description', $translated) ? $translated['meta_description'] : $product->meta_description,
+                'specifications'    => $translatedSpecs,
+                'status'            => 'done',
+                'translated_at'     => now(),
+            ]
+        );
+
+        return ['name' => $translatedName, 'slug' => $slug];
+    }
+
+    private function uniqueProductTranslationSlug(string $baseSlug, string $locale, int $productId): string
+    {
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (DB::table('product_translations')
+            ->where('locale', $locale)
+            ->where('slug', $slug)
+            ->where('product_id', '!=', $productId)
+            ->exists()) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Services\FileUploadService;
+use App\Services\TranslationService;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -68,7 +69,7 @@ class ProductController extends Controller
         return $product->makeVisible(self::ADMIN_FIELDS);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, TranslationService $translator)
     {
         $validated = $request->validate([
             'sku'                 => 'required|string|max:100|regex:/^[a-zA-Z0-9\-]+$/|unique:products,sku',
@@ -106,14 +107,16 @@ class ProductController extends Controller
         }
 
         $product = Product::create($validated);
+        $translator->dispatchTranslationsForProduct($product->id);
 
         return response()->json([
-            'message' => 'Product created.',
-            'product' => $product->makeVisible(self::ADMIN_FIELDS),
+            'message'                => 'Product created.',
+            'product'                => $product->makeVisible(self::ADMIN_FIELDS),
+            'translation_dispatched' => true,
         ], 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, TranslationService $translator)
     {
         $product = Product::findOrFail($id);
 
@@ -153,11 +156,21 @@ class ProductController extends Controller
             $validated['slug'] = $slug;
         }
 
-        $product->update($validated);
+        // Translation job: only dispatch if translatable text fields changed
+        $translatableFields = ['name', 'short_description', 'description', 'specifications', 'meta_title', 'meta_description'];
+
+        $product->fill($validated);
+        $needsTranslation = $product->isDirty($translatableFields);
+        $product->save();
+
+        if ($needsTranslation) {
+            $translator->dispatchTranslationsForProduct($product->id);
+        }
 
         return response()->json([
-            'message' => 'Product updated.',
-            'product' => $product->fresh()->makeVisible(self::ADMIN_FIELDS),
+            'message'                => 'Product updated.',
+            'product'                => $product->fresh()->makeVisible(self::ADMIN_FIELDS),
+            'translation_dispatched' => $needsTranslation,
         ]);
     }
 
