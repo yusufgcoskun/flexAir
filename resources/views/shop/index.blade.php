@@ -3,12 +3,8 @@
 @section('title', 'Shop - FlexAir Technology')
 
 @section('content')
-<main class="min-h-[70vh] bg-slate-50  px-4 py-12 sm:py-16">
+<main class="min-h-[70vh] bg-slate-50 px-4 py-12 sm:py-16">
     <div class="mx-auto mt-12 max-w-7xl">
-        <div class="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <button id="logout-button" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-100">{{ __('Sign out') }}</button>
-        </div>
-
         <p id="shop-message" class="mb-6 hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite"></p>
         <div id="product-list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
     </div>
@@ -141,23 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.key === 'Escape') {
             dialog.classList.add('hidden');
             dialog.classList.remove('flex');
-        }
-    });
-
-    document.getElementById('logout-button').addEventListener('click', async () => {
-        try {
-            const response = await fetch('/api/customer/logout', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {'Accept': 'application/json'}
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.message || 'Sign out could not be completed.');
-            }
-            window.location.assign(@json($currentLocale === 'en' ? '/shop/login' : '/' . $currentLocale . '/shop/login'));
-        } catch (error) {
-            showMessage(error.message);
         }
     });
 

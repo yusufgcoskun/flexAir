@@ -67,6 +67,26 @@
     } else {
         $homeHref = '/';
     }
+
+    // Müşteri oturum kontrolü (hem /shop hem tüm diğer ön yüz sayfalarında çalışır)
+    $loggedInCustomer = $customer ?? null;
+    if (! $loggedInCustomer) {
+        $customerToken = request()->bearerToken() ?: request()->cookie('customer_token');
+        if ($customerToken) {
+            try {
+                $customerGuard = auth('customer');
+                $customerGuard->setToken($customerToken);
+                if ($customerGuard->getPayload()->get('role') === 'customer') {
+                    $resolvedCustomer = $customerGuard->user();
+                    if ($resolvedCustomer && $resolvedCustomer->is_active) {
+                        $loggedInCustomer = $resolvedCustomer;
+                    }
+                }
+            } catch (\Throwable $e) {
+                $loggedInCustomer = null;
+            }
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $currentLocale }}" @if(in_array($currentLocale, ['ar'])) dir="rtl" @endif data-original-slug="{{ $originalPage->slug ?? '' }}" data-current-locale="{{ $currentLocale }}">
@@ -331,19 +351,32 @@
                             </div>
                         </div>
 
-                        {{-- SHOP BUTONU --}}
+                        {{-- SHOP BUTONU & ÇIKIŞ --}}
                         @php
-                            $shopHref = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop') : url('/shop');
+                            $shopHref      = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop') : url('/shop');
+                            $shopLoginHref = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop/login') : url('/shop/login');
                         @endphp
-                        <a href="{{ $shopHref }}" class="flexair-shop-btn">
-                            <span class="flexair-shop-icon">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                                </svg>
-                            </span>
-                            <span>{{ __('Shop') }}</span>
-                            <span class="flexair-shop-dot"></span>
-                        </a>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ $shopHref }}" class="flexair-shop-btn">
+                                <span class="flexair-shop-icon">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                    </svg>
+                                </span>
+                                <span>{{ __('Shop') }}</span>
+                                <span class="flexair-shop-dot"></span>
+                            </a>
+
+                            @if($loggedInCustomer)
+                                <button type="button"
+                                        class="customer-logout-btn group inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 px-4 py-2 text-sm font-medium text-slate-600 shadow-sm backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-50 hover:text-red-600 hover:shadow-md hover:shadow-red-500/10 active:translate-y-0 active:scale-95 cursor-pointer">
+                                    <svg class="h-4 w-4 text-slate-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                    </svg>
+                                    <span>{{ __('Sign out') }}</span>
+                                </button>
+                                @endif
+                        </div>
                     </div>
 
                     {{-- HAMBURGER --}}
@@ -363,16 +396,27 @@
             {{-- MOBILE MENU --}}
             <div id="mobile-menu" class="md:hidden fixed top-[80px] left-0 w-full h-[calc(100dvh-80px)] bg-white border-t border-gray-100 overflow-y-auto overscroll-y-contain z-50">
                 <div class="px-4 py-4 space-y-1">
-                    {{-- MOBİL SHOP BUTONU --}}
-                    <a href="{{ $shopHref }}" class="flexair-shop-btn" style="width: 100%; justify-content: center; padding: 12px 18px; margin-bottom: 12px;">
-                        <span class="flexair-shop-icon">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                            </svg>
-                        </span>
-                        <span>{{ __('Shop') }}</span>
-                        <span class="flexair-shop-dot"></span>
-                    </a>
+                    {{-- MOBİL SHOP & ÇIKIŞ BUTONLARI --}}
+                    <div class="flex flex-col gap-2 mb-3">
+                        <a href="{{ $shopHref }}" class="flexair-shop-btn flex-1" style="justify-content: center; padding: 12px 18px;">
+                            <span class="flexair-shop-icon">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                </svg>
+                            </span>
+                            <span>{{ __('Shop') }}</span>
+                            <span class="flexair-shop-dot"></span>
+                        </a>
+
+                        @if($loggedInCustomer)
+                            <button type="button" class="customer-logout-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                <span>{{ __('Sign out') }}</span>
+                            </button>
+                        @endif
+                    </div>
                     @foreach($menus as $menu)
                         @php $active = isMenuActive($menu, $currentPath); @endphp
                         @include('layouts.mobile-menu-item', ['item' => $menu, 'currentPath' => $currentPath, 'active' => $active, 'depth' => 0, 'currentLocale' => $currentLocale])
@@ -649,6 +693,32 @@
             // Logo/font gibi geç yüklenen içerikler yüzünden yükseklik sonradan değişebilir,
             // bir de load event'inde tekrar hesapla (görseller tam yüklenince kesinleşsin)
             window.addEventListener('load', adjustBannerOffset);
+
+            // Müşteri Çıkış (Sign out) butonları
+            document.querySelectorAll('.customer-logout-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    btn.disabled = true;
+                    try {
+                        const response = await fetch('/api/customer/logout', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (response.ok) {
+                            const isOnShop = /^\/(?:[a-z]{2}\/)?shop(\/|$)/.test(window.location.pathname);
+                            if (isOnShop) {
+                                window.location.assign(@json($shopLoginHref));
+                            } else {
+                                window.location.reload();
+                            }
+                        } else {
+                            btn.disabled = false;
+                        }
+                    } catch (_) {
+                        btn.disabled = false;
+                    }
+                });
+            });
         });
     </script>
 </body>
