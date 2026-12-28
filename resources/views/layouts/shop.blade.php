@@ -55,6 +55,7 @@
     @stack('styles')
 
     <style>
+        #alertContainer { z-index: 120; }
         .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
@@ -78,6 +79,81 @@
             <a href="{{ url('/') }}" class="font-semibold text-blue-600 hover:text-blue-800">&larr; {{ __('Back to Site') }}</a>
         </div>
     </footer>
+
+    {{-- SAĞ ÜST BİLDİRİM BİLEŞENİ (Admin users.blade ile birebir aynı) --}}
+    @include('components.alert')
+
+    <script>
+    window.showAlert = function (type, message) {
+        if (Array.isArray(message)) {
+            message.forEach(msg => window.showAlert(type, msg));
+            return;
+        }
+
+        const container = document.getElementById('alertContainer');
+        if (!container) return;
+
+        const options = {
+            success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', icon: '✓' },
+            error:   { bg: 'bg-red-50',   border: 'border-red-200',   text: 'text-red-700',   icon: '⚠' },
+            info:    { bg: 'bg-blue-50',  border: 'border-blue-200',  text: 'text-blue-700',  icon: 'ℹ' },
+        };
+
+        const selected = options[type] || options.info;
+        const alertBox = document.createElement('div');
+        alertBox.className = `rounded-xl border p-4 shadow-lg ${selected.bg} ${selected.border} ${selected.text} flex items-start gap-3 opacity-0 transform transition-all duration-300`;
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'text-lg font-bold mt-0.5';
+        iconSpan.textContent = selected.icon;
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'text-sm leading-relaxed';
+        textDiv.textContent = message;
+
+        alertBox.append(iconSpan, textDiv);
+
+        container.classList.remove('hidden');
+        container.appendChild(alertBox);
+        requestAnimationFrame(() => alertBox.classList.remove('opacity-0'));
+
+        let remaining = 4000;
+        let startTime = Date.now();
+
+        const removeAlert = () => {
+            alertBox.classList.add('opacity-0');
+            setTimeout(() => {
+                alertBox.remove();
+                if (!container.children.length) {
+                    container.classList.add('hidden');
+                }
+            }, 200);
+        };
+
+        let timer = setTimeout(removeAlert, remaining);
+
+        alertBox.addEventListener('mouseenter', () => {
+            clearTimeout(timer);
+            remaining -= Date.now() - startTime;
+        });
+
+        alertBox.addEventListener('mouseleave', () => {
+            startTime = Date.now();
+            timer = setTimeout(removeAlert, Math.max(remaining, 0));
+        });
+    };
+
+    window.parseApiError = function (result, fallback = @json(__('An error occurred. Please try again later.'))) {
+        if (!result) return [fallback];
+        if (typeof result === 'string') return [result];
+        if (result.errors) {
+            return Object.values(result.errors).flat();
+        }
+        if (result.message) return [result.message];
+        if (result.error) return [result.error];
+        return [fallback];
+    };
+    </script>
 
     @stack('scripts')
 

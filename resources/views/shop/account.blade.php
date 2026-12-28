@@ -26,8 +26,6 @@
                 <p class="text-sm text-slate-500 mt-1">{{ __('Update your contact name and phone number.') }}</p>
             </div>
 
-            <p id="profile-message" class="mb-4 hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite"></p>
-
             <form id="profile-form" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700">{{ __('Email Address') }}</label>
@@ -82,8 +80,6 @@
                     {{ __('To protect your account, we send a 6-digit verification code to your email before changing your password.') }}
                 </p>
             </div>
-
-            <p id="password-message" class="mb-4 hidden rounded-xl px-4 py-3 text-sm" role="status" aria-live="polite"></p>
 
             {{-- Step 1: Request Code --}}
             <div class="flex flex-wrap items-center gap-3">
@@ -142,37 +138,20 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const profileForm    = document.getElementById('profile-form');
-    const profileMsg     = document.getElementById('profile-message');
     const saveProfileBtn = document.getElementById('save-profile-btn');
 
     const sendCodeBtn    = document.getElementById('send-pwd-code-btn');
     const sendCodeLabel  = document.getElementById('send-pwd-code-label');
     const haveCodeBtn    = document.getElementById('have-code-btn');
     const passwordForm   = document.getElementById('password-form');
-    const passwordMsg    = document.getElementById('password-message');
     const savePwdBtn     = document.getElementById('save-password-btn');
 
     let cooldownTimer = null;
-
-    function showBanner(el, text, isError = true) {
-        el.textContent = text;
-        el.className = `mb-4 rounded-xl px-4 py-3 text-sm ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`;
-    }
-
-    function extractError(data, fallback) {
-        if (!data) return fallback;
-        if (data.errors) {
-            const first = Object.values(data.errors).flat()[0];
-            if (first) return first;
-        }
-        return data.message || fallback;
-    }
 
     // 1. Update Profile (Name & Phone)
     profileForm.addEventListener('submit', async e => {
         e.preventDefault();
         saveProfileBtn.disabled = true;
-        profileMsg.classList.add('hidden');
 
         const payload = {
             name:  document.getElementById('profile-name').value.trim(),
@@ -192,13 +171,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json().catch(() => null);
 
             if (!res.ok) {
-                showBanner(profileMsg, extractError(data, @json(__('Could not update profile.'))), true);
+                showAlert('error', parseApiError(data, @json(__('Could not update profile.'))));
                 return;
             }
 
-            showBanner(profileMsg, data?.message || @json(__('Profile updated.')), false);
+            showAlert('success', data?.message || @json(__('Profile updated.')));
         } catch (_) {
-            showBanner(profileMsg, @json(__('An error occurred. Please try again later.')), true);
+            showAlert('error', @json(__('An error occurred. Please try again later.')));
         } finally {
             saveProfileBtn.disabled = false;
         }
@@ -234,7 +213,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     sendCodeBtn.addEventListener('click', async () => {
         sendCodeBtn.disabled = true;
-        passwordMsg.classList.add('hidden');
 
         try {
             const res = await fetch('/api/customer/me/password/code', {
@@ -249,18 +227,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (res.status === 429 && data?.retry_after) {
                     startCooldown(Number(data.retry_after));
                 }
-                showBanner(passwordMsg, extractError(data, @json(__('Could not send verification code.'))), true);
+                showAlert('error', parseApiError(data, @json(__('Could not send verification code.'))));
                 return;
             }
 
             passwordForm.classList.remove('hidden');
             haveCodeBtn.classList.add('hidden');
-            showBanner(passwordMsg, data?.message || @json(__('Verification code sent to your email.')), false);
+            showAlert('success', data?.message || @json(__('Verification code sent to your email.')));
             document.getElementById('pwd-code').focus();
             startCooldown(60);
         } catch (_) {
             sendCodeBtn.disabled = false;
-            showBanner(passwordMsg, @json(__('An error occurred. Please try again later.')), true);
+            showAlert('error', @json(__('An error occurred. Please try again later.')));
         }
     });
 
@@ -268,7 +246,6 @@ document.addEventListener('DOMContentLoaded', () => {
     passwordForm.addEventListener('submit', async e => {
         e.preventDefault();
         savePwdBtn.disabled = true;
-        passwordMsg.classList.add('hidden');
 
         const payload = {
             code:                  document.getElementById('pwd-code').value.trim(),
@@ -289,15 +266,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await res.json().catch(() => null);
 
             if (!res.ok) {
-                showBanner(passwordMsg, extractError(data, @json(__('Could not update password.'))), true);
+                showAlert('error', parseApiError(data, @json(__('Could not update password.'))));
                 return;
             }
 
             passwordForm.reset();
             passwordForm.classList.add('hidden');
-            showBanner(passwordMsg, data?.message || @json(__('Your password has been updated successfully.')), false);
+            showAlert('success', data?.message || @json(__('Your password has been updated successfully.')));
         } catch (_) {
-            showBanner(passwordMsg, @json(__('An error occurred. Please try again later.')), true);
+            showAlert('error', @json(__('An error occurred. Please try again later.')));
         } finally {
             savePwdBtn.disabled = false;
         }

@@ -43,8 +43,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeCategorySlug = new URLSearchParams(window.location.search).get('category') || 'all';
 
     function showMessage(text, isError = true) {
+        if (isError) {
+            showAlert('error', text);
+            return;
+        }
         message.textContent = text;
-        message.className = `mb-6 rounded-xl px-4 py-3 text-sm ${isError ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`;
+        message.className = 'mb-6 rounded-xl px-4 py-3 text-sm bg-blue-50 text-blue-700';
     }
 
     function hideMessage() {

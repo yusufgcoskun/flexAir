@@ -26,8 +26,6 @@
             <span class="h-px flex-1 bg-slate-200"></span><span>{{ __('or use email') }}</span><span class="h-px flex-1 bg-slate-200"></span>
         </div>
 
-        <p id="auth-message" class="mb-4 hidden rounded-lg px-4 py-3 text-sm" role="status" aria-live="polite"></p>
-
         <form id="login-form" class="space-y-4">
             <label class="block text-sm font-medium text-slate-700">{{ __('Email') }}
                 <input name="email" type="email" autocomplete="email" required class="mt-1.5 w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
@@ -70,7 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
     const details = document.getElementById('registration-details');
-    const message = document.getElementById('auth-message');
     const loginTab = document.getElementById('show-login');
     const registerTab = document.getElementById('show-register');
     const googleErrors = {
@@ -81,8 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     function showMessage(text, isError = true) {
-        message.textContent = text;
-        message.className = `mb-4 rounded-lg px-4 py-3 text-sm ${isError ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`;
+        showAlert(isError ? 'error' : 'success', text);
     }
 
     function selectMode(mode) {
@@ -91,7 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
         registerForm.classList.toggle('hidden', !registering);
         loginTab.className = `rounded-lg px-4 py-2.5 text-sm font-semibold ${registering ? 'text-slate-600' : 'bg-white text-blue-700 shadow'}`;
         registerTab.className = `rounded-lg px-4 py-2.5 text-sm font-semibold ${registering ? 'bg-white text-blue-700 shadow' : 'text-slate-600'}`;
-        message.classList.add('hidden');
     }
 
     async function postJson(path, payload) {
@@ -101,12 +96,15 @@ document.addEventListener('DOMContentLoaded', () => {
             headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
             body: JSON.stringify(payload)
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => null);
         if (!response.ok) {
-            if (response.status === 422 && data.message && data.message.includes('already registered')) {
+            if (response.status === 422 && data?.message && data.message.includes('already registered')) {
                 selectMode('login');
             }
-            throw new Error(data.message || 'The request could not be completed.');
+            const errors = parseApiError(data, 'The request could not be completed.');
+            const err = new Error(errors[0]);
+            err.messages = errors;
+            throw err;
         }
         return data;
     }
@@ -121,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await postJson('/api/customer/login', values);
             window.location.assign(next);
         } catch (error) {
-            showMessage(error.message);
+            showAlert('error', error.messages || error.message);
         }
     });
 
@@ -136,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await postJson('/api/customer/register/complete', values);
             window.location.assign(next);
         } catch (error) {
-            showMessage(error.message);
+            showAlert('error', error.messages || error.message);
         }
     });
 
@@ -152,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
             registerForm.querySelector('[name="password"]').required = true;
             registerForm.querySelector('[name="password_confirmation"]').required = true;
         } catch (error) {
-            showMessage(error.message);
+            showAlert('error', error.messages || error.message);
         }
     });
 
