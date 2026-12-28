@@ -15,9 +15,13 @@ class CustomerVerificationCode extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: $this->purpose === 'reset' ? 'Your password reset code' : 'Your verification code'
-        );
+        $subject = match ($this->purpose) {
+            'reset'           => 'Your password reset code',
+            'password_change' => 'Your password change verification code',
+            default           => 'Your verification code',
+        };
+
+        return new Envelope(subject: $subject);
     }
 
     public function content(): Content

@@ -138,29 +138,48 @@ class CustomerAuthController extends Controller
         ]);
     }
 
-    // Şifresi olan müşteri mevcut şifresini girer. Google ile açılmış (şifresiz) hesap ilk şifresini doğrudan belirler.
+    // Şifre değiştirmek için müşterinin kayıtlı e-postasına 6 haneli doğrulama kodu gönderir.
+    public function sendPasswordCode()
+    {
+        $customer = auth('customer')->user();
+        $email    = $this->normalizeEmail($customer->email);
+
+        if ($limited = $this->claimCodeSlot($email)) {
+            return $limited;
+        }
+
+        if (! $this->sendCode($email, 'password_change')) {
+            return response()->json(['message' => 'We could not send the verification email. Please try again.'], 503);
+        }
+
+        return response()->json([
+            'message'            => 'A 6-digit verification code has been sent to ' . $email . '.',
+            'expires_in_minutes' => CustomerEmailVerification::CODE_TTL_MINUTES,
+        ]);
+    }
+
+    // E-postaya gönderilen 6 haneli doğrulama kodu ile yeni şifreyi kaydeder.
     public function changePassword(Request $request)
     {
         $customer = auth('customer')->user();
+        $email    = $this->normalizeEmail($customer->email);
 
-        $rules = ['password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()]];
+        $validated = $request->validate([
+            'code'     => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
 
-        if ($customer->has_password) {
-            $rules['current_password'] = ['required', 'string'];
-        }
-
-        $validated = $request->validate($rules);
-
-        if ($customer->has_password && ! Hash::check($validated['current_password'], $customer->password)) {
-            throw ValidationException::withMessages([
-                'current_password' => ['The current password is incorrect.'],
-            ]);
+        if (! CustomerEmailVerification::consume($email, $validated['code'])) {
+            return response()->json(['message' => 'The verification code is invalid or has expired.'], 422);
         }
 
         $customer->password = $validated['password'];   // 'hashed' cast
+        if (! $customer->email_verified_at) {
+            $customer->email_verified_at = now();
+        }
         $customer->save();
 
-        return response()->json(['message' => 'Password updated.']);
+        return response()->json(['message' => 'Your password has been updated successfully.']);
     }
 
     public function logout()

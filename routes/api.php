@@ -28,11 +28,12 @@ Route::prefix('customer')->group(function () {
     Route::post('password/reset',    [CustomerAuthController::class, 'passwordReset'])->middleware('throttle:10,1');
 
     Route::middleware(CustomerAuth::class)->group(function () {
-        Route::get('me',           [CustomerAuthController::class, 'me']);
-        Route::patch('me',         [CustomerAuthController::class, 'updateProfile']);
-        Route::post('me/password', [CustomerAuthController::class, 'changePassword'])->middleware('throttle:10,1');
-        Route::post('logout',      [CustomerAuthController::class, 'logout']);
-        Route::post('coupons/check', [CouponController::class, 'check'])->middleware('throttle:20,1');
+        Route::get('me',                [CustomerAuthController::class, 'me']);
+        Route::patch('me',              [CustomerAuthController::class, 'updateProfile']);
+        Route::post('me/password/code', [CustomerAuthController::class, 'sendPasswordCode'])->middleware('throttle:10,1');
+        Route::post('me/password',      [CustomerAuthController::class, 'changePassword'])->middleware('throttle:10,1');
+        Route::post('logout',           [CustomerAuthController::class, 'logout']);
+        Route::post('coupons/check',    [CouponController::class, 'check'])->middleware('throttle:20,1');
     });
 });
 

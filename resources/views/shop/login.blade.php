@@ -1,10 +1,10 @@
-@extends('layouts.frontend')
+@extends('layouts.shop')
 @section('title', 'Sign in or create an account - FlexAir Shop')
 @section('content')
 
-<section class="min-h-[65vh] bg-slate-50 px-4 py-14 sm:py-20">
-    <div class="mx-auto max-w-lg mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
-        <h1 class="mt-5 text-3xl font-bold text-slate-900">{{ __('Welcome to FlexAir Shop') }}</h1>
+<section class="bg-slate-50 px-4 py-12 sm:py-16">
+    <div class="mx-auto max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
+        <h1 class="text-3xl font-bold text-slate-900">{{ __('Welcome to FlexAir Shop') }}</h1>
         <p class="mt-2 text-slate-600">{{ __('Sign in to your account or create one to continue.') }}</p>
 
         <div class="mt-7 grid grid-cols-2 rounded-xl bg-slate-100 p-1">

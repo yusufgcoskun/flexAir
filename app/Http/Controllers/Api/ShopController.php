@@ -66,6 +66,25 @@ class ShopController extends Controller
         ]);
     }
 
+    public function account(Request $request, ?string $locale = null)
+    {
+        $resolvedLocale = $locale ?: 'en';
+        App::setLocale($resolvedLocale);
+
+        $customer = $this->customerFromRequest($request);
+
+        if (! $customer) {
+            $next = $this->accountPath($locale);
+            return redirect($this->loginPath($locale) . '?next=' . urlencode($next))
+                ->withCookie(cookie()->forget('customer_token'));
+        }
+
+        return view('shop.account', [
+            'customer'      => $customer,
+            'currentLocale' => $resolvedLocale,
+        ]);
+    }
+
     private function customerFromRequest(Request $request): ?Customer
     {
         $token = $request->bearerToken() ?: $request->cookie('customer_token');
@@ -100,12 +119,17 @@ class ShopController extends Controller
         return $locale && $locale !== 'en' ? "/{$locale}/shop/login" : '/shop/login';
     }
 
+    private function accountPath(?string $locale): string
+    {
+        return $locale && $locale !== 'en' ? "/{$locale}/shop/account" : '/shop/account';
+    }
+
     private function safeShopPath($path, string $fallback): string
     {
         if (! is_string($path)) {
             return $fallback;
         }
 
-        return preg_match('#^/(?:[a-z]{2}/)?shop$#', $path) === 1 ? $path : $fallback;
+        return preg_match('#^/(?:[a-z]{2}/)?shop(?:/account)?$#', $path) === 1 ? $path : $fallback;
     }
 }

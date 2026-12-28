@@ -56,6 +56,7 @@ Route::delete('api/pages/{id}/preview/clear', [PageController::class, 'clearPrev
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 Route::get('/shop/login', [ShopController::class, 'login'])->name('shop.login');
+Route::get('/shop/account', [ShopController::class, 'account'])->name('shop.account');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1');
@@ -70,6 +71,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 $localePattern = implode('|', array_keys(TranslationService::SERVER_LOCALES));
 
 Route::get('/{locale}/shop/login', [ShopController::class, 'login'])->where('locale', $localePattern);
+Route::get('/{locale}/shop/account', [ShopController::class, 'account'])->where('locale', $localePattern);
 Route::get('/{locale}/shop', [ShopController::class, 'index'])->where('locale', $localePattern);
 
 Route::get('/{locale}/{slug}', [PageController::class, 'showLocalized'])

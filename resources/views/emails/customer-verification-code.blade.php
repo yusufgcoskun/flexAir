@@ -3,10 +3,22 @@
 <body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
     <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px;">
         <h2 style="margin:0 0 12px;font-size:20px;">
-            {{ $purpose === 'reset' ? 'Reset your password' : 'Verify your email' }}
+            @if($purpose === 'reset')
+                Reset your password
+            @elseif($purpose === 'password_change')
+                Confirm password change
+            @else
+                Verify your email
+            @endif
         </h2>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">
-            {{ $purpose === 'reset' ? 'Use this code to choose a new password:' : 'Use this code to finish creating your account:' }}
+            @if($purpose === 'reset')
+                Use this code to choose a new password:
+            @elseif($purpose === 'password_change')
+                Use this code to confirm changing your account password:
+            @else
+                Use this code to finish creating your account:
+            @endif
         </p>
 
         <div style="text-align:center;margin:0 0 20px;">
