@@ -352,7 +352,10 @@ async function loadCategories() {
     categories = await res.json();
 
     const options = categories
-        .map(c => `<option value="${c.id}">${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`)
+        .map(c => {
+            const prefix = c.parent_id ? '&nbsp;&nbsp;&nbsp;↳ ' : '';
+            return `<option value="${c.id}">${prefix}${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`;
+        })
         .join('');
 
     // Ürün formundaki seçim kutusu
@@ -760,7 +763,7 @@ async function getProducts(page = currentPage) {
                 </td>
                 <td class="px-4 py-3 text-sm text-gray-700">
                     <div class="font-semibold">${esc(p.name)}</div>
-                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s) · ${p.category ? esc(p.category.name) : '<span class="font-medium text-amber-600">Uncategorized</span>'}</div>
+                    <div class="text-xs text-gray-500">${esc(p.sku)} · ${p.images_count} image(s) · ${p.category ? `${p.category.parent ? esc(p.category.parent.name) + ' › ' : ''}${esc(p.category.name)}` : '<span class="font-medium text-amber-600">Uncategorized</span>'}</div>
                     ${(p.coupons && p.coupons.length) ? `<div class="flex flex-wrap gap-1 mt-1">${p.coupons.map(c => `<span class="rounded bg-blue-50 border border-blue-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-blue-700">${esc(c.code)}</span>`).join('')}</div>` : ''}
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${money(p.price_pence)}</td>

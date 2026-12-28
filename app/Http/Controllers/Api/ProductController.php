@@ -22,7 +22,8 @@ class ProductController extends Controller
     {
         $query = Product::with([
                 'images',
-                'category:id,name',
+                'category:id,parent_id,name',
+                'category.parent:id,name',
                 'coupons:id,code,type,value,applies_to_all,is_active',
             ])
             ->withCount('images')
@@ -59,7 +60,11 @@ class ProductController extends Controller
             // Kategorisi olmayan veya kategorisi silinmiş ürünler
             $query->whereDoesntHave('category');
         } elseif (is_string($category) && ctype_digit($category)) {
-            $query->where('category_id', (int) $category);
+            $catId = (int) $category;
+            $query->where(function ($q) use ($catId) {
+                $q->where('category_id', $catId)
+                  ->orWhereHas('category', fn ($cq) => $cq->where('parent_id', $catId));
+            });
         }
 
         if ($status === 'active' || $status === 'inactive') {

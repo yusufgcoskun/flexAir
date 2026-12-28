@@ -557,14 +557,11 @@ class TranslationService
 
             if (!$existing) {
                 CategoryTranslation::create([
-                    'category_id'      => $category->id,
-                    'locale'           => $locale,
-                    'slug'             => $initialSlug,
-                    'name'             => $category->name,
-                    'description'      => $category->description,
-                    'meta_title'       => $category->meta_title,
-                    'meta_description' => $category->meta_description,
-                    'status'           => 'pending',
+                    'category_id' => $category->id,
+                    'locale'      => $locale,
+                    'slug'        => $initialSlug,
+                    'name'        => $category->name,
+                    'status'      => 'pending',
                 ]);
             } else {
                 if ($existing->trashed()) {
@@ -583,15 +580,11 @@ class TranslationService
     public function translateCategoryToLocale(Category $category, string $locale, string $langName): array
     {
         $payload = [
-            'name'             => $category->getRawOriginal('name'),
-            'description'      => $category->getRawOriginal('description'),
-            'meta_title'       => $category->getRawOriginal('meta_title'),
-            'meta_description' => $category->getRawOriginal('meta_description'),
+            'name' => $category->getRawOriginal('name'),
         ];
 
-        $prompt = "You are a professional e-commerce translator. Translate the text values in the following JSON object into language code '{$locale}' ({$langName}). "
-            . "Keep all JSON keys ('name', 'description', 'meta_title', 'meta_description') EXACTLY the same. "
-            . "Preserve null values as null. Return ONLY the valid JSON object.\n\n"
+        $prompt = "You are a professional e-commerce translator. Translate the 'name' value in the following JSON object into language code '{$locale}' ({$langName}). "
+            . "Keep the JSON key ('name') EXACTLY the same. Return ONLY the valid JSON object.\n\n"
             . json_encode($payload, JSON_UNESCAPED_UNICODE);
 
         $translated = $this->callGroq($prompt);
@@ -603,14 +596,11 @@ class TranslationService
         CategoryTranslation::withTrashed()->updateOrCreate(
             ['category_id' => $category->id, 'locale' => $locale],
             [
-                'slug'             => $slug,
-                'name'             => $translatedName,
-                'description'      => array_key_exists('description', $translated) ? $translated['description'] : $category->description,
-                'meta_title'       => array_key_exists('meta_title', $translated) ? $translated['meta_title'] : $category->meta_title,
-                'meta_description' => array_key_exists('meta_description', $translated) ? $translated['meta_description'] : $category->meta_description,
-                'status'           => 'done',
-                'translated_at'    => now(),
-                'deleted_at'       => null,
+                'slug'          => $slug,
+                'name'          => $translatedName,
+                'status'        => 'done',
+                'translated_at' => now(),
+                'deleted_at'    => null,
             ]
         );
 

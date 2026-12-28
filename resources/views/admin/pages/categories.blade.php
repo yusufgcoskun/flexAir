@@ -8,7 +8,10 @@
         <div class="p-6">
 
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center justify-between mb-4">
-                <h2 class="text-xl font-bold">Product Categories</h2>
+                <div>
+                    <h2 class="text-xl font-bold">Product Categories</h2>
+                    <p class="text-sm text-gray-500">Organize main categories and subcategories for your shop navigation.</p>
+                </div>
 
                 <button onclick="openCategoryModal()"
                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-center transition">
@@ -21,6 +24,7 @@
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Category</th>
+                            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Type</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Products</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Order</th>
                             <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
@@ -37,8 +41,8 @@
 </div>
 
 {{-- CREATE / EDIT CATEGORY MODAL --}}
-<div id="categoryModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4">
-    <div style="max-height: 85vh;" class="bg-white rounded-xl shadow-xl w-full max-w-2xl flex flex-col overflow-hidden">
+<div id="categoryModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-40">
+    <div style="max-height: 85vh;" class="bg-white rounded-xl shadow-xl w-full max-w-lg flex flex-col overflow-hidden">
 
         <div style="flex-shrink: 0;" class="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
             <h2 id="modalTitle" class="text-lg font-bold text-gray-800">Add Category</h2>
@@ -52,21 +56,32 @@
             <input type="hidden" id="categoryId">
 
             <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Parent Category</label>
+                <select id="parent_id"
+                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200">
+                    <option value="">— Main Category (Top Level) —</option>
+                </select>
+                <p id="parentHint" class="hidden mt-1 text-xs text-amber-600">
+                    This category already has subcategories, so it stays a main category.
+                </p>
+            </div>
+
+            <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1">Category Name <span class="text-red-500">*</span></label>
-                <input id="name" type="text" placeholder="e.g. Air Purifiers"
+                <input id="name" type="text" placeholder="e.g. Air Purification Units"
                     class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Slug <span class="text-xs font-normal text-gray-400">(Leave blank to auto-generate)</span></label>
-                    <input id="slug" type="text" placeholder="air-purifiers"
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Slug <span class="text-xs font-normal text-gray-400">(Auto if blank)</span></label>
+                    <input id="slug" type="text" placeholder="air-purification-units"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
                 </div>
 
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Sort Order</label>
-                    <input id="sort_order" type="number" min="0" placeholder="0"
+                    <input id="sort_order" type="number" min="0" value="0" placeholder="0"
                         class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
                 </div>
             </div>
@@ -76,26 +91,6 @@
                     <input id="is_active" type="checkbox" checked class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                     <span class="text-sm font-semibold text-gray-700">Active (Visible in store)</span>
                 </label>
-            </div>
-
-            <div>
-                <label class="block text-sm font-semibold text-gray-700 mb-1">Description</label>
-                <textarea id="description" rows="3" placeholder="Short description of the category"
-                    class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Meta Title</label>
-                    <input id="meta_title" type="text" placeholder="SEO Title"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
-                </div>
-
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Meta Description</label>
-                    <input id="meta_description" type="text" placeholder="SEO Description"
-                        class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-200" />
-                </div>
             </div>
         </div>
 
@@ -138,7 +133,9 @@
 <script>
 const API = '/api/products/categories';
 let editMode = false;
-let categories = [];
+let categoriesById = new Map();
+let allMainCategories = [];
+let currentPage = 1;
 
 function showAlert(type, message) {
     if (Array.isArray(message)) {
@@ -204,16 +201,6 @@ document.getElementById('translationInfoModal').addEventListener('click', functi
     if (e.target === this) closeTranslationModal();
 });
 
-document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-        if (!document.getElementById('translationInfoModal').classList.contains('hidden')) {
-            closeTranslationModal();
-        } else if (!document.getElementById('categoryModal').classList.contains('hidden')) {
-            closeCategoryModal();
-        }
-    }
-});
-
 function parseApiError(result) {
     if (!result) return ['An unknown error occurred.'];
     if (typeof result === 'string') return [result];
@@ -249,22 +236,42 @@ function hideConfirm(result) {
     }
 }
 
-// Kullanıcıdan gelen metni HTML'e basmadan önce temizler
 function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
 }
 
+async function loadParentOptions(excludeId = null, selectedParentId = '') {
+    const res = await fetch(API, {
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (res.ok) {
+        const list = await res.json();
+        allMainCategories = list.filter(c => !c.parent_id);
+    }
+
+    const select = document.getElementById('parent_id');
+    const opts = allMainCategories
+        .filter(c => c.id !== excludeId)
+        .map(c => `<option value="${c.id}">${esc(c.name)}${c.is_active ? '' : ' (inactive)'}</option>`)
+        .join('');
+
+    select.innerHTML = `<option value="">— Main Category (Top Level) —</option>` + opts;
+    select.value = selectedParentId ? String(selectedParentId) : '';
+}
+
 function resetCategoryForm() {
     document.getElementById('categoryId').value = '';
+    document.getElementById('parent_id').value = '';
+    document.getElementById('parent_id').disabled = false;
+    document.getElementById('parentHint').classList.add('hidden');
     document.getElementById('name').value = '';
     document.getElementById('slug').value = '';
     document.getElementById('sort_order').value = '0';
     document.getElementById('is_active').checked = true;
-    document.getElementById('description').value = '';
-    document.getElementById('meta_title').value = '';
-    document.getElementById('meta_description').value = '';
 }
 
 function showCategoryModal() {
@@ -274,36 +281,46 @@ function showCategoryModal() {
     modal.querySelector('.overflow-y-auto').scrollTop = 0;
 }
 
-function openCategoryModal() {
+async function openCategoryModal(presetParentId = '') {
     editMode = false;
     resetCategoryForm();
-    document.getElementById('modalTitle').innerText = 'Add Category';
+    await loadParentOptions(null, presetParentId);
+    document.getElementById('modalTitle').innerText = presetParentId ? 'Add Subcategory' : 'Add Category';
     showCategoryModal();
 }
 
 function closeCategoryModal() {
-    document.getElementById('categoryModal').classList.add('hidden');
+    const modal = document.getElementById('categoryModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
 }
 
-// Dış alana ve ESC tuşuna basınca kapatma
 document.getElementById('categoryModal').addEventListener('click', function (e) {
-    if (e.target === this) {
-        closeCategoryModal();
-    }
+    if (e.target === this) closeCategoryModal();
 });
 
 document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !document.getElementById('categoryModal').classList.contains('hidden')) {
-        closeCategoryModal();
+    if (e.key === 'Escape') {
+        if (!document.getElementById('translationInfoModal').classList.contains('hidden')) {
+            closeTranslationModal();
+        } else if (!document.getElementById('categoryModal').classList.contains('hidden')) {
+            closeCategoryModal();
+        }
     }
 });
 
-function editCategory(id) {
-    const category = categories.find(c => c.id === id);
+async function editCategory(id) {
+    const category = categoriesById.get(id);
     if (!category) return;
 
     editMode = true;
     resetCategoryForm();
+
+    await loadParentOptions(category.id, category.parent_id ?? '');
+
+    const hasChildren = (category.children_count || 0) > 0;
+    document.getElementById('parent_id').disabled = hasChildren;
+    document.getElementById('parentHint').classList.toggle('hidden', !hasChildren);
 
     document.getElementById('modalTitle').innerText = 'Edit Category';
     document.getElementById('categoryId').value = category.id;
@@ -311,14 +328,56 @@ function editCategory(id) {
     document.getElementById('slug').value = category.slug ?? '';
     document.getElementById('sort_order').value = category.sort_order ?? 0;
     document.getElementById('is_active').checked = Boolean(category.is_active);
-    document.getElementById('description').value = category.description ?? '';
-    document.getElementById('meta_title').value = category.meta_title ?? '';
-    document.getElementById('meta_description').value = category.meta_description ?? '';
 
     showCategoryModal();
 }
 
-let currentPage = 1;
+function renderCategoryRow(c, isChild = false) {
+    categoriesById.set(c.id, c);
+
+    return `
+        <tr class="${isChild ? 'bg-slate-50/70' : 'bg-white'} hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 text-sm text-gray-700 ${isChild ? 'pl-10' : ''}">
+                <div class="flex items-center gap-2">
+                    ${isChild ? '<span class="text-gray-400 font-bold">↳</span>' : ''}
+                    <div>
+                        <div class="${isChild ? 'font-medium text-gray-700' : 'font-bold text-gray-900'}">${esc(c.name)}</div>
+                        <div class="text-xs text-gray-400 font-mono">/${esc(c.slug)}</div>
+                    </div>
+                </div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs">
+                ${isChild
+                    ? '<span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600">Subcategory</span>'
+                    : `<span class="rounded-full bg-blue-50 px-2.5 py-0.5 font-semibold text-blue-700">Main${c.children_count ? ` (${c.children_count} sub)` : ''}</span>`}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.products_count ?? 0}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.sort_order ?? 0}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm">
+                <button onclick="toggleActive(${c.id}, ${c.is_active})"
+                    class="rounded-full px-3 py-1 text-xs font-semibold transition ${c.is_active ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'}">
+                    ${c.is_active ? 'Active' : 'Inactive'}
+                </button>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-sm text-center space-x-1">
+                ${!isChild ? `
+                    <button onclick="openCategoryModal(${c.id})" title="Add Subcategory"
+                        class="inline-flex items-center justify-center rounded-md bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition">
+                        + Sub
+                    </button>
+                ` : ''}
+                <button onclick="editCategory(${c.id})"
+                    class="inline-flex items-center justify-center rounded-md bg-yellow-500 px-3 py-1 text-sm font-medium text-white hover:bg-yellow-600 transition">
+                    Edit
+                </button>
+                <button onclick="deleteCategory(${c.id})"
+                    class="inline-flex items-center justify-center rounded-md bg-red-500 px-3 py-1 text-sm font-medium text-white hover:bg-red-600 transition">
+                    Delete
+                </button>
+            </td>
+        </tr>
+    `;
+}
 
 async function getCategories(page = currentPage) {
     const res = await fetch(`${API}?page=${page}`, {
@@ -332,50 +391,32 @@ async function getCategories(page = currentPage) {
     }
 
     const result = await res.json();
-    categories = result.data;
+    const roots = result.data || [];
 
-    // Son sayfadaki son kayıt silindiyse bir önceki sayfaya dön
-    if (!categories.length && result.current_page > 1) {
+    if (!roots.length && result.current_page > 1) {
         return getCategories(result.last_page > 0 ? result.last_page : 1);
     }
 
     currentPage = result.current_page;
+    categoriesById.clear();
 
     const tbody = document.querySelector('#categoryTable tbody');
 
-    if (!categories.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-sm text-gray-500">No categories yet.</td></tr>`;
+    if (!roots.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-sm text-gray-500">No categories yet.</td></tr>`;
         renderPagination('categoryPagination', null, getCategories);
         return;
     }
 
-    tbody.innerHTML = categories.map(c => `
-        <tr class="hover:bg-gray-50 transition-colors">
-            <td class="px-4 py-3 text-sm text-gray-700">
-                <div class="font-semibold">${esc(c.name)}</div>
-                <div class="text-xs text-gray-500">/${esc(c.slug)}</div>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.products_count}</td>
-            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">${c.sort_order}</td>
-            <td class="px-4 py-3 whitespace-nowrap text-sm">
-                <button onclick="toggleActive(${c.id}, ${c.is_active})"
-                    class="rounded-full px-3 py-1 text-xs font-semibold transition ${c.is_active ? 'bg-green-100 text-green-700 hover:bg-green-200' : 'bg-gray-200 text-gray-600 hover:bg-gray-300'}">
-                    ${c.is_active ? 'Active' : 'Inactive'}
-                </button>
-            </td>
-            <td class="px-4 py-3 whitespace-nowrap text-sm text-center space-x-1">
-                <button onclick="editCategory(${c.id})"
-                    class="inline-flex items-center justify-center rounded-md bg-yellow-500 px-3 py-1 text-sm font-medium text-white hover:bg-yellow-600 transition">
-                    Edit
-                </button>
-                <button onclick="deleteCategory(${c.id})"
-                    class="inline-flex items-center justify-center rounded-md bg-red-500 px-3 py-1 text-sm font-medium text-white hover:bg-red-600 transition">
-                    Delete
-                </button>
-            </td>
-        </tr>
-    `).join('');
+    const rowsHtml = [];
+    roots.forEach(root => {
+        rowsHtml.push(renderCategoryRow(root, false));
+        (root.children || []).forEach(child => {
+            rowsHtml.push(renderCategoryRow(child, true));
+        });
+    });
 
+    tbody.innerHTML = rowsHtml.join('');
     renderPagination('categoryPagination', result, getCategories);
 }
 
@@ -384,15 +425,14 @@ async function saveCategory() {
     btn.disabled = true;
 
     try {
-        const id = document.getElementById('categoryId').value;
-        const sortVal = document.getElementById('sort_order').value;
-        const slugVal = document.getElementById('slug').value.trim();
+        const id        = document.getElementById('categoryId').value;
+        const parentVal = document.getElementById('parent_id').value;
+        const sortVal   = document.getElementById('sort_order').value;
+        const slugVal   = document.getElementById('slug').value.trim();
 
         const payload = {
-            name: document.getElementById('name').value.trim(),
-            description: document.getElementById('description').value.trim() || null,
-            meta_title: document.getElementById('meta_title').value.trim() || null,
-            meta_description: document.getElementById('meta_description').value.trim() || null,
+            parent_id: parentVal !== '' ? parseInt(parentVal, 10) : null,
+            name:      document.getElementById('name').value.trim(),
             is_active: document.getElementById('is_active').checked,
         };
 
@@ -419,6 +459,7 @@ async function saveCategory() {
         showAlert('success', editMode ? 'Category updated successfully.' : 'Category added successfully.');
         closeCategoryModal();
         getCategories();
+
         if (result?.translation_dispatched) {
             const transModal = document.getElementById('translationInfoModal');
             transModal.classList.remove('hidden');

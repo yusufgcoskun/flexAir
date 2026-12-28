@@ -10,40 +10,54 @@
     $isAccountPage     = request()->is('shop/account') || request()->is('*/shop/account');
     $selectedCategory  = request()->query('category', 'all');
 
-    $navCategories = Category::active()
-        ->with(['translations' => fn ($q) => $q->where('locale', $currentLocale)->where('status', 'done')])
-        ->orderBy('sort_order')
-        ->orderBy('name')
-        ->get()
-        ->map(function (Category $c) use ($currentLocale) {
-            $ct = $currentLocale !== 'en' ? $c->translations->first() : null;
-            return [
-                'id'   => $c->id,
-                'slug' => $c->slug,
-                'name' => $ct?->name ?: $c->name,
-            ];
-        });
+    $translationFilter = fn ($q) => $q->where('locale', $currentLocale)->where('status', 'done');
+
+    $navCategories = !empty($customer)
+        ? Category::active()
+            ->roots()
+            ->with([
+                'translations' => $translationFilter,
+                'children'     => fn ($q) => $q->active()
+                    ->with(['translations' => $translationFilter])
+                    ->orderBy('sort_order')
+                    ->orderBy('name'),
+            ])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(function (Category $c) use ($currentLocale) {
+                $ct = $currentLocale !== 'en' ? $c->translations->first() : null;
+                return [
+                    'id'       => $c->id,
+                    'slug'     => $c->slug,
+                    'name'     => $ct?->name ?: $c->name,
+                    'children' => $c->children->map(function (Category $sub) use ($currentLocale, $c) {
+                        $st = $currentLocale !== 'en' ? $sub->translations->first() : null;
+                        return [
+                            'id'          => $sub->id,
+                            'parent_slug' => $c->slug,
+                            'slug'        => $sub->slug,
+                            'name'        => $st?->name ?: $sub->name,
+                        ];
+                    })->values()->all(),
+                ];
+            })
+        : collect();
+
+    $visibleCategories = $navCategories->take(6);
+    $extraCategories   = $navCategories->slice(6);
 @endphp
 
 <header class="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-    {{-- TOP ROW: Back to Site + Logo + Language + Account + Sign Out --}}
+    {{-- TOP ROW: Logo + Back to Site + Language + Account + Sign Out --}}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex h-20 items-center justify-between gap-4">
 
             {{-- LEFT: Logo + Back to Main Site --}}
             <div class="flex items-center gap-3 sm:gap-5">
-                <div class="flex items-center space-x-2 sm:space-x-4 md:space-x-6 flex-shrink-0">
-                    {{-- Ana FlexAir Logosu --}}
-                    <a href="{{ $shopHref }}" class="flex items-center">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-28 md:h-32">
-                    </a>
-                    
-                    {{-- Seperatör Çizgisi (Mobilde daha şeffaf ve ince) --}}
-                    <div class="h-6 bg-gray-200 opacity-60 sm:opacity-100" style="width: 1px;"></div>
-                    
-                    {{-- Made in Britain Logosu (Artık mobilde de görünür) --}}
-                    <img src="{{ asset('assets/images/madeinbritainlogo.webp') }}" alt="Made in Britain" class="h-5 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity">
-                </div>
+                <a href="{{ $shopHref }}" class="flex items-center flex-shrink-0">
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-24 sm:h-28">
+                </a>
 
                 <div class="h-6 w-px bg-slate-200"></div>
 
@@ -87,47 +101,17 @@
 
                 @if(!empty($customer))
                     {{-- Account Settings --}}
-                    @php
-                        $fullName = trim($customer->name ?? '');
-
-                        if ($fullName === '') {
-                            $displayName = __('Account');
-                        } else {
-                            $parts = preg_split('/\s+/', $fullName);
-                            $first = $parts[0] ?? '';
-                            $last  = count($parts) > 1 ? end($parts) : '';
-
-                            $shortFirst = mb_strlen($first) > 4 ? mb_substr($first, 0, 4) . '...' : $first;
-                            $shortLast  = $last !== ''
-                                ? (mb_strlen($last) > 4 ? mb_substr($last, 0, 4) . '...' : $last)
-                                : '';
-
-                            $displayName = trim($shortFirst . ' ' . $shortLast);
-                        }
-                    @endphp
-
                     <a href="{{ $accountHref }}"
-                    title="{{ $fullName ?: __('Account') }}"
-                    class="group inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold transition focus:outline-none {{ $isAccountPage
-                        ? 'text-blue-600 bg-blue-50/50 border-blue-200'
-                        : 'text-slate-700 hover:border-blue-200 hover:bg-blue-50/50 hover:text-blue-600' }}">
-
-                        {{-- Avatar / İkon Rozeti --}}
-                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors {{ $isAccountPage
-                            ? 'bg-blue-100 text-blue-600'
-                            : 'bg-slate-100 text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600' }}">
-                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </span>
-
-                        {{-- Kısaltılmış İsim --}}
-                        <span class="whitespace-nowrap">{{ $displayName }}</span>
+                       class="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition {{ $isAccountPage ? 'border-blue-600 bg-blue-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700' }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        <span class="max-w-[130px] truncate">{{ $customer->name ?: __('Account') }}</span>
                     </a>
 
                     {{-- Sign Out -> Redirects to Main Site Index --}}
                     <button type="button"
-                        class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer">
+                        class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -147,40 +131,205 @@
         </div>
     </div>
 
-    {{-- SECOND ROW: SHOP CATEGORIES BAR (Visible when customer is logged in) --}}
+    {{-- SECOND ROW: E-COMMERCE CATEGORY & SUBCATEGORY BAR (Overflow-Safe) --}}
     @if(!empty($customer))
-    <div class="border-t border-slate-100 bg-slate-50/80">
+    <div class="relative border-t border-slate-100 bg-slate-50/90">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <nav id="shop-category-nav" class="flex items-center gap-2 overflow-x-auto py-2.5 custom-scrollbar" aria-label="Shop Categories">
-                <a href="{{ $shopHref }}"
-                   data-category-slug="all"
-                   class="shop-cat-link flex-shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-200 hover:text-blue-700' }}">
-                    {{ __('All Products') }}
-                </a>
+            <div class="flex items-center justify-between h-12 gap-2">
 
-                @foreach($navCategories as $cat)
-                    <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
-                       data-category-slug="{{ $cat['slug'] }}"
-                       class="shop-cat-link flex-shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition {{ ($isShopCatalogPage && $selectedCategory === $cat['slug']) ? 'bg-blue-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-200 hover:text-blue-700' }}">
-                        {{ $cat['name'] }}
+                <div class="flex items-center gap-1 sm:gap-2">
+                    {{-- 1. ALL CATEGORIES MEGA-MENU BUTTON --}}
+                    @if($navCategories->isNotEmpty())
+                    <div class="relative" id="all-cats-wrapper">
+                        <button id="all-cats-btn" type="button"
+                            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                            <span>{{ __('All Categories') }}</span>
+                            <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+
+                        {{-- Mega Menu Panel --}}
+                        <div id="all-cats-panel"
+                             class="hidden absolute left-0 top-full mt-2 w-[90vw] max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl z-50 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                            <div class="mb-3 pb-2.5 border-b border-slate-100 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Categories') }}</span>
+                                <a href="{{ $shopHref }}" data-category-slug="all"
+                                   class="shop-cat-link text-xs font-semibold text-blue-600 hover:underline">
+                                    {{ __('View All Products') }} &rarr;
+                                </a>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+                                @foreach($navCategories as $cat)
+                                    <div>
+                                        <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                           data-category-slug="{{ $cat['slug'] }}"
+                                           class="shop-cat-link inline-block font-bold text-sm text-slate-900 hover:text-blue-600 transition mb-1.5">
+                                            {{ $cat['name'] }}
+                                        </a>
+
+                                        @if(!empty($cat['children']))
+                                            <ul class="space-y-1 border-l-2 border-slate-100 pl-3">
+                                                @foreach($cat['children'] as $sub)
+                                                    <li>
+                                                        <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
+                                                           data-category-slug="{{ $sub['slug'] }}"
+                                                           class="shop-cat-link block py-0.5 text-xs font-medium text-slate-600 hover:text-blue-600 transition">
+                                                            {{ $sub['name'] }}
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- 2. ALL PRODUCTS QUICK LINK --}}
+                    <a href="{{ $shopHref }}"
+                       data-category-slug="all"
+                       data-nav-pill="all"
+                       class="shop-cat-link rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-white hover:text-blue-600' }}">
+                        {{ __('All Products') }}
                     </a>
-                @endforeach
-            </nav>
+
+                    {{-- 3. TOP 6 MAIN CATEGORIES WITH SUBCATEGORY DROPDOWNS (Desktop) --}}
+                    <nav class="hidden lg:flex items-center gap-1" aria-label="Main Categories">
+                        @foreach($visibleCategories as $cat)
+                            @php
+                                $childSlugs = array_column($cat['children'], 'slug');
+                                $isCatActive = $isShopCatalogPage && ($selectedCategory === $cat['slug'] || in_array($selectedCategory, $childSlugs, true));
+                            @endphp
+                            <div class="relative group py-2">
+                                <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                   data-category-slug="{{ $cat['slug'] }}"
+                                   data-nav-pill="{{ $cat['slug'] }}"
+                                   data-child-slugs="{{ implode(',', $childSlugs) }}"
+                                   class="shop-cat-link inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition {{ $isCatActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-white hover:text-blue-600' }}">
+                                    <span class="max-w-[150px] truncate">{{ $cat['name'] }}</span>
+                                    @if(!empty($cat['children']))
+                                        <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-hover:rotate-180 group-hover:text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                        </svg>
+                                    @endif
+                                </a>
+
+                                @if(!empty($cat['children']))
+                                    <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-56 pt-1 z-50">
+                                        <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                                            <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                               data-category-slug="{{ $cat['slug'] }}"
+                                               class="shop-cat-link block px-4 py-2 text-xs font-bold uppercase tracking-wider text-blue-600 hover:bg-blue-50 border-b border-slate-100">
+                                                {{ $cat['name'] }} ({{ __('All') }})
+                                            </a>
+                                            @foreach($cat['children'] as $sub)
+                                                <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
+                                                   data-category-slug="{{ $sub['slug'] }}"
+                                                   class="shop-cat-link block px-4 py-2 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition">
+                                                    {{ $sub['name'] }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                        {{-- 4. OVERFLOW PROTECTION ("More ▾") IF > 6 MAIN CATEGORIES --}}
+                        @if($extraCategories->isNotEmpty())
+                            <div class="relative group py-2">
+                                <button type="button"
+                                    class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-white hover:text-blue-600 transition cursor-pointer">
+                                    <span>{{ __('More') }}</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                    </svg>
+                                </button>
+
+                                <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute right-0 top-full w-64 pt-1 z-50">
+                                    <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl max-h-80 overflow-y-auto custom-scrollbar">
+                                        @foreach($extraCategories as $cat)
+                                            <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                               data-category-slug="{{ $cat['slug'] }}"
+                                               class="shop-cat-link block px-4 py-2 text-sm font-bold text-slate-900 hover:bg-blue-50 hover:text-blue-700">
+                                                {{ $cat['name'] }}
+                                            </a>
+                                            @foreach($cat['children'] as $sub)
+                                                <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
+                                                   data-category-slug="{{ $sub['slug'] }}"
+                                                   class="shop-cat-link block pl-7 pr-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700">
+                                                    ↳ {{ $sub['name'] }}
+                                                </a>
+                                            @endforeach
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </nav>
+                </div>
+
+            </div>
         </div>
     </div>
     @endif
 
     {{-- MOBILE DRAWER --}}
-    <div id="shop-mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
+    <div id="shop-mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg max-h-[calc(100dvh-80px)] overflow-y-auto">
         @if(!empty($customer))
-            <div class="flex flex-col gap-2">
-                <a href="{{ $shopHref }}"
-                   class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ $isShopCatalogPage ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
+            <div class="flex flex-col gap-1.5">
+                <a href="{{ $shopHref }}" data-category-slug="all"
+                   class="shop-cat-link flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
-                    <span>{{ __('Shop') }}</span>
+                    <span>{{ __('All Products') }}</span>
                 </a>
+
+                {{-- Mobile Category Accordion --}}
+                @if($navCategories->isNotEmpty())
+                    <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-2 space-y-1">
+                        <p class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Categories') }}</p>
+                        @foreach($navCategories as $cat)
+                            <div>
+                                <div class="flex items-center justify-between rounded-lg hover:bg-white">
+                                    <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                       data-category-slug="{{ $cat['slug'] }}"
+                                       class="shop-cat-link flex-1 px-2.5 py-2 text-sm font-semibold text-slate-800 hover:text-blue-600">
+                                        {{ $cat['name'] }}
+                                    </a>
+                                    @if(!empty($cat['children']))
+                                        <button type="button" onclick="toggleMobileCatSub('mcat-{{ $cat['id'] }}', this)"
+                                            class="p-2 text-slate-400 hover:text-blue-600">
+                                            <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                            </svg>
+                                        </button>
+                                    @endif
+                                </div>
+
+                                @if(!empty($cat['children']))
+                                    <div id="mcat-{{ $cat['id'] }}" class="hidden pl-5 pr-2 pb-1 space-y-0.5">
+                                        @foreach($cat['children'] as $sub)
+                                            <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
+                                               data-category-slug="{{ $sub['slug'] }}"
+                                               class="shop-cat-link block rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-white hover:text-blue-600">
+                                                ↳ {{ $sub['name'] }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
 
                 <a href="{{ $accountHref }}"
                    class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ $isAccountPage ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">

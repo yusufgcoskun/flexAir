@@ -61,20 +61,34 @@ document.addEventListener('DOMContentLoaded', () => {
         return element;
     }
 
+    function findCategoryLabel(slug) {
+        for (const cat of allCategories) {
+            if (cat.slug === slug) return cat.name;
+            for (const sub of (cat.children || [])) {
+                if (sub.slug === slug) return `${cat.name} › ${sub.name}`;
+            }
+        }
+        return @json(__('All Products'));
+    }
+
     function updateNavbarActiveCategory(slug) {
-        document.querySelectorAll('.shop-cat-link').forEach(link => {
-            const isMatch = link.dataset.categorySlug === slug;
-            link.className = isMatch
-                ? 'shop-cat-link flex-shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition bg-blue-600 text-white shadow-xs'
-                : 'shop-cat-link flex-shrink-0 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition bg-white border border-slate-200 text-slate-700 hover:border-blue-200 hover:text-blue-700';
+        document.querySelectorAll('[data-nav-pill]').forEach(pill => {
+            const pillSlug   = pill.dataset.navPill;
+            const childSlugs = pill.dataset.childSlugs ? pill.dataset.childSlugs.split(',') : [];
+            const isActive   = pillSlug === slug || childSlugs.includes(slug);
+
+            if (pillSlug === 'all') {
+                pill.className = `shop-cat-link rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
+                    isActive ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-white hover:text-blue-600'
+                }`;
+            } else {
+                pill.className = `shop-cat-link inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition ${
+                    isActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'font-medium text-slate-700 hover:bg-white hover:text-blue-600'
+                }`;
+            }
         });
 
-        if (slug === 'all') {
-            headingEl.textContent = @json(__('All Products'));
-        } else {
-            const cat = allCategories.find(c => c.slug === slug);
-            if (cat) headingEl.textContent = cat.name;
-        }
+        headingEl.textContent = slug === 'all' ? @json(__('All Products')) : findCategoryLabel(slug);
     }
 
     function renderProducts() {
@@ -82,7 +96,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const filtered = activeCategorySlug === 'all'
             ? allProducts
-            : allProducts.filter(p => p.category && p.category.slug === activeCategorySlug);
+            : allProducts.filter(p =>
+                p.category && (p.category.slug === activeCategorySlug || p.category.parent_slug === activeCategorySlug)
+              );
 
         productList.replaceChildren();
 
@@ -107,6 +123,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 url.searchParams.set('category', activeCategorySlug);
             }
             window.history.replaceState({}, '', url.toString());
+
+            document.getElementById('all-cats-panel')?.classList.add('hidden');
+            document.getElementById('shop-mobile-menu')?.classList.add('hidden');
 
             updateNavbarActiveCategory(activeCategorySlug);
             renderProducts();
@@ -136,7 +155,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const top = document.createElement('div');
         if (product.category && product.category.name) {
-            top.append(textElement('span', product.category.name, 'mb-1.5 inline-block text-xs font-semibold uppercase tracking-wider text-blue-600'));
+            const catLabel = product.category.parent_name
+                ? `${product.category.parent_name} › ${product.category.name}`
+                : product.category.name;
+            top.append(textElement('span', catLabel, 'mb-1.5 inline-block text-xs font-semibold uppercase tracking-wider text-blue-600'));
         }
         top.append(textElement('h2', product.name, 'text-xl font-bold text-slate-900'));
         top.append(textElement('p', product.short_description, 'mt-2 min-h-12 text-sm leading-relaxed text-slate-600'));
@@ -177,7 +199,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const catEl = document.getElementById('detail-category');
             if (product.category && product.category.name) {
-                catEl.textContent = product.category.name;
+                catEl.textContent = product.category.parent_name
+                    ? `${product.category.parent_name} › ${product.category.name}`
+                    : product.category.name;
                 catEl.classList.remove('hidden');
             } else {
                 catEl.classList.add('hidden');

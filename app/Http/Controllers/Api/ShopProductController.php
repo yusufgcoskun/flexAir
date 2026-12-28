@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\Category;
 use Illuminate\Http\Request;
 
 class ShopProductController extends Controller
@@ -15,12 +15,14 @@ class ShopProductController extends Controller
     {
         $locale = $request->query('locale', 'en');
 
+        $translationFilter = fn ($q) => $q->where('locale', $locale)->where('status', 'done');
+
         $products = Product::active()
             ->with([
                 'images',
-                // Load only this locale's finished translation in 1 query (no N+1)
-                'translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'done'),
-                'category.translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'done'),
+                'translations'                 => $translationFilter,
+                'category.translations'        => $translationFilter,
+                'category.parent.translations' => $translationFilter,
             ])
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -28,24 +30,39 @@ class ShopProductController extends Controller
             ->map(fn (Product $p) => $this->listItem($p, $locale));
 
         $categories = Category::active()
+            ->roots()
             ->with([
-                'translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'done')])
+                'translations' => $translationFilter,
+                'children'     => fn ($q) => $q->active()
+                    ->with(['translations' => $translationFilter])
+                    ->orderBy('sort_order')
+                    ->orderBy('name'),
+            ])
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get()
             ->map(function (Category $c) use ($locale) {
                 $ct = $locale !== 'en' ? $c->translations->first() : null;
+
                 return [
-                    'id'          => $c->id,
-                    'slug'        => $c->slug,
-                    'name'        => $ct?->name ?: $c->name,
-                    'description' => $ct?->description ?? $c->description,
+                    'id'       => $c->id,
+                    'slug'     => $c->slug,
+                    'name'     => $ct?->name ?: $c->name,
+                    'children' => $c->children->map(function (Category $sub) use ($locale, $c) {
+                        $st = $locale !== 'en' ? $sub->translations->first() : null;
+                        return [
+                            'id'          => $sub->id,
+                            'parent_slug' => $c->slug,
+                            'slug'        => $sub->slug,
+                            'name'        => $st?->name ?: $sub->name,
+                        ];
+                    })->values(),
                 ];
             });
 
         return response()->json([
-            'products' => $products,
-            'categories' => $categories
+            'products'   => $products,
+            'categories' => $categories,
         ]);
     }
 
@@ -53,12 +70,14 @@ class ShopProductController extends Controller
     public function show(Request $request, string $slug)
     {
         $locale = $request->query('locale', 'en');
+        $translationFilter = fn ($q) => $q->where('locale', $locale)->where('status', 'done');
 
         $product = Product::active()
             ->with([
                 'images',
-                'translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'done'),
-                'category.translations' => fn ($q) => $q->where('locale', $locale)->where('status', 'done'),
+                'translations'                 => $translationFilter,
+                'category.translations'        => $translationFilter,
+                'category.parent.translations' => $translationFilter,
             ])
             ->where('slug', $slug)
             ->firstOrFail();
@@ -69,8 +88,27 @@ class ShopProductController extends Controller
     private function listItem(Product $p, string $locale = 'en'): array
     {
         $t = $locale !== 'en' ? $p->translations->first() : null;
+
         $cat = ($p->category && $p->category->is_active) ? $p->category : null;
-        $catTrans = ($cat && $locale !== 'en') ? $cat->translations->first() : null;
+        if ($cat && $cat->parent_id && (! $cat->parent || ! $cat->parent->is_active)) {
+            $cat = null;
+        }
+
+        $catData = null;
+        if ($cat) {
+            $catTrans    = $locale !== 'en' ? $cat->translations->first() : null;
+            $parent      = $cat->parent;
+            $parentTrans = ($parent && $locale !== 'en') ? $parent->translations->first() : null;
+
+            $catData = [
+                'id'          => $cat->id,
+                'slug'        => $cat->slug,
+                'name'        => $catTrans?->name ?: $cat->name,
+                'parent_id'   => $parent?->id,
+                'parent_slug' => $parent?->slug,
+                'parent_name' => $parent ? ($parentTrans?->name ?: $parent->name) : null,
+            ];
+        }
 
         return [
             'id'                => $p->id,
@@ -80,11 +118,7 @@ class ShopProductController extends Controller
             'price_pence'       => $p->price_pence,
             'price_formatted'   => $p->price_formatted,
             'in_stock'          => $p->in_stock,
-            'category'          => $cat ? [
-                'id'   => $cat->id,
-                'slug' => $cat->slug,
-                'name' => $catTrans?->name ?: $cat->name,
-            ] : null,
+            'category'          => $catData,
             'cover'             => $this->image($p->images->first()),
         ];
     }

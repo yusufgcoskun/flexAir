@@ -4,47 +4,74 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use App\Services\TranslationService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CategoryController extends Controller
 {
-
     public function index(Request $request)
     {
-        $query = Category::withCount('products')
-            ->orderBy('sort_order')
-            ->orderBy('name');
+        // Sayfalı görünümde Ana Kategoriler + altındaki Alt Kategoriler ağaç halinde döner
+        if ($request->has('page')) {
+            return Category::roots()
+                ->with([
+                    'children' => fn ($q) => $q->withCount('products')->orderBy('sort_order')->orderBy('name'),
+                ])
+                ->withCount(['products', 'children'])
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->paginate(config('const.per_page', 10));
+        }
 
-        // ?page verilirse 10'arlı sayfalar, verilmezse hepsi (ürün formundaki seçim kutusu için)
-        return $request->has('page') ? $query->paginate(config('const.per_page', 10)) : $query->get();
+        // Seçim kutuları için: Ana Kategoriler ve hemen altlarında kendi Alt Kategorileri düz liste olarak döner
+        $roots = Category::roots()
+            ->with([
+                'children' => fn ($q) => $q->with('parent:id,name')->withCount('products')->orderBy('sort_order')->orderBy('name'),
+            ])
+            ->withCount(['products', 'children'])
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        $flat = [];
+        foreach ($roots as $root) {
+            $children = $root->children;
+            $root->unsetRelation('children');
+            $flat[] = $root;
+            foreach ($children as $child) {
+                $flat[] = $child;
+            }
+        }
+
+        return response()->json($flat);
     }
 
-    public function show($id){
-        $category = Category::where('id',$id)->firstOrFail();
-
-        if($category->isEmpty())
-            return response()->json(['error' => 'Category not found!'], 404);
-        else
-            return response()->json($category, 200);
-
+    public function show($id)
+    {
+        return Category::with(['parent:id,name', 'children:id,parent_id,name,slug,sort_order,is_active'])
+            ->withCount(['products', 'children'])
+            ->findOrFail($id);
     }
 
     public function store(Request $request, TranslationService $translator)
     {
         $validated = $request->validate([
-            'name'             => 'required|string|max:100|not_regex:/<[^>]*>/',
-            'slug'             => 'nullable|string|max:255',
-            'description'      => 'nullable|string|not_regex:/<[^>]*>/',
-            'meta_title'       => 'nullable|string|max:255|not_regex:/<[^>]*>/',
-            'meta_description' => 'nullable|string|not_regex:/<[^>]*>/',
-            'sort_order'       => 'sometimes|integer|min:0',
-            'is_active'        => 'boolean',
+            'parent_id'  => [
+                'nullable',
+                'integer',
+                Rule::exists('categories', 'id')->whereNull('deleted_at')->whereNull('parent_id'),
+            ],
+            'name'       => 'required|string|max:100|not_regex:/<[^>]*>/',
+            'slug'       => 'nullable|string|max:255',
+            'sort_order' => 'sometimes|integer|min:0',
+            'is_active'  => 'boolean',
+        ], [
+            'parent_id.exists' => 'Selected parent must be an existing main category.',
         ]);
 
         if (filled($validated['slug'] ?? null)) {
-            // Elle yazıldı: temizle, doluysa hata ver
             $slug = Category::normalizeSlug($validated['slug']);
 
             if ($slug === '' || Category::slugExists($slug)) {
@@ -55,7 +82,6 @@ class CategoryController extends Controller
 
             $validated['slug'] = $slug;
         } else {
-            // Boş bırakıldı: isimden üret, doluysa -1, -2 ekle
             $validated['slug'] = Category::makeSlug(null, $validated['name']);
         }
 
@@ -64,29 +90,36 @@ class CategoryController extends Controller
 
         return response()->json([
             'message'                => 'Category created.',
-            'category'               => $category->loadCount('products'),
+            'category'               => $category->loadCount(['products', 'children']),
             'translation_dispatched' => true,
-        ], 201);
-
-        return response()->json([
-            'message'  => 'Category created.',
-            'category' => $category->loadCount('products'),
         ], 201);
     }
 
     public function update(Request $request, $id, TranslationService $translator)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::withCount('children')->findOrFail($id);
 
         $validated = $request->validate([
-            'name'             => 'sometimes|required|string|max:100|not_regex:/<[^>]*>/',
-            'slug'             => 'sometimes|required|string|max:255',
-            'description'      => 'nullable|string|not_regex:/<[^>]*>/',
-            'meta_title'       => 'nullable|string|max:255|not_regex:/<[^>]*>/',
-            'meta_description' => 'nullable|string|not_regex:/<[^>]*>/',
-            'sort_order'       => 'sometimes|integer|min:0',
-            'is_active'        => 'boolean',
+            'parent_id'  => [
+                'nullable',
+                'integer',
+                Rule::notIn([(int) $category->id]),
+                Rule::exists('categories', 'id')->whereNull('deleted_at')->whereNull('parent_id'),
+            ],
+            'name'       => 'sometimes|required|string|max:100|not_regex:/<[^>]*>/',
+            'slug'       => 'sometimes|required|string|max:255',
+            'sort_order' => 'sometimes|integer|min:0',
+            'is_active'  => 'boolean',
+        ], [
+            'parent_id.not_in' => 'A category cannot be its own parent.',
+            'parent_id.exists' => 'Selected parent must be an existing main category.',
         ]);
+
+        if (! empty($validated['parent_id']) && $category->children_count > 0) {
+            throw ValidationException::withMessages([
+                'parent_id' => ['A main category that already has subcategories cannot become a subcategory.'],
+            ]);
+        }
 
         if (array_key_exists('slug', $validated)) {
             $slug = Category::normalizeSlug($validated['slug']);
@@ -100,11 +133,8 @@ class CategoryController extends Controller
             $validated['slug'] = $slug;
         }
 
-        $translatableFields = ['name', 'description', 'meta_title', 'meta_description'];
-
-        $category->fill($validated);
-        $needsTranslation = $category->isDirty($translatableFields);
-        $category->save();
+        $category->update($validated);
+        $needsTranslation = $category->wasChanged(['name']);
 
         if ($needsTranslation) {
             $translator->dispatchTranslationsForCategory($category->id);
@@ -112,21 +142,21 @@ class CategoryController extends Controller
 
         return response()->json([
             'message'                => 'Category updated.',
-            'category'               => $category->fresh()->loadCount('products'),
+            'category'               => $category->fresh()->loadCount(['products', 'children']),
             'translation_dispatched' => $needsTranslation,
-        ]);
-
-        return response()->json([
-            'message'  => 'Category updated.',
-            'category' => $category->fresh()->loadCount('products'),
         ]);
     }
 
     public function destroy($id)
     {
-        $category = Category::withCount('products')->findOrFail($id);
+        $category = Category::withCount(['products', 'children'])->findOrFail($id);
 
-        // İçinde ürün olan kategori sessizce silinmez
+        if ($category->children_count > 0) {
+            return response()->json([
+                'message' => "This category has {$category->children_count} subcategory(ies). Move or delete them first.",
+            ], 422);
+        }
+
         if ($category->products_count > 0) {
             return response()->json([
                 'message' => "This category has {$category->products_count} product(s). Move or delete them first.",
