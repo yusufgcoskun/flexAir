@@ -1,5 +1,4 @@
 @extends('layouts.shop')
-
 @section('title', __('Shop') . ' - FlexAir Technology')
 
 @section('content')
