@@ -87,17 +87,47 @@
 
                 @if(!empty($customer))
                     {{-- Account Settings --}}
+                    @php
+                        $fullName = trim($customer->name ?? '');
+
+                        if ($fullName === '') {
+                            $displayName = __('Account');
+                        } else {
+                            $parts = preg_split('/\s+/', $fullName);
+                            $first = $parts[0] ?? '';
+                            $last  = count($parts) > 1 ? end($parts) : '';
+
+                            $shortFirst = mb_strlen($first) > 4 ? mb_substr($first, 0, 4) . '...' : $first;
+                            $shortLast  = $last !== ''
+                                ? (mb_strlen($last) > 4 ? mb_substr($last, 0, 4) . '...' : $last)
+                                : '';
+
+                            $displayName = trim($shortFirst . ' ' . $shortLast);
+                        }
+                    @endphp
+
                     <a href="{{ $accountHref }}"
-                       class="inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition {{ $isAccountPage ? 'border-blue-600 bg-blue-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        </svg>
-                        <span class="max-w-[130px] truncate">{{ $customer->name ?: __('Account') }}</span>
+                    title="{{ $fullName ?: __('Account') }}"
+                    class="group inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold transition focus:outline-none {{ $isAccountPage
+                        ? 'text-blue-600 bg-blue-50/50 border-blue-200'
+                        : 'text-slate-700 hover:border-blue-200 hover:bg-blue-50/50 hover:text-blue-600' }}">
+
+                        {{-- Avatar / İkon Rozeti --}}
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors {{ $isAccountPage
+                            ? 'bg-blue-100 text-blue-600'
+                            : 'bg-slate-100 text-slate-500 group-hover:bg-blue-100 group-hover:text-blue-600' }}">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </span>
+
+                        {{-- Kısaltılmış İsim --}}
+                        <span class="whitespace-nowrap">{{ $displayName }}</span>
                     </a>
 
                     {{-- Sign Out -> Redirects to Main Site Index --}}
                     <button type="button"
-                        class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer">
+                        class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>

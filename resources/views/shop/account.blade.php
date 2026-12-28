@@ -31,12 +31,23 @@
             <form id="profile-form" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700">{{ __('Email Address') }}</label>
-                    <div class="mt-1.5 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-                        <span class="font-medium">{{ $customer->email }}</span>
-                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">{{ __('Verified') }}</span>
-                        @if($customer->has_google)
-                            <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">Google</span>
-                        @endif
+                    <div class="mt-1.5 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                        {{-- Sol Taraf: E-posta ve Google Rozeti --}}
+                        <div class="flex min-w-0 flex-wrap items-center gap-2">
+                            <span class="truncate font-medium text-slate-700">{{ $customer->email }}</span>
+                            @if($customer->has_google)
+                                <span class="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">Google</span>
+                            @endif
+                        </div>
+
+                        {{-- Sağ Taraf: Doğrulandı Tik İkonu --}}
+                        <span title="{{ __('Verified') }}"
+                            aria-label="{{ __('Verified') }}"
+                            class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
+                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
                     </div>
                 </div>
 
