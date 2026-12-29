@@ -211,12 +211,19 @@
                     <div class="text-xs font-medium text-gray-500 mb-2">Current Images:</div>
                     <div id="existingImagesList" class="flex flex-wrap gap-3"></div>
                 </div>
+
+                {{-- Newly Selected Images Preview (Before Save) --}}
+                <div id="selectedImagesWrapper" class="hidden mb-3">
+                    <div class="text-xs font-medium text-blue-600 mb-2">Selected to Upload:</div>
+                    <div id="selectedImagesList" class="flex flex-wrap gap-3"></div>
+                </div>
+
                 <div class="flex items-center gap-4">
                     <input id="productImagesInput" type="file" multiple accept="image/jpeg,image/png,image/jpg,image/webp" class="hidden" />
                     
                     <label for="productImagesInput" 
                         class="cursor-pointer rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-100 transition-colors">
-                        Choose Files
+                        + Choose Files
                     </label>
                     
                     <span id="productImagesLabel" class="text-sm text-gray-600">No file chosen</span>
@@ -268,6 +275,7 @@ let editMode = false;
 let categories = [];
 let availableCoupons = [];
 let selectedCouponIds = new Set();
+let pendingImageFiles = []; // [{ file, previewUrl }]
 
 async function loadCouponsForProduct() {
     const res = await fetch('/api/products/coupons', {
@@ -501,6 +509,82 @@ function getSpecifications() {
 
 /* ==================== MODAL CONTROLS ==================== */
 
+function clearPendingImages() {
+    pendingImageFiles.forEach(item => URL.revokeObjectURL(item.previewUrl));
+    pendingImageFiles = [];
+    renderPendingImages();
+}
+
+function removePendingImage(index) {
+    const removed = pendingImageFiles.splice(index, 1)[0];
+    if (removed) URL.revokeObjectURL(removed.previewUrl);
+    renderPendingImages();
+}
+
+function renderPendingImages() {
+    const wrapper = document.getElementById('selectedImagesWrapper');
+    const list    = document.getElementById('selectedImagesList');
+    const label   = document.getElementById('productImagesLabel');
+
+    if (label) {
+        label.textContent = pendingImageFiles.length
+            ? `${pendingImageFiles.length} file(s) selected`
+            : 'No file chosen';
+    }
+
+    if (!pendingImageFiles.length) {
+        wrapper.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+    }
+
+    wrapper.classList.remove('hidden');
+    list.innerHTML = pendingImageFiles.map((item, idx) => `
+        <div class="relative group h-20 w-20 rounded-lg border-2 border-blue-300 bg-blue-50/30 overflow-hidden shadow-xs" title="${esc(item.file.name)}">
+            <img src="${esc(item.previewUrl)}" alt="${esc(item.file.name)}" class="h-full w-full object-cover">
+            <span class="absolute bottom-0 inset-x-0 bg-blue-600/85 text-[10px] font-semibold text-white text-center py-0.5">New</span>
+            <button type="button" onclick="removePendingImage(${idx})"
+                title="Remove selected image"
+                class="absolute top-1 right-1 h-5 w-5 rounded-full bg-gray-900/80 text-white text-xs flex items-center justify-center hover:bg-red-600 cursor-pointer">
+                &times;
+            </button>
+        </div>
+    `).join('');
+}
+
+document.getElementById('productImagesInput').addEventListener('change', function () {
+    const chosen = Array.from(this.files || []);
+    if (!chosen.length) return;
+
+    const existingCount = document.getElementById('existingImagesList')?.children.length || 0;
+
+    chosen.forEach(file => {
+        if (existingCount + pendingImageFiles.length >= 10) {
+            showAlert('error', 'A product can have at most 10 images in total.');
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            showAlert('error', `${file.name}: File size cannot exceed 10MB.`);
+            return;
+        }
+
+        const isDuplicate = pendingImageFiles.some(
+            p => p.file.name === file.name && p.file.size === file.size && p.file.lastModified === file.lastModified
+        );
+        if (isDuplicate) return;
+
+        pendingImageFiles.push({
+            file,
+            previewUrl: URL.createObjectURL(file),
+        });
+    });
+
+    // Aynı dosyayı silip tekrar seçebilmek için input değerini sıfırla
+    this.value = '';
+    renderPendingImages();
+});
+
 function resetProductForm() {
     document.getElementById('productId').value = '';
     document.getElementById('name').value = '';
@@ -522,6 +606,7 @@ function resetProductForm() {
     selectedCouponIds = new Set();
     renderProductCoupons();
     document.getElementById('productImagesInput').value = '';
+    clearPendingImages();
     document.getElementById('existingImagesWrapper').classList.add('hidden');
     document.getElementById('existingImagesList').innerHTML = '';
 }
@@ -850,11 +935,10 @@ async function saveProduct() {
         }
 
         const savedProductId = editMode ? id : result?.product?.id;
-        const filesInput = document.getElementById('productImagesInput');
 
-        if (savedProductId && filesInput.files.length > 0) {
+        if (savedProductId && pendingImageFiles.length > 0) {
             const formData = new FormData();
-            Array.from(filesInput.files).forEach(file => formData.append('files[]', file));
+            pendingImageFiles.forEach(item => formData.append('files[]', item.file));
 
             const imgRes = await fetch(`${API}/${savedProductId}/images`, {
                 method: 'POST',
