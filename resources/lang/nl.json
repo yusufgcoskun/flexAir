@@ -72,5 +72,12 @@
     "Profile updated.": "Profiel bijgewerkt.",
     "No product image": "Geen productafbeelding",
     "Specifications": "Specificaties",
-    "There are no products available right now.": "Er zijn momenteel geen producten beschikbaar."
+    "There are no products available right now.": "Er zijn momenteel geen producten beschikbaar.",
+    "Forgot password?": "Wachtwoord vergeten?",
+    "Back to Sign in": "Terug naar inloggen",
+    "Reset your password": "Wachtwoord opnieuw instellen",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "Voer je e-mailadres in en we sturen je een 6-cijferige code om een nieuw wachtwoord te kiezen.",
+    "Send reset code": "Resetcode verzenden",
+    "Reset password & Sign in": "Wachtwoord resetten en inloggen",
+    "Please enter your email address.": "Voer je e-mailadres in."
 }

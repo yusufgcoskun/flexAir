@@ -72,5 +72,12 @@
     "Profile updated.": "Profil diperbarui.",
     "No product image": "Tidak ada gambar produk",
     "Specifications": "Spesifikasi",
-    "There are no products available right now.": "Tidak ada produk yang tersedia saat ini."
+    "There are no products available right now.": "Tidak ada produk yang tersedia saat ini.",
+    "Forgot password?": "Lupa kata sandi?",
+    "Back to Sign in": "Kembali ke Masuk",
+    "Reset your password": "Atur ulang kata sandi Anda",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "Masukkan alamat email Anda dan kami akan mengirimkan kode 6 digit untuk memilih kata sandi baru.",
+    "Send reset code": "Kirim kode atur ulang",
+    "Reset password & Sign in": "Atur ulang kata sandi & Masuk",
+    "Please enter your email address.": "Silakan masukkan alamat email Anda."
 }

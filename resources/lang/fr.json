@@ -72,5 +72,13 @@
     "Profile updated.": "Profil mis à jour.",
     "No product image": "Aucune image de produit",
     "Specifications": "Spécifications",
-    "There are no products available right now.": "Aucun produit n'est disponible pour le moment."
+    "There are no products available right now.": "Aucun produit n'est disponible pour le moment.",
+    "Forgot password?": "Mot de passe oublié ?",
+    "Back to Sign in": "Retour à la connexion",
+    "Reset your password": "Réinitialiser votre mot de passe",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "Saisissez votre adresse e-mail et nous vous enverrons un code à 6 chiffres pour choisir un nouveau mot de passe.",
+    "Send reset code": "Envoyer le code de réinitialisation",
+    "Reset password & Sign in": "Réinitialiser le mot de passe et se connecter",
+    "Please enter your email address.": "Veuillez saisir votre adresse e-mail."
+
 }

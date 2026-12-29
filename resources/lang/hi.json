@@ -72,5 +72,12 @@
     "Profile updated.": "प्रोफ़ाइल अपडेट की गई।",
     "No product image": "कोई उत्पाद छवि नहीं",
     "Specifications": "विशिष्टताएं",
-    "There are no products available right now.": "इस समय कोई उत्पाद उपलब्ध नहीं है।"
+    "There are no products available right now.": "इस समय कोई उत्पाद उपलब्ध नहीं है।",
+    "Forgot password?": "पासवर्ड भूल गए?",
+    "Back to Sign in": "साइन इन पर वापस जाएं",
+    "Reset your password": "अपना पासवर्ड रीसेट करें",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "अपना ईमेल पता दर्ज करें और हम आपको नया पासवर्ड चुनने के लिए 6 अंकों का कोड भेजेंगे।",
+    "Send reset code": "रीसेट कोड भेजें",
+    "Reset password & Sign in": "पासवर्ड रीसेट करें और साइन इन करें",
+    "Please enter your email address.": "कृपया अपना ईमेल पता दर्ज करें।"
 }

@@ -72,5 +72,12 @@
     "Profile updated.": "Профиль обновлен.",
     "No product image": "Нет изображения товара",
     "Specifications": "Характеристики",
-    "There are no products available right now.": "В данный момент нет доступных товаров."
+    "There are no products available right now.": "В данный момент нет доступных товаров.",
+    "Forgot password?": "Забыли пароль?",
+    "Back to Sign in": "Вернуться ко входу",
+    "Reset your password": "Сброс пароля",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "Введите адрес эл. почты, и мы отправим вам 6-значный код для установки нового пароля.",
+    "Send reset code": "Отправить код сброса",
+    "Reset password & Sign in": "Сбросить пароль и войти",
+    "Please enter your email address.": "Пожалуйста, введите адрес эл. почты."
 }

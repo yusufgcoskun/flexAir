@@ -72,5 +72,12 @@
     "Profile updated.": "プロフィールを更新しました。",
     "No product image": "製品画像なし",
     "Specifications": "仕様",
-    "There are no products available right now.": "現在利用可能な製品はありません。"
+    "There are no products available right now.": "現在利用可能な製品はありません。",
+    "Forgot password?": "パスワードをお忘れですか？",
+    "Back to Sign in": "サインインに戻る",
+    "Reset your password": "パスワードをリセット",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "メールアドレスを入力してください。新しいパスワードを設定するための6桁のコードを送信します。",
+    "Send reset code": "リセットコードを送信",
+    "Reset password & Sign in": "パスワードをリセットしてサインイン",
+    "Please enter your email address.": "メールアドレスを入力してください。"
 }

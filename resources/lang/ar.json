@@ -72,5 +72,12 @@
     "Profile updated.": "تم تحديث الملف الشخصي.",
     "No product image": "لا توجد صورة للمنتج",
     "Specifications": "المواصفات",
-    "There are no products available right now.": "لا توجد منتجات متاحة في الوقت الحالي."
+    "There are no products available right now.": "لا توجد منتجات متاحة في الوقت الحالي.",
+    "Forgot password?": "هل نسيت كلمة المرور؟",
+    "Back to Sign in": "العودة إلى تسجيل الدخول",
+    "Reset your password": "إعادة تعيين كلمة المرور",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "أدخل بريدك الإلكتروني وسنرسل لك رمزًا مكونًا من 6 أرقام لاختيار كلمة مرور جديدة.",
+    "Send reset code": "إرسال رمز إعادة التعيين",
+    "Reset password & Sign in": "إعادة تعيين كلمة المرور وتسجيل الدخول",
+    "Please enter your email address.": "يرجى إدخال عنوان بريدك الإلكتروني."
 }

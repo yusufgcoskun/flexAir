@@ -72,6 +72,13 @@
     "Profile updated.": "Profil aktualisiert.",
     "No product image": "Kein Produktbild",
     "Specifications": "Technische Daten",
-    "There are no products available right now.": "Derzeit sind keine Produkte verfügbar."
+    "There are no products available right now.": "Derzeit sind keine Produkte verfügbar.",
+    "Forgot password?": "Passwort vergessen?",
+    "Back to Sign in": "Zurück zur Anmeldung",
+    "Reset your password": "Passwort zurücksetzen",
+    "Enter your email address and we will send you a 6-digit code to choose a new password.": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen 6-stelligen Code, um ein neues Passwort zu wählen.",
+    "Send reset code": "Code zum Zurücksetzen senden",
+    "Reset password & Sign in": "Passwort zurücksetzen & Anmelden",
+    "Please enter your email address.": "Bitte geben Sie Ihre E-Mail-Adresse ein."
 
 }
