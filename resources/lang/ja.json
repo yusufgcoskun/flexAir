@@ -79,5 +79,6 @@
     "Enter your email address and we will send you a 6-digit code to choose a new password.": "メールアドレスを入力してください。新しいパスワードを設定するための6桁のコードを送信します。",
     "Send reset code": "リセットコードを送信",
     "Reset password & Sign in": "パスワードをリセットしてサインイン",
-    "Please enter your email address.": "メールアドレスを入力してください。"
+    "Please enter your email address.": "メールアドレスを入力してください。",
+    "Continue with Apple": "Apple で続行"
 }

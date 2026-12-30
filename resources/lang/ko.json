@@ -79,5 +79,6 @@
     "Enter your email address and we will send you a 6-digit code to choose a new password.": "이메일 주소를 입력하시면 새 비밀번호를 설정할 수 있도록 6자리 코드를 보내드립니다.",
     "Send reset code": "재설정 코드 보내기",
     "Reset password & Sign in": "비밀번호 재설정 및 로그인",
-    "Please enter your email address.": "이메일 주소를 입력해 주세요."
+    "Please enter your email address.": "이메일 주소를 입력해 주세요.",
+    "Continue with Apple": "Apple로 계속하기"
 }
