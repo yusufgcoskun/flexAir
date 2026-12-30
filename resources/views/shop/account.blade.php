@@ -36,6 +36,9 @@
                             @if($customer->has_google)
                                 <span class="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">Google</span>
                             @endif
+                            @if($customer->has_apple)
+                                <span class="shrink-0 rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white">Apple</span>
+                            @endif
                         </div>
 
                         {{-- Sağ Taraf: Doğrulandı Tik İkonu --}}

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\PageController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\SitemapController;
 use App\Http\Controllers\Api\GoogleAuthController;
+use App\Http\Controllers\Api\AppleAuthController;
 use App\Http\Controllers\Api\ShopController;
 use App\Http\Middleware\JwtMiddleware;
 use App\Services\TranslationService;
@@ -60,6 +61,9 @@ Route::get('/shop/account', [ShopController::class, 'account'])->name('shop.acco
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1');
+
+Route::get('/auth/apple', [AppleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.apple');
+Route::match(['get', 'post'], '/auth/apple/callback', [AppleAuthController::class, 'callback'])->middleware('throttle:20,1');
 
 /*
 |--------------------------------------------------------------------------

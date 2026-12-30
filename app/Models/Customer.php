@@ -17,12 +17,14 @@ class Customer extends Authenticatable implements JWTSubject
         'phone',
         'password',
         'google_id',
+        'apple_id',
         'is_active',
     ];
 
     protected $hidden = [
         'password',
         'google_id',
+        'apple_id',
         'remember_token',
     ];
 
@@ -32,8 +34,13 @@ class Customer extends Authenticatable implements JWTSubject
         'password'          => 'hashed',
     ];
 
-    protected $appends = ['has_password', 'has_google'];
+    protected $appends = ['has_password', 'has_google', 'has_apple'];
 
+      public function getHasAppleAttribute(): bool
+    {
+        return ! empty($this->attributes['apple_id']);
+    }
+    
     public function getHasPasswordAttribute(): bool
     {
         return ! empty($this->attributes['password']);
