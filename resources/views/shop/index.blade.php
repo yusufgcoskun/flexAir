@@ -129,14 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!matchesCategory) return false;
             if (!needle) return true;
 
-            const haystack = [
-                p.name || '',
-                p.short_description || '',
-                p.category?.name || '',
-                p.category?.parent_name || ''
-            ].join(' ').toLocaleLowerCase(currentLocale);
-
-            return haystack.includes(needle);
+            return (p.name || '').toLocaleLowerCase(currentLocale).includes(needle);
         });
 
         productList.replaceChildren();
