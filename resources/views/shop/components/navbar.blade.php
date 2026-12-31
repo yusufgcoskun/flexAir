@@ -4,7 +4,6 @@
 
     $shopHref    = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop') : url('/shop');
     $accountHref = $currentLocale !== 'en' ? url('/' . $currentLocale . '/shop/account') : url('/shop/account');
-    $mainSiteUrl = url('/');
 
     $isShopCatalogPage = request()->is('shop') || request()->is('*/shop');
     $isAccountPage     = request()->is('shop/account') || request()->is('*/shop/account');
@@ -35,8 +34,6 @@
                     'children' => $c->children->map(function (Category $sub) use ($currentLocale, $c) {
                         $st = $currentLocale !== 'en' ? $sub->translations->first() : null;
                         return [
-                            'id'          => $sub->id,
-                            'parent_slug' => $c->slug,
                             'slug'        => $sub->slug,
                             'name'        => $st?->name ?: $sub->name,
                         ];

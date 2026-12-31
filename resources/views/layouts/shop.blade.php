@@ -182,24 +182,6 @@
             });
         }
 
-        // All Categories Mega Menu Toggle
-        const allCatsBtn   = document.getElementById('all-cats-btn');
-        const allCatsPanel = document.getElementById('all-cats-panel');
-        if (allCatsBtn && allCatsPanel) {
-            allCatsBtn.addEventListener('click', e => {
-                e.stopPropagation();
-                allCatsPanel.classList.toggle('hidden');
-            });
-            document.addEventListener('click', e => {
-                if (!allCatsPanel.contains(e.target) && !allCatsBtn.contains(e.target)) {
-                    allCatsPanel.classList.add('hidden');
-                }
-            });
-            document.addEventListener('keydown', e => {
-                if (e.key === 'Escape') allCatsPanel.classList.add('hidden');
-            });
-        }
-
         window.toggleMobileCatSub = function (id, btn) {
             const sub = document.getElementById(id);
             if (!sub) return;

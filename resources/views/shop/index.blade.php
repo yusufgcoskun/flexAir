@@ -194,7 +194,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             syncUrlParams();
 
-            document.getElementById('all-cats-panel')?.classList.add('hidden');
             document.getElementById('shop-mobile-menu')?.classList.add('hidden');
 
             updateNavbarActiveCategory(activeCategorySlug);
