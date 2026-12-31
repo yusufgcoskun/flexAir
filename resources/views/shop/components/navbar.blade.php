@@ -9,6 +9,7 @@
     $isShopCatalogPage = request()->is('shop') || request()->is('*/shop');
     $isAccountPage     = request()->is('shop/account') || request()->is('*/shop/account');
     $selectedCategory  = request()->query('category', 'all');
+    $searchQuery       = trim((string) request()->query('search', ''));
 
     $translationFilter = fn ($q) => $q->where('locale', $currentLocale)->where('status', 'done');
 
@@ -44,159 +45,115 @@
             })
         : collect();
 
-    $visibleCategories = $navCategories->take(6);
-    $extraCategories   = $navCategories->slice(6);
+    // Tek satırda çakışma olmaması için doğrudan barda en fazla 3 ana kategori gösterip kalanları "More" içine alıyoruz
+    $visibleCategories = $navCategories->take(3);
+    $extraCategories   = $navCategories->slice(3);
 @endphp
 
 <header class="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-    {{-- TEK SATIR: Logo (Sol) | Masaüstü Menü + Dil + Hesap + Çıkış VEYA Mobil/Tablet Hamburger (Sağ) --}}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div class="flex h-20 items-center justify-between gap-3">
 
-            {{-- SOL: Logo --}}
-            <div class="flex items-center shrink-0 gap-3 sm:gap-5">
+            {{-- SOL BLOK: Logo + Sabit Genişlikli Arama Kutusu --}}
+            <div class="flex items-center gap-4 flex-shrink-0">
                 <a href="{{ $shopHref }}" class="flex items-center flex-shrink-0">
                     <img src="{{ asset('assets/images/logo.png') }}" alt="FlexAir Logo" class="w-auto h-24 sm:h-28">
                 </a>
+
+                {{-- MASAÜSTÜ ÜRÜN ARAMA KUTUSU (İkon ve yazı asla üst üste binmez, menüyü itmez) --}}
+                @if(!empty($customer))
+                    <form action="{{ $shopHref }}" method="GET" id="shop-desktop-search-form"
+                          class="hidden lg:flex items-center rounded-xl border border-slate-200 bg-white px-3 py-1.5 transition focus-within:border-blue-600"
+                          style="width: 210px; flex-shrink: 0;">
+                        <svg class="w-4 h-4 text-slate-400 flex-shrink-0" style="margin-right: 8px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input type="text"
+                               name="search"
+                               id="shop-search-input"
+                               value="{{ $searchQuery }}"
+                               placeholder="{{ __('Search products...') }}"
+                               autocomplete="off"
+                               class="w-full bg-transparent text-sm text-slate-700 placeholder-slate-400 focus:outline-none"
+                               style="border: 0; padding: 0; min-width: 0;">
+                        <button type="button"
+                                id="shop-search-clear"
+                                title="{{ __('Clear') }}"
+                                class="{{ $searchQuery === '' ? 'hidden' : '' }} text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-pointer"
+                                style="margin-left: 6px;">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </form>
+                @endif
             </div>
 
-            {{-- SAĞ (MASAÜSTÜ - lg: 1024px ve üzeri): Kategori Menüsü + Dil + Hesap + Çıkış --}}
-            <div class="hidden lg:flex items-center justify-end gap-2 flex-1 min-w-0">
+            {{-- SAĞ BLOK (MASAÜSTÜ - lg ve üzeri): Kategori Menüsü + Dil + Hesap + Çıkış --}}
+            <div class="hidden lg:flex items-center justify-end gap-2 flex-shrink-0">
 
                 {{-- KATEGORİ MENÜSÜ (Dil Seçeneğinin Hemen Öncesinde) --}}
                 @if(!empty($customer))
-                    @php
-                        $visCount = $visibleCategories->count();
-                        $hasExtra = $extraCategories->isNotEmpty();
-                        // lg'de 2, xl'de 4, 2xl'de 5 ana kategori görünür; kalanlar otomatik More menüsüne girer
-                        $showMoreBtn = $hasExtra || $visCount > 2;
-                        $moreBtnVisibility = ($hasExtra || $visCount > 5)
-                            ? 'block'
-                            : ($visCount > 4 ? 'block 2xl:hidden' : 'block xl:hidden');
-                    @endphp
-
-                    <div class="flex items-center gap-1 min-w-0">
-                        <!--
-                        {{-- 1. ALL CATEGORIES MEGA-MENU BUTTON --}}
-                        @if($navCategories->isNotEmpty())
-                        <div class="shrink-0" id="all-cats-wrapper">
-                            <button id="all-cats-btn" type="button"
-                                class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs xl:text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 cursor-pointer whitespace-nowrap">
-                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-                                </svg>
-                                <span>{{ __('All Categories') }}</span>
-                                <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                </svg>
-                            </button>
-
-                            {{-- Mega Menu Panel --}}
-                            <div id="all-cats-panel"
-                                class="hidden absolute left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8 top-full mt-1.5 max-w-4xl ml-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl z-50 max-h-[75vh] overflow-y-auto custom-scrollbar">
-                                <div class="mb-3 pb-2.5 border-b border-slate-100 flex items-center justify-between">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Categories') }}</span>
-                                    <a href="{{ $shopHref }}" data-category-slug="all"
-                                       class="shop-cat-link text-xs font-semibold text-blue-600 hover:underline">
-                                        {{ __('View All Products') }} &rarr;
-                                    </a>
-                                </div>
-
-                                <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
-                                    @foreach($navCategories as $cat)
-                                        <div class="min-w-0">
-                                            <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
-                                               data-category-slug="{{ $cat['slug'] }}"
-                                               class="shop-cat-link inline-block font-bold text-sm text-slate-900 hover:text-blue-600 transition mb-1.5 break-words">
-                                                {{ $cat['name'] }}
-                                            </a>
-
-                                            @if(!empty($cat['children']))
-                                                <ul class="space-y-1 border-l-2 border-slate-100 pl-3">
-                                                    @foreach($cat['children'] as $sub)
-                                                        <li>
-                                                            <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
-                                                               data-category-slug="{{ $sub['slug'] }}"
-                                                               class="shop-cat-link block py-0.5 text-xs font-medium text-slate-600 hover:text-blue-600 transition truncate">
-                                                                {{ $sub['name'] }}
-                                                            </a>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
-                                            @endif
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        @endif
-                        -->
-
-                        {{-- 2. ALL PRODUCTS QUICK LINK --}}
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        {{-- 1. ALL PRODUCTS QUICK LINK --}}
                         <a href="{{ $shopHref }}"
                            data-category-slug="all"
                            data-nav-pill="all"
-                           class="shop-cat-link shrink-0 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs xl:text-sm font-semibold transition {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-slate-100 hover:text-blue-600' }}">
+                           style="white-space: nowrap;"
+                           class="shop-cat-link flex-shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }}">
                             {{ __('All Products') }}
                         </a>
 
-                        {{-- 3. ANA KATEGORİLER (lg: 2 adet | xl: 4 adet | 2xl: 5 adet) --}}
-                        <nav class="flex items-center gap-0.5 min-w-0" aria-label="Main Categories">
+                        {{-- 2. ANA KATEGORİLER (En fazla 3 adet doğrudan görünür, taşma yapmaz) --}}
+                        <nav class="flex items-center gap-1 flex-shrink-0" aria-label="Main Categories">
                             @foreach($visibleCategories as $cat)
-                                @if($loop->index < 5)
-                                    @php
-                                        $childSlugs = array_column($cat['children'] ?? [], 'slug');
-                                        $isCatActive = $isShopCatalogPage && ($selectedCategory === $cat['slug'] || in_array($selectedCategory, $childSlugs, true));
+                                @php
+                                    $childSlugs = array_column($cat['children'] ?? [], 'slug');
+                                    $isCatActive = $isShopCatalogPage && ($selectedCategory === $cat['slug'] || in_array($selectedCategory, $childSlugs, true));
+                                @endphp
 
-                                        $itemResponsiveClass = 'block';
-                                        if ($loop->index >= 2 && $loop->index < 4) {
-                                            $itemResponsiveClass = 'hidden xl:block';
-                                        } elseif ($loop->index === 4) {
-                                            $itemResponsiveClass = 'hidden 2xl:block';
-                                        }
-                                    @endphp
-
-                                    <div class="relative group py-2 shrink-0 {{ $itemResponsiveClass }}">
-                                        <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
-                                           data-category-slug="{{ $cat['slug'] }}"
-                                           data-nav-pill="{{ $cat['slug'] }}"
-                                           data-child-slugs="{{ implode(',', $childSlugs) }}"
-                                           class="shop-cat-link inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs xl:text-sm font-medium whitespace-nowrap transition {{ $isCatActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-100 hover:text-blue-600' }}">
-                                            <span class="max-w-[105px] xl:max-w-[130px] truncate">{{ $cat['name'] }}</span>
-                                            @if(!empty($cat['children']))
-                                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:rotate-180 group-hover:text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                                                </svg>
-                                            @endif
-                                        </a>
-
+                                <div class="relative group py-2 flex-shrink-0">
+                                    <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                       data-category-slug="{{ $cat['slug'] }}"
+                                       data-nav-pill="{{ $cat['slug'] }}"
+                                       data-child-slugs="{{ implode(',', $childSlugs) }}"
+                                       style="white-space: nowrap;"
+                                       class="shop-cat-link inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-medium transition {{ $isCatActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600' }}">
+                                        <span class="truncate" style="max-width: 115px;">{{ $cat['name'] }}</span>
                                         @if(!empty($cat['children']))
-                                            <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-56 pt-1 z-50">
-                                                <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl max-h-80 overflow-y-auto custom-scrollbar">
-                                                    <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
-                                                       data-category-slug="{{ $cat['slug'] }}"
-                                                       class="shop-cat-link block px-4 py-2 text-xs font-bold uppercase tracking-wider text-blue-600 hover:bg-blue-50 border-b border-slate-100">
-                                                        {{ $cat['name'] }} ({{ __('All') }})
-                                                    </a>
-                                                    @foreach($cat['children'] as $sub)
-                                                        <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
-                                                           data-category-slug="{{ $sub['slug'] }}"
-                                                           class="shop-cat-link block px-4 py-2 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition">
-                                                            {{ $sub['name'] }}
-                                                        </a>
-                                                    @endforeach
-                                                </div>
-                                            </div>
+                                            <svg class="w-3.5 h-3.5 flex-shrink-0 text-slate-400 transition-transform duration-200 group-hover:rotate-180 group-hover:text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                                            </svg>
                                         @endif
-                                    </div>
-                                @endif
+                                    </a>
+
+                                    @if(!empty($cat['children']))
+                                        <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full w-56 pt-1 z-50">
+                                            <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl max-h-80 overflow-y-auto custom-scrollbar">
+                                                <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
+                                                   data-category-slug="{{ $cat['slug'] }}"
+                                                   class="shop-cat-link block px-4 py-2 text-xs font-bold uppercase tracking-wider text-blue-600 hover:bg-blue-50 border-b border-slate-100">
+                                                    {{ $cat['name'] }} ({{ __('All') }})
+                                                </a>
+                                                @foreach($cat['children'] as $sub)
+                                                    <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
+                                                       data-category-slug="{{ $sub['slug'] }}"
+                                                       class="shop-cat-link block px-4 py-2 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition">
+                                                        {{ $sub['name'] }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
                             @endforeach
 
-                            {{-- 4. TAŞMA KORUMASI ("More ▾") --}}
-                            @if($showMoreBtn)
-                                <div class="relative group py-2 shrink-0 {{ $moreBtnVisibility }}">
+                            {{-- 3. TAŞMA KORUMASI ("More ▾") - 3'ten fazla ana kategori varsa hepsi burada toplanır --}}
+                            @if($extraCategories->isNotEmpty())
+                                <div class="relative group py-2 flex-shrink-0">
                                     <button type="button"
-                                        class="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs xl:text-sm font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 transition cursor-pointer whitespace-nowrap">
+                                        style="white-space: nowrap;"
+                                        class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition cursor-pointer">
                                         <span>{{ __('More') }}</span>
                                         <svg class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -205,34 +162,6 @@
 
                                     <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute right-0 top-full w-64 pt-1 z-50">
                                         <div class="rounded-xl border border-slate-200 bg-white py-2 shadow-xl max-h-80 overflow-y-auto custom-scrollbar">
-                                            @foreach($visibleCategories as $cat)
-                                                @if($loop->index >= 2)
-                                                    @php
-                                                        if ($loop->index < 4) {
-                                                            $moreItemVis = 'block xl:hidden';
-                                                        } elseif ($loop->index === 4) {
-                                                            $moreItemVis = 'block 2xl:hidden';
-                                                        } else {
-                                                            $moreItemVis = 'block';
-                                                        }
-                                                    @endphp
-                                                    <div class="{{ $moreItemVis }}">
-                                                        <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
-                                                           data-category-slug="{{ $cat['slug'] }}"
-                                                           class="shop-cat-link block px-4 py-2 text-sm font-bold text-slate-900 hover:bg-blue-50 hover:text-blue-700">
-                                                            {{ $cat['name'] }}
-                                                        </a>
-                                                        @foreach($cat['children'] ?? [] as $sub)
-                                                            <a href="{{ $shopHref }}?category={{ urlencode($sub['slug']) }}"
-                                                               data-category-slug="{{ $sub['slug'] }}"
-                                                               class="shop-cat-link block pl-7 pr-4 py-1.5 text-xs font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700">
-                                                                ↳ {{ $sub['name'] }}
-                                                            </a>
-                                                        @endforeach
-                                                    </div>
-                                                @endif
-                                            @endforeach
-
                                             @foreach($extraCategories as $cat)
                                                 <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
                                                    data-category-slug="{{ $cat['slug'] }}"
@@ -254,19 +183,20 @@
                         </nav>
                     </div>
 
-                    {{-- Menü ile Dil Seçeneği Arasındaki İnce Dikey Ayırıcı --}}
-                    <div class="h-6 w-px bg-slate-200 shrink-0 mx-1"></div>
+                    {{-- İnce Dikey Ayırıcı --}}
+                    <div class="h-6 w-px bg-slate-200 flex-shrink-0 mx-1"></div>
                 @endif
 
-                {{-- DİL SEÇİCİ + HESAP + ÇIKIŞ BLOĞU --}}
-                <div class="flex items-center gap-2 shrink-0">
+                {{-- DİL SEÇİCİ + HESAP + ÇIKIŞ BLOĞU (Asla üstüne menü binmez) --}}
+                <div class="flex items-center gap-2 flex-shrink-0">
                     {{-- Language Switcher --}}
-                    <div id="shop-lang-switcher" class="relative">
+                    <div id="shop-lang-switcher" class="relative flex-shrink-0">
                         <button id="shop-lang-btn" type="button"
-                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 xl:px-3 py-2 text-xs xl:text-sm font-medium text-slate-700 transition hover:border-blue-200 hover:text-blue-600 cursor-pointer whitespace-nowrap">
+                            style="white-space: nowrap;"
+                            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-blue-200 hover:text-blue-600 cursor-pointer">
                             <span class="text-base leading-none">{{ $localeDisplay[$currentLocale]['flag'] ?? '🌐' }}</span>
-                            <span class="max-w-[85px] truncate">{{ $localeDisplay[$currentLocale]['name'] ?? strtoupper($currentLocale) }}</span>
-                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="truncate" style="max-width: 85px;">{{ $localeDisplay[$currentLocale]['name'] ?? strtoupper($currentLocale) }}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
@@ -290,18 +220,20 @@
                         {{-- Account Settings --}}
                         <a href="{{ $accountHref }}"
                            title="{{ __('My Account') }}"
-                           class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs xl:text-sm font-semibold transition whitespace-nowrap {{ $isAccountPage ? 'border-blue-600 bg-blue-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700' }}">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                           style="white-space: nowrap;"
+                           class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition flex-shrink-0 {{ $isAccountPage ? 'border-blue-600 bg-blue-600 text-white shadow-xs' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700' }}">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                             </svg>
-                            <span class="hidden xl:inline max-w-[115px] truncate">{{ __('My Account') }}</span>
+                            <span class="hidden xl:inline truncate" style="max-width: 115px;">{{ __('My Account') }}</span>
                         </a>
 
                         {{-- Sign Out --}}
                         <button type="button"
                             title="{{ __('Sign out') }}"
-                            class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs xl:text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer whitespace-nowrap">
-                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            style="white-space: nowrap;"
+                            class="shop-logout-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer flex-shrink-0">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                             </svg>
                             <span class="hidden xl:inline">{{ __('Sign out') }}</span>
@@ -312,7 +244,7 @@
             </div>
 
             {{-- SAĞ (TABLET & MOBİL - Sadece üst menü gizlendiğinde, yani lg altında görünür) --}}
-            <div class="flex lg:hidden xl:hidden items-center shrink-0d">
+            <div class="flex lg:hidden items-center flex-shrink-0">
                 <button id="shop-mobile-btn" type="button"
                         class="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 cursor-pointer"
                         aria-label="Menu">
@@ -325,13 +257,38 @@
         </div>
     </div>
 
-    {{-- TABLET & MOBİL AÇILIR MENÜ (DRAWER - lg üzerinde açık kalsa bile otomatik gizlenir) --}}
-    <div id="shop-mobile-menu" class="hidden lg:!hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto">
+    {{-- TABLET & MOBİL AÇILIR MENÜ (DRAWER - lg altında) --}}
+    <div id="shop-mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg overflow-y-auto" style="max-height: calc(100vh - 80px);">
         @if(!empty($customer))
+            {{-- Mobil Ürün Arama Kutusu --}}
+            <form action="{{ $shopHref }}" method="GET" id="shop-mobile-search-form"
+                  class="flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 focus-within:border-blue-600 focus-within:bg-white">
+                <svg class="w-4 h-4 text-slate-400 flex-shrink-0" style="margin-right: 8px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text"
+                       name="search"
+                       id="shop-mobile-search-input"
+                       value="{{ $searchQuery }}"
+                       placeholder="{{ __('Search products...') }}"
+                       autocomplete="off"
+                       class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                       style="border: 0; padding: 0; min-width: 0;">
+                <button type="button"
+                        id="shop-mobile-search-clear"
+                        title="{{ __('Clear') }}"
+                        class="{{ $searchQuery === '' ? 'hidden' : '' }} text-slate-400 hover:text-slate-600 flex-shrink-0 cursor-pointer"
+                        style="margin-left: 6px;">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </form>
+
             <div class="flex flex-col gap-1.5">
                 <a href="{{ $shopHref }}" data-category-slug="all"
                    class="shop-cat-link flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ ($isShopCatalogPage && $selectedCategory === 'all') ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
                     <span>{{ __('All Products') }}</span>
@@ -339,19 +296,19 @@
 
                 {{-- Mobile Category Accordion --}}
                 @if($navCategories->isNotEmpty())
-                    <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-2 space-y-1 max-h-[45vh] overflow-y-auto custom-scrollbar">
-                        <p class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Categories') }}</p>
+                    <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-2 space-y-1 overflow-y-auto custom-scrollbar" style="max-height: 45vh;">
+                        <p class="px-2 py-1 text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Categories') }}</p>
                         @foreach($navCategories as $cat)
                             <div>
                                 <div class="flex items-center justify-between rounded-lg hover:bg-white">
                                     <a href="{{ $shopHref }}?category={{ urlencode($cat['slug']) }}"
                                        data-category-slug="{{ $cat['slug'] }}"
-                                       class="shop-cat-link flex-1 min-w-0 truncate px-2.5 py-2 text-sm font-semibold text-slate-800 hover:text-blue-600">
+                                       class="shop-cat-link flex-1 truncate px-2.5 py-2 text-sm font-semibold text-slate-800 hover:text-blue-600">
                                         {{ $cat['name'] }}
                                     </a>
                                     @if(!empty($cat['children']))
                                         <button type="button" onclick="toggleMobileCatSub('mcat-{{ $cat['id'] }}', this)"
-                                            class="p-2 shrink-0 text-slate-400 hover:text-blue-600 cursor-pointer"
+                                            class="p-2 flex-shrink-0 text-slate-400 hover:text-blue-600 cursor-pointer"
                                             aria-label="{{ $cat['name'] }}">
                                             <svg class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -378,7 +335,7 @@
 
                 <a href="{{ $accountHref }}"
                    class="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold {{ $isAccountPage ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50' }}">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                     </svg>
                     <span class="truncate">{{ __('Account Settings') }} ({{ $customer->name }})</span>
@@ -386,7 +343,7 @@
 
                 <button type="button"
                     class="shop-logout-btn flex w-full items-center gap-2 rounded-xl border border-red-100 bg-red-50/60 px-3.5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-100 cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
                     <span>{{ __('Sign out') }}</span>

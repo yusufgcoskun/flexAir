@@ -32,14 +32,24 @@
 const currentLocale = @json($currentLocale ?? 'en');
 
 document.addEventListener('DOMContentLoaded', () => {
-    const productList = document.getElementById('product-list');
-    const message     = document.getElementById('shop-message');
-    const dialog      = document.getElementById('product-dialog');
-    const headingEl   = document.getElementById('shop-heading');
+    const productList  = document.getElementById('product-list');
+    const message      = document.getElementById('shop-message');
+    const dialog       = document.getElementById('product-dialog');
+    const headingEl    = document.getElementById('shop-heading');
 
-    let allProducts   = [];
-    let allCategories = [];
-    let activeCategorySlug = new URLSearchParams(window.location.search).get('category') || 'all';
+    // Navbar arama elemanları
+    const desktopInput = document.getElementById('shop-search-input');
+    const mobileInput  = document.getElementById('shop-mobile-search-input');
+    const desktopClear = document.getElementById('shop-search-clear');
+    const mobileClear  = document.getElementById('shop-mobile-search-clear');
+    const desktopForm  = document.getElementById('shop-desktop-search-form');
+    const mobileForm   = document.getElementById('shop-mobile-search-form');
+
+    const initialParams    = new URLSearchParams(window.location.search);
+    let allProducts        = [];
+    let allCategories      = [];
+    let activeCategorySlug = initialParams.get('category') || 'all';
+    let activeSearchQuery  = (initialParams.get('search') || '').trim();
 
     function showMessage(text, isError = true) {
         if (isError) {
@@ -71,6 +81,22 @@ document.addEventListener('DOMContentLoaded', () => {
         return @json(__('All Products'));
     }
 
+    function syncUrlParams() {
+        const url = new URL(window.location.href);
+        if (activeCategorySlug === 'all') {
+            url.searchParams.delete('category');
+        } else {
+            url.searchParams.set('category', activeCategorySlug);
+        }
+
+        if (activeSearchQuery === '') {
+            url.searchParams.delete('search');
+        } else {
+            url.searchParams.set('search', activeSearchQuery);
+        }
+        window.history.replaceState({}, '', url.toString());
+    }
+
     function updateNavbarActiveCategory(slug) {
         document.querySelectorAll('[data-nav-pill]').forEach(pill => {
             const pillSlug   = pill.dataset.navPill;
@@ -78,12 +104,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const isActive   = pillSlug === slug || childSlugs.includes(slug);
 
             if (pillSlug === 'all') {
-                pill.className = `shop-cat-link rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition ${
-                    isActive ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-white hover:text-blue-600'
+                pill.className = `shop-cat-link flex-shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                    isActive ? 'bg-blue-100/80 text-blue-700' : 'text-slate-700 hover:bg-slate-50 hover:text-blue-600'
                 }`;
             } else {
-                pill.className = `shop-cat-link inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm transition ${
-                    isActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'font-medium text-slate-700 hover:bg-white hover:text-blue-600'
+                pill.className = `shop-cat-link inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm transition ${
+                    isActive ? 'bg-blue-100/80 text-blue-700 font-semibold' : 'font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600'
                 }`;
             }
         });
@@ -94,35 +120,79 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderProducts() {
         hideMessage();
 
-        const filtered = activeCategorySlug === 'all'
-            ? allProducts
-            : allProducts.filter(p =>
-                p.category && (p.category.slug === activeCategorySlug || p.category.parent_slug === activeCategorySlug)
-              );
+        const needle = activeSearchQuery.toLocaleLowerCase(currentLocale);
+
+        const filtered = allProducts.filter(p => {
+            const matchesCategory = activeCategorySlug === 'all' ||
+                (p.category && (p.category.slug === activeCategorySlug || p.category.parent_slug === activeCategorySlug));
+
+            if (!matchesCategory) return false;
+            if (!needle) return true;
+
+            const haystack = [
+                p.name || '',
+                p.short_description || '',
+                p.category?.name || '',
+                p.category?.parent_name || ''
+            ].join(' ').toLocaleLowerCase(currentLocale);
+
+            return haystack.includes(needle);
+        });
 
         productList.replaceChildren();
 
         if (!filtered.length) {
-            showMessage(@json(__('There are no products available right now.')), false);
+            const emptyText = activeSearchQuery
+                ? @json(__('No matching products found.'))
+                : @json(__('There are no products available right now.'));
+            showMessage(emptyText, false);
             return;
         }
 
         productList.replaceChildren(...filtered.map(productCard));
     }
 
-    // Intercept navbar category clicks for instant filtering without reload
+    // Yazdıkça anlık arama (Masaüstü + Mobil senkronize)
+    function handleSearchInput(rawVal, sourceEl) {
+        activeSearchQuery = (rawVal || '').trim();
+
+        if (desktopInput && sourceEl !== desktopInput) desktopInput.value = rawVal;
+        if (mobileInput && sourceEl !== mobileInput)   mobileInput.value  = rawVal;
+
+        desktopClear?.classList.toggle('hidden', activeSearchQuery === '');
+        mobileClear?.classList.toggle('hidden', activeSearchQuery === '');
+
+        syncUrlParams();
+        renderProducts();
+    }
+
+    [desktopForm, mobileForm].forEach(form => {
+        form?.addEventListener('submit', e => {
+            e.preventDefault();
+            document.getElementById('shop-mobile-menu')?.classList.add('hidden');
+        });
+    });
+
+    [desktopInput, mobileInput].forEach(inp => {
+        inp?.addEventListener('input', function () {
+            handleSearchInput(this.value, this);
+        });
+    });
+
+    [desktopClear, mobileClear].forEach(btn => {
+        btn?.addEventListener('click', () => {
+            handleSearchInput('', null);
+            if (desktopInput && desktopInput.offsetParent !== null) desktopInput.focus();
+        });
+    });
+
+    // Kategori tıklamaları (Arama metni varsa koruyarak anında filtreler)
     document.querySelectorAll('.shop-cat-link').forEach(link => {
         link.addEventListener('click', e => {
             e.preventDefault();
             activeCategorySlug = link.dataset.categorySlug || 'all';
 
-            const url = new URL(window.location.href);
-            if (activeCategorySlug === 'all') {
-                url.searchParams.delete('category');
-            } else {
-                url.searchParams.set('category', activeCategorySlug);
-            }
-            window.history.replaceState({}, '', url.toString());
+            syncUrlParams();
 
             document.getElementById('all-cats-panel')?.classList.add('hidden');
             document.getElementById('shop-mobile-menu')?.classList.add('hidden');
