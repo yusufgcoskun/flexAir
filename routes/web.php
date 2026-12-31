@@ -63,7 +63,7 @@ Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middlewar
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1');
 
 Route::get('/auth/apple', [AppleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.apple');
-Route::match(['get', 'post'], '/auth/apple/callback', [AppleAuthController::class, 'callback'])->middleware('throttle:20,1');
+Route::match(['get', 'post'], '/auth/callback/apple', [AppleAuthController::class, 'callback'])->middleware('throttle:20,1');
 
 /*
 |--------------------------------------------------------------------------
