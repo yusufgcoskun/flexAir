@@ -76,7 +76,6 @@
     <footer class="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
             <span>&copy; {{ date('Y') }} FlexAir Technology. All Rights Reserved.</span>
-            <a href="{{ url('/') }}" class="font-semibold text-blue-600 hover:text-blue-800">&larr; {{ __('Back to Site') }}</a>
         </div>
     </footer>
 
